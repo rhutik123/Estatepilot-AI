@@ -54,3 +54,4 @@ python -m celery -A estatepilot.worker:app beat --loglevel=INFO
 
 Beat checks every 30 seconds. Simulated messages execute 09:00–19:00 Asia/Kolkata by default. Set AUTOMATION_ENABLED=false to stop dispatch. No outbound provider is enabled.
 Meta is offline-only in development. The separate transport accepts approved templates and requires consent. Live use remains disconnected. It needs an authorized WABA, Graph API version, approved templates, private credentials, contact mapping, policy checks, webhook rate limiting and authorized end-to-end testing. Never log webhook query strings.
+The [separate training experiment](experiments/README.md) has its own environment and lockfile.

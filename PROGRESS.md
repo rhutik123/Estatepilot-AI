@@ -1,1 +1,1 @@
-93204b6 prior milestone. Phase 10 Dashboard.tsx and metrics.ts compute filtered lead statistics on scoped demo records. Web build, two Node and two Edge tests passed including mobile, agent reads and follow-up UI. Next isolated classifier evaluation.
+6727e29 prior milestone. Phase 11 experiments/train.py trained a separate classifier. Held-out accuracy 4/12 frozen and 10/12 LoRA. Adapter under ignored .venv/ml/adapter. See experiments/README.md and results.json. Next OCR and local hardening.

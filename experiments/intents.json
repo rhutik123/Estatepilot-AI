@@ -1,0 +1,74 @@
+{
+  "property_inquiry": [
+    "Show me two bedroom flats",
+    "I need an office",
+    "Which shops are available",
+    "Looking for a family apartment",
+    "Tell me about amenities",
+    "Is there parking",
+    "Find me a studio",
+    "Do you have garden facing homes",
+    "What apartments do you have",
+    "Show me some commercial units"
+  ],
+  "pricing_inquiry": [
+    "What is the cost",
+    "Share your price list",
+    "How much does it cost",
+    "Is the rate negotiable",
+    "Price for a two bedroom unit",
+    "Tell me the total charges",
+    "Any discounts on flats",
+    "What are the rates",
+    "Send me a price quote",
+    "How much for the office"
+  ],
+  "site_visit_request": [
+    "Can I visit today",
+    "Arrange a tour",
+    "I would like to see the site",
+    "Book a viewing",
+    "Schedule a visit tomorrow",
+    "When can we view the apartment",
+    "Show the model flat in person",
+    "Can we tour on Sunday",
+    "Plan a site visit please",
+    "I want to visit this weekend"
+  ],
+  "complaint": [
+    "Nobody called me back",
+    "Your agent was rude",
+    "I want to complain",
+    "This service is awful",
+    "I am unhappy with the delay",
+    "You missed our appointment",
+    "I have a complaint",
+    "This is unacceptable",
+    "I am upset about poor service",
+    "Your team ignored my complaint"
+  ],
+  "follow_up_request": [
+    "Call me tomorrow",
+    "Send a reminder",
+    "Contact me later",
+    "Please follow up",
+    "Ring me next week",
+    "Call after lunch",
+    "Can you get back to me",
+    "Remind me tonight",
+    "Please call again later",
+    "Follow up next month"
+  ],
+  "other": [
+    "Thank you",
+    "Good morning",
+    "Hello",
+    "Okay",
+    "Fine",
+    "Thanks for helping",
+    "Have a good day",
+    "Bye for now",
+    "Hi there",
+    "Many thanks"
+  ]
+}
