@@ -1,3 +1,4 @@
+import Qualification from "./Qualification";
 import { useEffect, useRef, useState } from "react";
 import { X } from "lucide-react";
 import { api, date, pretty, type Row } from "./api";
@@ -120,6 +121,7 @@ export default function Editor({
           <X size={18} />
         </button>
       </div>
+      {page === "leads" && <Qualification />}
       <form
         onSubmit={async (e) => {
           e.preventDefault();

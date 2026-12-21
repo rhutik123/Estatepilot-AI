@@ -6,3 +6,4 @@ Phase 3 auth.py and crm.py use hashed eight-hour cookie sessions, user-scoped SQ
 Phase 4 inventory.py enforces admin writes and unique building units.
 Web Workspace.tsx and Editor.tsx share API forms for CRM and inventory.
 Phase 4 sheets.py and Transfer.tsx implement transactional demo transfers with import_jobs audit.
+Phase 5 inference.py and qualification.py use local httpx transport, constrained JSON and grounded field checks with Qualification.tsx.

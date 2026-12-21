@@ -3,7 +3,7 @@
 from fastapi import FastAPI, Request
 from fastapi.responses import JSONResponse
 
-from estatepilot import auth, crm, inventory, sheets
+from estatepilot import auth, crm, inventory, qualification, sheets
 
 app = FastAPI(
     title="EstatePilot AI API",
@@ -36,3 +36,4 @@ async def protect_writes(request: Request, call_next):
 
 app.include_router(inventory.router)
 app.include_router(sheets.router)
+app.include_router(qualification.router)

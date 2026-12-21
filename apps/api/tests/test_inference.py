@@ -1,0 +1,43 @@
+import pytest
+from estatepilot.inference import InferenceError, ModelSettings, Ollama
+from estatepilot.qualification import Facts, qualify
+
+
+class Example:
+    def generate(self, prompt, schema):
+        assert "example.invalid" not in prompt
+        return Facts(
+            name="Invented",
+            location="Pune",
+            configuration=None,
+            budget="80 lakh",
+            timeline=None,
+            purpose=None,
+            property_type=None,
+            intent="other",
+        )
+
+
+def test_grounding():
+    result = qualify("Visit Pune, 80 lakh, test@example.invalid", Example())
+    assert result["facts"]["name"] is None
+    assert result["facts"]["location"] == "Pune"
+    assert result["priority"] == "high"
+
+
+def test_local_only(monkeypatch):
+    with pytest.raises(InferenceError):
+        Ollama(ModelSettings(database_url="unused", ollama_base_url="http://example.invalid"))
+    llm = Ollama(ModelSettings(database_url="unused", ollama_base_url="http://localhost"))
+    monkeypatch.setattr(llm, "_post", lambda *a, **kw: {"response": "{}", "embeddings": [[]]})
+    with pytest.raises(InferenceError):
+        llm.embed(["demo"])
+    with pytest.raises(InferenceError):
+        llm.generate("demo", Facts)
+
+
+def test_fields():
+    facts = qualify("2 BHK in Pune next week", Example())["facts"]
+    assert facts["configuration"] == "2 BHK"
+    assert facts["timeline"] == "next week"
+    assert facts["budget"] is None
