@@ -83,6 +83,35 @@ def verify():
         run(sys.executable, "-m", "alembic", "check")
         run(sys.executable, "-m", "estatepilot.seed")
         run(sys.executable, "-m", "pytest", "-q", "--tb=short")
+        # Round-trip only synthetic fixtures in this disposable container.
+        if "--restore" in sys.argv:
+            pg = ("docker", "exec", container)
+            run(*pg, "pg_dump", "-U", "postgres", "-Fc", "-f", "/tmp/fixture.dump", "postgres")
+            run(*pg, "createdb", "-U", "postgres", "restore_check")
+            run(
+                *pg,
+                "pg_restore",
+                "--exit-on-error",
+                "-U",
+                "postgres",
+                "-d",
+                "restore_check",
+                "/tmp/fixture.dump",
+            )
+
+            def snapshot(name):
+                sql = """SELECT (SELECT version_num FROM alembic_version),
+                    (SELECT count(*) FROM leads),(SELECT count(*) FROM followup_tasks),
+                    (SELECT count(*) FROM messages),(SELECT count(*) FROM document_chunks),
+                    (SELECT sum(vector_dims(embedding)) FROM document_chunks),
+                    (SELECT count(*) FROM lead_assignments)"""
+                return output(*pg, "psql", "-U", "postgres", "-d", name, "-Atc", sql)
+
+            source = snapshot("postgres")
+            if snapshot("restore_check") != source or not source:
+                raise RuntimeError("Restore comparison failed")
+            print("Validated disposable PostgreSQL backup and restore", source)
+
         if "--backend" in sys.argv:
             return
         # Browser checks have an independent login rate-limit window.

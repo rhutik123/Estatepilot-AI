@@ -234,6 +234,13 @@ def test_automation(client):
     assert state["paused"] and len(state["messages"]) == 2
     assert state["tasks"][0]["status"] == "cancelled"
     assert action("opt_out").status_code == 200
+    assert (
+        client.post(
+            "/api/v1/agent/" + lead["id"],
+            json={"tool": "create_followup", "due": "2035-02-01T00:00:00Z"},
+        ).status_code
+        == 409
+    )
     assert action("resume").status_code == 409
 
 

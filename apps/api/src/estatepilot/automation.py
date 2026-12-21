@@ -263,7 +263,7 @@ def dispatch(db, config: Schedule, now: datetime | None, sender: Provider):
             task.status = "cancelled"
         elif task.channel == "call":
             task.status = "due"
-        elif not lead.consent_at:
+        elif not lead.consent_at or not task.sequence_id:
             task.status = "cancelled"
         elif open_now(config, instant):
             task.attempts += 1

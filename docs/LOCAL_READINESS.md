@@ -1,0 +1,17 @@
+# Local readiness review
+
+## Automation and approvals
+The user chooses one agent operation at a time. Search, project details and excerpt retrieval can be chained by the user. A stage change and a call task need separate approvals because each changes the next lead snapshot. Keep independent decisions for those actions. If a future workflow proposes both, re-read stage, ownership, pause and consent after each decision, persist each step with a unique key, and invalidate stale proposals. Do not infer approval of a message from approval of a call. Current synthetic intent accuracy (5/12) does not support automatic action selection.
+
+The worker path is simulator only. Each pending step can advance after earlier steps have been dispatched. A call changes to due and needs human completion. Delay offsets are measured from enrollment. Pausing cancels future steps. Failure after the third message attempt cancels the remaining steps of the same plan. Race tests cover two concurrent sweeps and a stop transaction that acquired the lead lock first. A delivery already committed cannot be recalled. Real external delivery would require a transactional outbox, reconciliation of uncertain sends and approved template mapping.
+
+## Data handling
+Use synthetic data. No production retention period has been supplied. PostgreSQL stores editable contact fields, notes, interactions, task bodies, message history, review decisions, ownership events, login digests and original PDFs. Redis holds broker traffic, request counters and ten-minute draft evidence. Neither prompts nor credentials belong in API audit records. Run with --no-access-log to avoid query strings. Generated values may still contain identifying text, so source minimization is necessary even with redaction. Redis persistence may retain data after logical expiry.
+
+Archive hides leads and stops tasks. It does not erase history or attachments. Session digests expire after eight hours and are pruned during successful login. No automatic purge of durable records or backups is authorized. Before using real records, agree retention periods, access policy, legal holds and erasure procedures including revisions, vector chunks, histories, logs and backup copies. Test those procedures on synthetic data first. Verify recovery access, storage encryption, expiry and key management in the chosen operating environment.
+
+## Continuous checks
+Run python verify.py --beat --restore with the Windows prerequisites in README. Use a clean disposable database and Redis broker. The application and experiment lockfiles are separate. The offline Meta transport uses mock requests only. Do not put an API token in CI. The live model and Edge checks need an isolated Windows runner with local models and Docker. This repo has no authorized remote runner. Local verification does not demonstrate ongoing CI, continuous high throughput, failover or operational backup reliability.
+
+## Backup check
+The restore option dumps only the temporary test database to a custom-format archive inside the throwaway container, restores to a second empty database, and compares schema version, row counts and vector dimensions. Both databases disappear with that container. This does not create a durable backup. A recovery plan also needs backups for model and adapter artifacts, protected configuration and worker schedule settings. Restore with dispatch disabled. Reconcile queued work before resuming.

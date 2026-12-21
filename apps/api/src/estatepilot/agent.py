@@ -1,3 +1,5 @@
+from estatepilot.automation import eligible
+
 """One selected operation per graph run. Writes use a durable approval record."""
 
 from datetime import UTC, datetime
@@ -123,6 +125,8 @@ def graph(execute):
 @router.post("/{lead_id}")
 def run(lead_id: UUID, data: Request, db: DB, actor: Actor):
     lead = find(db, actor, lead_id)
+    if data.tool == "create_followup" and not eligible(lead):
+        raise HTTPException(409, "Follow-ups are stopped for this lead")
     if data.tool == "update_lead" and not data.stage:
         raise HTTPException(422, "Choose a stage")
     if data.tool == "create_followup" and (not data.due or data.due <= datetime.now(UTC)):
@@ -188,6 +192,8 @@ def decide(key: UUID, decision: Literal["approve", "reject"], db: DB, actor: Act
         if record.tool == "update_lead":
             lead.stage = record.arguments["stage"]
         elif record.tool == "create_followup":
+            if not eligible(lead):
+                raise HTTPException(409, "Follow-ups are stopped for this lead")
             due = datetime.fromisoformat(record.arguments["due"])
             if due <= datetime.now(UTC):
                 raise HTTPException(409, "Follow-up expired")
