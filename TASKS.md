@@ -17,8 +17,8 @@ MASTER_SPEC.md sections 4 and 9 define the full scope. Checks below describe spe
 - [x] 12 Initial hardening, redacted request logs, audit entries and regression tests
 
 ## Open and partially implemented
-- [ ] Expand CRM contact fields and structured preferences, assignment history, user administration and audit browser. No customer PII authorized.
-- [ ] Add archival workflows with authorization, inventory floor and facing, and review of duplicate candidates.
+- [ ] Expand assignment history, user administration and audit browser. No customer PII authorized.
+- [ ] Add archival workflows with authorization, and review of duplicate candidates.
 - [ ] Persist reviewed qualification evidence. Evaluate broader local intent and extraction accuracy.
 - [ ] Queue PDF ingestion, isolate parsing and evaluate authorized brochures, scanned languages and unsupported questions. Current indexing is synchronous.
 - [ ] Review multi-step graph needs, queue retry ordering, working calendars and time-based Beat behavior. Checkpoints currently cover individual approvals.
@@ -29,3 +29,4 @@ MASTER_SPEC.md sections 4 and 9 define the full scope. Checks below describe spe
 ## Known limitations
 A small local model can mislabel fields. A single low-text page can block indexing. Browser analytics count next dates on leads, not all queued tasks. Re-enabling a paused lead does not recreate cancelled tasks. PostgreSQL port 5432 is occupied on this PC, so EstatePilot uses 55432. Cloud deployment is excluded.
 - [x] test(e2e): verify clean migrations and lead-to-follow-up browser workflow
+- [x] feat(crm): capture structured demo requirements and richer unit details

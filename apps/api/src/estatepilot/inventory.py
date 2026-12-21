@@ -28,6 +28,9 @@ class ProjectView(ProjectForm):
 class UnitForm(BaseModel):
     model_config = ConfigDict(str_strip_whitespace=True, extra="forbid")
     project_id: UUID
+    floor: str = Field(default="", max_length=30)
+    facing: str = Field(default="", max_length=60)
+    features: str = Field(default="", max_length=500)
     building: str = Field(min_length=1, max_length=60)
     number: str = Field(min_length=1, max_length=60)
     configuration: str = Field(min_length=1, max_length=100)

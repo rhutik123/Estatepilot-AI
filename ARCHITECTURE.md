@@ -18,3 +18,4 @@ agent.py uses a one-operation LangGraph. A user selects a bounded tool. Read ope
 ## Automation
 automation.py persists plans, tasks and simulator history. Consent and sequence approval are explicit. Dispatch locks leads and tasks and rechecks stop conditions. A plan version can be assigned once to each lead. Celery Beat queues a sweep every 30 seconds. Redis is transport only. The worker invokes SimulatorWhatsAppProvider exclusively and defaults off. meta.py contains separate, disconnected template transport and webhook logic. ContactLink maps sender digests to leads. No real contacts are provisioned. See TASKS.md for gaps.
 Phase 12 verify.py passed on disposable PostgreSQL with 16 backend, 2 Node, 3 Edge, schema check and web build.
+Preferences migration, CRM and inventory forms, import validation and agent search support budget ranges and structured fields.

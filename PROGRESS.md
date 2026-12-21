@@ -1,1 +1,1 @@
-7045ba8 prior milestone. Phase 12 verify.py passed on disposable PostgreSQL with 16 backend, 2 Node, 3 Edge, schema check and web build. Workspace database preserved. See TASKS.md for gaps.
+7ddbd10 prior milestone. Preferences migration, CRM and inventory forms, import validation and agent search support budget ranges and structured fields. Schema check, build and 16 tests passed with one live model test skipped. Next final regression and handoff.

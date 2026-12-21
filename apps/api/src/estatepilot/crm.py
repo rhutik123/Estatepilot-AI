@@ -2,7 +2,7 @@ from typing import Literal
 from uuid import UUID
 
 from fastapi import APIRouter, HTTPException, Query
-from pydantic import AwareDatetime, BaseModel, ConfigDict, Field
+from pydantic import AwareDatetime, BaseModel, ConfigDict, Field, model_validator
 from sqlalchemy import select
 from sqlalchemy import update as sql_update
 
@@ -13,8 +13,29 @@ router = APIRouter(prefix="/api/v1/leads")
 
 
 class LeadInput(BaseModel):
+    @model_validator(mode="after")
+    def range_check(self):
+        if (
+            self.min_budget_inr is not None
+            and self.budget_inr is not None
+            and self.min_budget_inr > self.budget_inr
+        ):
+            raise ValueError("Minimum budget exceeds maximum")
+        return self
+
     model_config = ConfigDict(str_strip_whitespace=True, extra="forbid")
     name: str = Field(min_length=1, max_length=100)
+    phone: str = Field(default="", pattern=r"^(?:\+?[0-9]{7,15})?$")
+    email: str = Field(default="", max_length=254, pattern=r"^(?:[^\s@]+@[^\s@]+\.[^\s@]+)?$")
+    preferred_channel: Literal["call", "whatsapp", "email"] = "call"
+    preferred_location: str = Field(default="", max_length=120)
+    property_type: Literal["", "residential", "commercial"] = ""
+    configuration: str = Field(default="", max_length=100)
+    purpose: str = Field(default="", max_length=120)
+    timeline: str = Field(default="", max_length=120)
+    priority: Literal["normal", "medium", "high"] = "normal"
+    notes: str = Field(default="", max_length=2000)
+    min_budget_inr: int | None = Field(default=None, ge=0, le=2147483647)
     source: str = Field(min_length=1, max_length=60)
     budget_inr: int | None = Field(default=None, ge=0, le=2147483647)
     requirements: str = Field(default="", max_length=1000)

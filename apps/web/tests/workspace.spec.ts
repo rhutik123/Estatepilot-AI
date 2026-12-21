@@ -68,7 +68,7 @@ test("create lead, approve call and stop sequence on reply", async ({
   await page.getByLabel("Edit Demo workflow").click();
   await page.getByText("Sales assistant & approvals").click();
   await page
-    .getByRole("combobox", { name:"Tool", exact: true })
+    .getByRole("combobox", { name: "Tool", exact: true })
     .selectOption("create_followup");
   await page.getByLabel("Call time").fill("2035-01-02T12:00");
   await page.getByText("Review proposal").click();

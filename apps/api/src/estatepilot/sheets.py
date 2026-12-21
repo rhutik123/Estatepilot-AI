@@ -95,6 +95,9 @@ def receive(
     fields = {k: aliases.get(k, k) for k in schema.model_fields}
     columns = {k: chosen.get(v, v) for k, v in fields.items()}
     seen = {identity(row) for row in db.scalars(select(models[kind]))}
+    phones = (
+        set(db.scalars(select(Lead.phone).where(Lead.phone != ""))) if kind == "leads" else set()
+    )
     errors = []
     accepted = []
     for i, row in enumerate(rows, 2):
@@ -116,13 +119,20 @@ def receive(
             key = identity(obj)
             if key in seen:
                 raise ValueError("Possible duplicate")
+            if kind == "leads" and obj.phone:
+                if obj.phone in phones:
+                    raise ValueError("Possible duplicate phone")
+                phones.add(obj.phone)
             seen.add(key)
             accepted.append(obj)
         except ValidationError as exc:
             errors.append(
                 {
                     "row": i,
-                    "reason": ", ".join(str(e["loc"][0]) + ": " + e["msg"] for e in exc.errors()),
+                    "reason": ", ".join(
+                        str(e["loc"][0] if e["loc"] else "row") + ": " + e["msg"]
+                        for e in exc.errors()
+                    ),
                 }
             )
         except ValueError as exc:

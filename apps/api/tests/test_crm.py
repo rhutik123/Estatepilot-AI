@@ -318,3 +318,30 @@ def test_close_cancels_and_audits(client):
     assert db.scalar(select(Task).where(Task.dedupe == result["id"])).status == "cancelled"
     invalid = client.post("/api/v1/login", json={"password": "sensitive-sentinel"})
     assert invalid.status_code == 422 and "sensitive-sentinel" not in invalid.text
+
+
+def test_preferences(client):
+    signin(client, "admin")
+    url = "/api/v1/leads"
+    owner = client.get("/api/v1/users").json()[0]["id"]
+    data = {
+        "name": "Synthetic profile",
+        "source": "Demo",
+        "owner_id": owner,
+        "preferred_location": "West",
+        "min_budget_inr": 100,
+        "budget_inr": 50,
+    }
+    assert client.post(url, json=data).status_code == 422
+    data["budget_inr"] = 200
+    assert client.post(url, json=data).json()["preferred_location"] == "West"
+    result = client.post(
+        "/api/v1/sheets/leads/import",
+        files={
+            "file": (
+                "demo.csv",
+                "name,source,salesperson,min_budget_inr,budget_inr\nExample,Demo,sales,100,50",
+            )
+        },
+    )
+    assert "Minimum budget" in result.json()["errors"][0]["reason"]

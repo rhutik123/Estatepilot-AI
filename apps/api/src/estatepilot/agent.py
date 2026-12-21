@@ -72,6 +72,10 @@ def read(data, db, actor, lead):
                 .join(Unit)
                 .where(Unit.status == "available")
             )
+            if lead.min_budget_inr:
+                stmt = stmt.where(Unit.price_inr >= lead.min_budget_inr)
+            if lead.property_type:
+                stmt = stmt.where(Unit.kind == lead.property_type)
             if lead.budget_inr:
                 stmt = stmt.where(Unit.price_inr <= lead.budget_inr)
             if data.text:

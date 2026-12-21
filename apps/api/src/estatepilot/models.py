@@ -44,6 +44,9 @@ class Project(Record):
 
 
 class Unit(Record):
+    floor: Mapped[str] = col(server_default="")
+    facing: Mapped[str] = col(server_default="")
+    features: Mapped[str] = col(server_default="")
     __tablename__ = "units"
     project_id: Mapped[UUID] = col(ForeignKey("projects.id"), index=True)
     building: Mapped[str]
@@ -64,6 +67,17 @@ class Unit(Record):
 
 
 class Lead(Record):
+    phone: Mapped[str] = col(server_default="", index=True)
+    email: Mapped[str] = col(server_default="")
+    preferred_channel: Mapped[str] = col(server_default="call")
+    preferred_location: Mapped[str] = col(server_default="")
+    property_type: Mapped[str] = col(server_default="")
+    configuration: Mapped[str] = col(server_default="")
+    purpose: Mapped[str] = col(server_default="")
+    timeline: Mapped[str] = col(server_default="")
+    priority: Mapped[str] = col(server_default="normal")
+    notes: Mapped[str] = col(server_default="")
+    min_budget_inr: Mapped[int | None]
     __tablename__ = "leads"
     name: Mapped[str] = col(index=True)
     owner_id: Mapped[UUID] = col(ForeignKey("users.id"), index=True)

@@ -64,7 +64,12 @@ export default function Editor({
     required = true,
   ) {
     const time = name === "next_followup";
-    const numeric = ["budget_inr", "area_sqft", "price_inr"].includes(name);
+    const numeric = [
+      "min_budget_inr",
+      "budget_inr",
+      "area_sqft",
+      "price_inr",
+    ].includes(name);
     let value = row[name] ?? "";
     if (time && value) {
       const d = new Date(value);
@@ -138,7 +143,12 @@ export default function Editor({
             Object.entries(data).map(([k, v]) => [
               k,
               v === "" &&
-              ["project_id", "next_followup", "budget_inr"].includes(k)
+              [
+                "project_id",
+                "next_followup",
+                "min_budget_inr",
+                "budget_inr",
+              ].includes(k)
                 ? null
                 : k === "next_followup"
                   ? new Date(String(v)).toISOString()
@@ -165,6 +175,28 @@ export default function Editor({
           <>
             {field("name")}
             {field("source")}
+            {field("priority", "Priority", ["normal", "medium", "high"])}
+            <details>
+              <summary>Demo contact and preferences</summary>
+              {field("phone", "Synthetic phone only", undefined, false)}
+              {field("email", "Synthetic email only", undefined, false)}
+              {field("preferred_channel", "Preferred channel", [
+                "call",
+                "email",
+                "whatsapp",
+              ])}
+              {field("preferred_location", "Location", undefined, false)}
+              {field(
+                "property_type",
+                "Property type",
+                ["residential", "commercial"],
+                false,
+              )}
+              {field("configuration", "Configuration", undefined, false)}
+              {field("purpose", "Purpose", undefined, false)}
+              {field("timeline", "Timeline", undefined, false)}
+              {field("notes", "Notes", undefined, false)}
+            </details>
             {field("stage", "Stage", stages)}
             {owners.length > 0 &&
               field(
@@ -173,7 +205,8 @@ export default function Editor({
                 Object.fromEntries(owners.map((u) => [u.id, u.username])),
               )}
             {project}
-            {field("budget_inr", "Budget (INR)", undefined, false)}
+            {field("min_budget_inr", "Minimum budget (INR)", undefined, false)}
+            {field("budget_inr", "Maximum budget (INR)", undefined, false)}
             {field("requirements", "Requirements", undefined, false)}
             {next}
           </>
@@ -188,6 +221,9 @@ export default function Editor({
           <>
             {project}
             {field("building")}
+            {field("floor", "Floor", undefined, false)}
+            {field("facing", "Facing", undefined, false)}
+            {field("features", "Features", undefined, false)}
             {field("number", "Unit number")}
             {field("configuration")}
             {field("kind", "Type", ["residential", "commercial"])}

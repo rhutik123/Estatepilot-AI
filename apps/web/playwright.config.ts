@@ -2,7 +2,11 @@ import { defineConfig } from "@playwright/test";
 export default defineConfig({
   timeout: 45000,
   testMatch: "**/*.spec.ts",
-  use: { actionTimeout: 6000, channel: "msedge", baseURL: "http://127.0.0.1:5173" },
+  use: {
+    actionTimeout: 6000,
+    channel: "msedge",
+    baseURL: "http://127.0.0.1:5173",
+  },
   webServer: [
     {
       command:
