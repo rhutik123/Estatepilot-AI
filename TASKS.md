@@ -21,8 +21,8 @@ MASTER_SPEC.md sections 4 and 9 define the full scope. Checks below describe spe
 - [x] Review duplicate candidates. Authorized lead archive and paused restore implemented.
 - [x] Persist reviewed qualification evidence. Broader extraction measured in experiments/extraction.json.
 - [ ] Evaluate authorized brochures and additional OCR languages. Synthetic English and Spanish fixture passed.
-- [ ] Review multi-step graph needs and sustained Beat operation. Checkpoints currently cover individual approvals.
-- [ ] Provide a common simulator and Meta delivery contract before any authorized integration. Provision approved templates and consent mapping, verify provider policies, status ordering and webhook challenge on an authorized account. Real delivery is disabled.
+- [ ] Review multi-step graph needs. Two real Beat intervals passed. Checkpoints currently cover individual approvals.
+- [ ] For future authorized Meta work, provision approved templates and consent mapping, verify provider policies, status ordering and webhook challenge on an authorized account. Real delivery is disabled.
 - [ ] Review larger list pagination, privacy, retention, backups, CI and concurrency before production.
 - [x] Expand ML evaluation beyond the 12 synthetic held-out examples.
 
@@ -37,3 +37,4 @@ A small local model can mislabel fields. A single low-text page can block indexi
 - [x] feat(crm): track assignment and review history with account and archive controls
 - [x] feat(analytics): scope SQL aggregates and share request limits via Redis
 - [x] feat(crm): review duplicate candidates without automatic merging
+- [x] test(automation): verify sustained Beat dispatch and shared offline delivery contract

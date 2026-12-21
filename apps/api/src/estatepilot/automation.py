@@ -1,7 +1,9 @@
+from estatepilot.delivery import Delivery, Provider
+
 """Demo-only sequence execution. Lock lead first for all state changes."""
 
 from datetime import UTC, datetime, timedelta
-from typing import Literal, Protocol
+from typing import Literal
 from uuid import UUID, uuid4
 from zoneinfo import ZoneInfo
 
@@ -41,12 +43,10 @@ class Plan(BaseModel):
     steps: list[Step] = Field(min_length=1, max_length=12)
 
 
-class Provider(Protocol):
-    def send(self, db, task: Task) -> str: ...
-
-
 class SimulatorWhatsAppProvider:
-    def send(self, db, task):
+    def send(self, db, request: Delivery):
+        request.validate()
+        task = request.task
         ref = "sim-" + task.dedupe
         db.add(
             Message(
@@ -269,7 +269,14 @@ def dispatch(db, config: Schedule, now: datetime | None, sender: Provider):
             task.attempts += 1
             try:
                 with db.begin_nested():
-                    sender.send(db, task)
+                    sender.send(
+                        db,
+                        Delivery(
+                            task,
+                            approved=task.sequence_id is not None,
+                            consent=bool(lead.consent_at),
+                        ),
+                    )
                 task.status = "simulated"
                 count += 1
             except (TimeoutError, ConnectionError):

@@ -251,6 +251,7 @@ def test_meta(client, monkeypatch):
     cfg = meta.Meta(
         whatsapp_mode="meta",
         meta_app_secret=secret,
+        meta_whatsapp_verify_token=secrets.token_hex(),
         meta_whatsapp_access_token=secrets.token_hex(),
         meta_whatsapp_phone_number_id="1",
         meta_whatsapp_business_account_id="demo",
@@ -271,6 +272,20 @@ def test_meta(client, monkeypatch):
     path = "/api/v1/meta/webhook"
     assert client.post(path).status_code == 404
     monkeypatch.setattr(meta, "settings", lambda: cfg)
+    params = {
+        "hub.mode": "subscribe",
+        "hub.verify_token": cfg.meta_whatsapp_verify_token.get_secret_value(),
+        "hub.challenge": "demo",
+    }
+    assert client.get(path, params=params).text == "demo"
+    assert client.get(path, params={**params, "hub.verify_token": "wrong"}).status_code == 403
+    from estatepilot.delivery import Delivery
+    from estatepilot.models import Task
+
+    request = Delivery(Task(channel="whatsapp"), True, True, "synthetic", "welcome", "en")
+    assert adapter.send(None, request) == "wamid.demo"
+    with pytest.raises(ValueError):
+        adapter.send(None, Delivery(Task(channel="whatsapp"), True, True))
     signin(client, "sales")
     db = app.dependency_overrides[database]()
     from uuid import UUID
@@ -310,6 +325,19 @@ def test_meta(client, monkeypatch):
             ).status_code
             == 200
         )
+    value["statuses"][0]["status"] = "sent"
+    late = json.dumps({"entry": [{"id": "demo", "changes": [{"value": value}]}]}).encode()
+    assert (
+        client.post(
+            path,
+            content=late,
+            headers={
+                "x-hub-signature-256": "sha256="
+                + hmac.digest(secret.encode(), late, "sha256").hex()
+            },
+        ).status_code
+        == 200
+    )
     assert db.scalar(select(Message).where(Message.provider_id == "wamid.demo")).status == "read"
     assert client.get(f"/api/v1/automation/{key}/state").json()["opted_out"]
 

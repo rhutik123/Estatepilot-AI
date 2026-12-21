@@ -145,7 +145,14 @@ def test_beat_redis_worker(monkeypatch):
     monkeypatch.setenv("WORKING_DAYS", "[0,1,2,3,4,5,6]")
     key = setup_tasks(due=datetime.now(UTC) - timedelta(seconds=5))
     assert app.conf.beat_schedule["due"]["schedule"] == 30
-    with start_worker(app, perform_ping_check=False, pool="solo", shutdown_timeout=15):
+    with start_worker(
+        app,
+        perform_ping_check=False,
+        pool="solo",
+        queues=["estatepilot"],
+        loglevel="INFO",
+        shutdown_timeout=15,
+    ):
         scheduler = Scheduler(app=app)
         entry = scheduler.schedule["due"]
         assert entry.is_due().is_due is False
@@ -212,3 +219,51 @@ def test_document_worker():
                 db.scalar(select(func.count()).select_from(Chunk).where(Chunk.document_id == key))
                 == 15
             )
+
+
+@isolated
+@pytest.mark.skipif(os.getenv("SUSTAINED_BEAT") != "1", reason="optional wall clock test")
+def test_live_beat(monkeypatch, tmp_path):
+    from threading import Thread
+
+    from celery.beat import Service
+    from celery.contrib.testing.worker import start_worker
+    from celery.signals import task_postrun
+    from estatepilot.worker import app
+
+    monkeypatch.setenv("AUTOMATION_ENABLED", "true")
+    monkeypatch.setenv("OPENING_HOUR", "0")
+    monkeypatch.setenv("CLOSING_HOUR", "24")
+    monkeypatch.setenv("WORKING_DAYS", "[0,1,2,3,4,5,6]")
+    key = setup_tasks(2, due=datetime.now(UTC) - timedelta(seconds=1))
+    observed = []
+    done = Event()
+
+    def collect(sender, **kwargs):
+        if sender.name == "estatepilot.dispatch":
+            observed.append(kwargs["retval"])
+            if len(observed) >= 2:
+                done.set()
+
+    task_postrun.connect(collect, weak=False)
+    service = Service(app=app, max_interval=1, schedule_filename=str(tmp_path / "beat"))
+    thread = Thread(target=service.start, daemon=True)
+    try:
+        with start_worker(
+            app,
+            perform_ping_check=False,
+            pool="solo",
+            queues=["estatepilot"],
+            loglevel="INFO",
+            shutdown_timeout=15,
+        ):
+            thread.start()
+            try:
+                assert done.wait(85), (observed, states(key))
+                assert observed[:2] == [1, 1]
+                assert states(key) == [("simulated", 1), ("simulated", 1)]
+            finally:
+                service.stop(wait=False)
+                thread.join(5)
+    finally:
+        task_postrun.disconnect(collect)

@@ -29,6 +29,9 @@ def verify():
         AUTOMATION_ENABLED="false",
     )
 
+    if "--beat" in sys.argv:
+        env["SUSTAINED_BEAT"] = "1"
+
     def output(*cmd):
         return subprocess.check_output(cmd, env=env, text=True).strip()
 

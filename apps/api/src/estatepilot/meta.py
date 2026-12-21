@@ -1,3 +1,5 @@
+from estatepilot.delivery import Delivery
+
 """Meta adapter. No outbound route or development network transport."""
 
 import hmac
@@ -32,6 +34,19 @@ class MetaWhatsAppCloudProvider:
             raise ValueError("Development transport must be mocked")
         self.config = config
         self.transport = transport
+
+    def send(self, db, request: Delivery) -> str:
+        request.validate()
+        if not request.recipient or not request.language or not request.template:
+            raise ValueError("An explicit recipient and approved template are required")
+        return self.send_template(
+            request.recipient,
+            request.template,
+            request.language,
+            request.parameters,
+            approved=request.approved,
+            consent=request.consent,
+        )
 
     def send_template(
         self, recipient, name, language, parameters, *, approved: bool, consent: bool

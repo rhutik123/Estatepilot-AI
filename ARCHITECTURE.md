@@ -26,3 +26,4 @@ PDF jobs use a separate estatepilot.documents queue. Beat triggers a single queu
 Assignment history records every ORM ownership change, including imports. Migration backfills the current owner only. Qualification drafts use Redis keys scoped to actor and lead. Reviewed snapshots live in PostgreSQL. Archived leads are excluded from ordinary access, automation and lead exports.
 
 Duplicate review is admin-only. PostgreSQL joins nonarchived records with case-insensitive, trimmed equal identifiers. Reviewed pairs are stored by ID, actor and time. Review never merges records.
+Both transports implement Provider.send with a Delivery envelope. The scheduler only constructs simulator deliveries, which omit recipient and template. The disconnected Meta adapter rejects incomplete envelopes and requires an approved template and recipient. Only mock transport is permitted in development.
