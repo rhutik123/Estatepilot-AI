@@ -32,3 +32,4 @@ python -m pytest -q
 ```
 
 Use DB_TESTS only against the local seeded demo. Seeding skips populated databases. Editing .env after seeding does not reset passwords.
+Sign in with admin or sales using the corresponding local .env password. The workspace supports creating and editing leads, logging calls and browsing projects and units. Admins can edit inventory. All records are demo data.

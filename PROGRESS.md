@@ -1,1 +1,1 @@
-896dea9 prior milestone. Phase 4 inventory.py enforces admin writes and unique building units. Four API tests passed including duplicates and negative prices. Next implement a shared web workspace for CRM and inventory. Spreadsheet transfer pending.
+732d489 prior milestone. Web Workspace.tsx and Editor.tsx share API forms for CRM and inventory. Node test, production build and two Playwright Edge flows passed including mobile sales. Client fetches all demo pages for filtering. Next add spreadsheet preview and transfer.

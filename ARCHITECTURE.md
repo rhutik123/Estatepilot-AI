@@ -4,3 +4,4 @@ React and Tailwind run under Vite on loopback 5173. The /api proxy routes to Fas
 SQLAlchemy and psycopg use request-scoped sessions. Alembic owns schema changes and enables vector. Demo seeding uses Argon2 hashes, UUIDs, UTC timestamps, whole INR and square feet. No verified inventory is seeded.
 Phase 3 auth.py and crm.py use hashed eight-hour cookie sessions, user-scoped SQL and X-EstatePilot header on writes.
 Phase 4 inventory.py enforces admin writes and unique building units.
+Web Workspace.tsx and Editor.tsx share API forms for CRM and inventory.
