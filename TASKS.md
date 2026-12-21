@@ -1,0 +1,17 @@
+# Delivery checklist
+See MASTER_SPEC.md sections 4 and 9 for acceptance criteria.
+- [x] Capture original tree and review architecture
+- [ ] 1 Foundation, API, React, infrastructure checks (in progress)
+- [ ] 2 PostgreSQL, pgvector, migrations, demo users, inventory and leads
+- [ ] 3 Sessions, permissions, CRM, assignment, interactions, call outcomes
+- [ ] 4 Inventory management, Excel/CSV mapping, validation, duplicate review and export
+- [ ] 5 Private Ollama providers, qualification, rules and evaluation
+- [ ] 6 PDF ingestion, OCR, indexing, retrieval, citations and evaluation
+- [ ] 7 LangGraph tools, approvals, checkpoints and audit
+- [ ] 8 Sequence UI, Celery scheduling, simulator, consent and stop rules
+- [ ] 9 Meta adapter, webhook verification and status tests without real sends
+- [ ] 10 Responsive workspaces, analytics and critical workflow tests
+- [ ] 11 Synthetic classification baseline and LoRA experiment
+- [ ] 12 Local hardening, security and integration review. Deployment excluded.
+
+Known issue on this PC — PostgreSQL already occupies 5432.
