@@ -10,3 +10,4 @@ Phase 5 inference.py and qualification.py use local httpx transport, constrained
 Phase 6 knowledge.py, document migration and Knowledge.tsx provide synchronous PDF indexing, reviewed scan fallback and extractive Ollama passage selection.
 Phase 7 agent.py and Agent.tsx use explicit tool choice and PostgreSQL approval records, no autonomous sends.
 Phase 8 automation.py worker.py and Automation.tsx implement per-version approvals, cumulative delays, retries, pause and stop.
+Phase 9 meta.py and webhook migration cover mock template submission and signed, idempotent status and inbound processing for mapped senders.

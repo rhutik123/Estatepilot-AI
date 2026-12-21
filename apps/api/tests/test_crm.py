@@ -218,3 +218,80 @@ def test_automation(client):
     assert state["tasks"][0]["status"] == "cancelled"
     assert action("opt_out").status_code == 200
     assert action("resume").status_code == 409
+
+
+def test_meta(client, monkeypatch):
+    import hmac
+    import json
+    import secrets
+
+    import httpx
+    from estatepilot import meta
+    from estatepilot.models import ContactLink, Message
+    from sqlalchemy import select
+
+    secret = secrets.token_hex()
+    cfg = meta.Meta(
+        whatsapp_mode="meta",
+        meta_app_secret=secret,
+        meta_whatsapp_access_token=secrets.token_hex(),
+        meta_whatsapp_phone_number_id="1",
+        meta_whatsapp_business_account_id="demo",
+        meta_graph_version="v1.0",
+    )
+
+    def respond(request):
+        assert json.loads(request.content)["type"] == "template"
+        return httpx.Response(200, json={"messages": [{"id": "wamid.demo"}]})
+
+    adapter = meta.MetaWhatsAppCloudProvider(cfg, httpx.MockTransport(respond))
+    assert (
+        adapter.send_template("synthetic", "welcome", "en", ["Demo"], approved=True, consent=True)
+        == "wamid.demo"
+    )
+    with pytest.raises(ValueError):
+        adapter.send_template("synthetic", "welcome", "en", [], approved=True, consent=False)
+    path = "/api/v1/meta/webhook"
+    assert client.post(path).status_code == 404
+    monkeypatch.setattr(meta, "settings", lambda: cfg)
+    signin(client, "sales")
+    db = app.dependency_overrides[database]()
+    from uuid import UUID
+
+    key = UUID(client.get("/api/v1/leads").json()[0]["id"])
+    db.add(
+        ContactLink(
+            lead_id=key, contact_digest=hmac.digest(secret.encode(), b"demo", "sha256").hex()
+        )
+    )
+    db.add(
+        Message(
+            lead_id=key,
+            provider_id="wamid.demo",
+            body="Example",
+            direction="outbound",
+            status="sent",
+        )
+    )
+    db.commit()
+    value = {
+        "metadata": {"phone_number_id": "1"},
+        "messages": [{"id": "inbound-demo", "from": "demo", "text": {"body": "STOP"}}],
+        "statuses": [{"id": "wamid.demo", "status": "read"}],
+    }
+    body = json.dumps({"entry": [{"id": "demo", "changes": [{"value": value}]}]}).encode()
+    assert client.post(path, content=body).status_code == 403
+    for _ in range(2):
+        assert (
+            client.post(
+                path,
+                content=body,
+                headers={
+                    "x-hub-signature-256": "sha256="
+                    + hmac.digest(secret.encode(), body, "sha256").hex()
+                },
+            ).status_code
+            == 200
+        )
+    assert db.scalar(select(Message).where(Message.provider_id == "wamid.demo")).status == "read"
+    assert client.get(f"/api/v1/automation/{key}/state").json()["opted_out"]

@@ -23,3 +23,4 @@ Resolved with port 55432 — issue on this PC — PostgreSQL already occupies 54
 - [x] feat(rag): index versioned PDFs and cite project-scoped pgvector results
 - [x] feat(agent): route eight bounded LangGraph tools with durable approvals
 - [x] feat(automation): add consent-gated simulator, sequences and Celery dispatch
+- [x] feat(whatsapp): add isolated Meta transport and signed webhook handling

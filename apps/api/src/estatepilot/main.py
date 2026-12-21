@@ -3,7 +3,17 @@
 from fastapi import FastAPI, Request
 from fastapi.responses import JSONResponse
 
-from estatepilot import agent, auth, automation, crm, inventory, knowledge, qualification, sheets
+from estatepilot import (
+    agent,
+    auth,
+    automation,
+    crm,
+    inventory,
+    knowledge,
+    meta,
+    qualification,
+    sheets,
+)
 
 app = FastAPI(
     title="EstatePilot AI API",
@@ -25,7 +35,8 @@ app.include_router(crm.router)
 @app.middleware("http")
 async def protect_writes(request: Request, call_next):
     if (
-        request.method not in {"GET", "HEAD", "OPTIONS"}
+        request.url.path != "/api/v1/meta/webhook"
+        and request.method not in {"GET", "HEAD", "OPTIONS"}
         and request.headers.get("x-estatepilot") != "1"
     ):
         return JSONResponse({"detail": "Missing application header"}, 403)
@@ -40,3 +51,4 @@ app.include_router(qualification.router)
 app.include_router(knowledge.router)
 app.include_router(agent.router)
 app.include_router(automation.router)
+app.include_router(meta.router)

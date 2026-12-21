@@ -162,3 +162,16 @@ class Message(Record):
     body: Mapped[str]
     direction: Mapped[str]
     status: Mapped[str]
+
+
+class WebhookEvent(Record):
+    __tablename__ = "webhook_events"
+    event_key: Mapped[str] = col(unique=True)
+    category: Mapped[str]
+    status: Mapped[str]
+
+
+class ContactLink(Record):
+    __tablename__ = "contact_links"
+    contact_digest: Mapped[str] = col(unique=True)
+    lead_id: Mapped[UUID] = col(ForeignKey("leads.id"), index=True)
