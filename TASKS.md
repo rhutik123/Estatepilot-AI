@@ -31,3 +31,4 @@ A small local model can mislabel fields. A single low-text page can block indexi
 - [x] test(e2e): verify clean migrations and lead-to-follow-up browser workflow
 - [x] feat(crm): capture structured demo requirements and richer unit details
 - [x] feat(admin): create sales accounts and inspect redacted audit history
+- [x] fix(automation): serialize ordered retries and test Celery Beat with isolated Redis

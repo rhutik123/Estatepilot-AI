@@ -3,7 +3,7 @@ from typing import ClassVar
 from uuid import UUID, uuid4
 
 from pgvector.sqlalchemy import Vector
-from sqlalchemy import JSON, CheckConstraint, DateTime, ForeignKey, UniqueConstraint, func
+from sqlalchemy import JSON, CheckConstraint, DateTime, ForeignKey, Index, UniqueConstraint, func
 from sqlalchemy.orm import DeclarativeBase, Mapped
 from sqlalchemy.orm import mapped_column as col
 
@@ -158,6 +158,10 @@ class Sequence(Record):
 
 
 class Task(Record):
+    step_index: Mapped[int] = col(server_default="0")
+    __table_args__ = (
+        Index("ix_task_sequence_order", "lead_id", "sequence_id", "step_index", "status"),
+    )
     __tablename__ = "followup_tasks"
     lead_id: Mapped[UUID] = col(ForeignKey("leads.id"), index=True)
     sequence_id: Mapped[UUID | None] = col(ForeignKey("sequences.id"), index=True)

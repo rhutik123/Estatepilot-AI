@@ -21,3 +21,4 @@ Phase 12 verify.py passed on disposable PostgreSQL with 16 backend, 2 Node, 3 Ed
 Preferences migration, CRM and inventory forms, import validation and agent search support budget ranges and structured fields.
 Admins create additional salespeople through Team.tsx. Recent audit events include actor, entity, action, record ID and timestamp. Bulk updates and worker events do not all generate individual actor records. Optional demo contact fields are stored as entered. Keep real customer data out of this environment.
 Team.tsx and auth.py support admin-only sales account creation and audit review.
+Scheduler workers skip locked leads, refresh eligibility and due time under lock, then commit one step per transaction. SQL checks earlier pending step indexes. A failed attempt rolls back its simulator writes in a savepoint.

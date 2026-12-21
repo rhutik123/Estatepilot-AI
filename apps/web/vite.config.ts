@@ -1,8 +1,18 @@
-import {defineConfig} from "vite"
-import react from "@vitejs/plugin-react"
-import tailwind from "@tailwindcss/vite"
+import { defineConfig } from "vite";
+import react from "@vitejs/plugin-react";
+import tailwind from "@tailwindcss/vite";
 
 export default defineConfig({
   plugins: [react(), tailwind()],
-  server: {host: "127.0.0.1", strictPort: true, proxy: {"/api": "http://127.0.0.1:8000"}}
-})
+  server: {
+    host: "127.0.0.1",
+    port: process.env.ISOLATED_DB === "1" ? 15173 : 5173,
+    strictPort: true,
+    proxy: {
+      "/api":
+        process.env.ISOLATED_DB === "1"
+          ? "http://127.0.0.1:18000"
+          : "http://127.0.0.1:8000",
+    },
+  },
+});

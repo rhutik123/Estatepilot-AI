@@ -60,4 +60,7 @@ Meta is offline-only in development. The separate transport accepts approved tem
 The [separate training experiment](experiments/README.md) has its own environment and lockfile.
 
 ## Full local regression
-With both models configured, Docker running, Edge installed, both dependency sets installed, and ports 5173 and 8000 free, run `python verify.py` in the activated project environment. It creates a disposable loopback PostgreSQL container, migrates, seeds, runs live-model pytest, Node tests, the production build and Playwright workflows, then stops that container. It does not reset the demo database.
+With both models configured, Docker running, Edge installed, both dependency sets installed, and test ports 15173 and 18000 free, run `python verify.py` in the activated project environment. It creates a disposable loopback PostgreSQL container and a separate temporary Redis broker, migrates, seeds, runs live-model pytest, Node tests, the production build and Playwright workflows, then stops that container. It does not reset the demo database.
+
+
+Set WORKING_DAYS to a JSON array of weekday numbers (Monday 0 through Sunday 6). OPENING_HOUR is inclusive and CLOSING_HOUR exclusive in WORKING_TIMEZONE. Defaults allow simulated messages daily from 09:00 through 18:59. Calls become due outside these hours. A pending earlier step blocks later steps until dispatch. A call is dispatched when marked due. Message retries wait two and four minutes. A third failure cancels subsequent pending steps. Run python verify.py --backend for disposable PostgreSQL, Redis and local model checks without the browser.

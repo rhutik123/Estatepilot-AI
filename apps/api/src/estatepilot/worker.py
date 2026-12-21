@@ -1,5 +1,3 @@
-from datetime import UTC, datetime
-
 from celery import Celery
 from sqlalchemy.orm import Session
 
@@ -16,4 +14,4 @@ app.conf.update(
 @app.task(name="estatepilot.dispatch", ignore_result=True)
 def tick():
     with Session(engine()) as db:
-        return dispatch(db, Schedule(), datetime.now(UTC), SimulatorWhatsAppProvider())
+        return dispatch(db, Schedule(), None, SimulatorWhatsAppProvider())

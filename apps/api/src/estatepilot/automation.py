@@ -7,8 +7,9 @@ from zoneinfo import ZoneInfo
 
 from fastapi import APIRouter, HTTPException
 from pydantic import BaseModel, Field
-from sqlalchemy import select, update
+from sqlalchemy import exists, select, update
 from sqlalchemy.exc import IntegrityError
+from sqlalchemy.orm import aliased
 
 from estatepilot.auth import DB, Actor, Admin
 from estatepilot.crm import scope
@@ -21,6 +22,9 @@ router = APIRouter(prefix="/api/v1/automation")
 class Schedule(Settings):
     whatsapp_mode: str = "simulator"
     automation_enabled: bool = False
+    working_days: set[int] = Field(default_factory=lambda: set(range(7)))
+    opening_hour: int = Field(default=9, ge=0, le=23)
+    closing_hour: int = Field(default=19, ge=1, le=24)
     working_timezone: str = "Asia/Kolkata"
     redis_url: str = "redis://127.0.0.1:6379/0"
 
@@ -58,7 +62,9 @@ class SimulatorWhatsAppProvider:
 
 def cancel(db, key):
     db.execute(
-        update(Task).where(Task.lead_id == key, Task.status == "pending").values(status="cancelled")
+        update(Task)
+        .where(Task.lead_id == key, Task.status.in_(["pending", "due"]))
+        .values(status="cancelled")
     )
 
 
@@ -91,7 +97,7 @@ def save_plan(data: Plan, db: DB, actor: Admin, key: UUID | None = None):
     if key:
         db.execute(
             update(Task)
-            .where(Task.sequence_id == key, Task.status == "pending")
+            .where(Task.sequence_id == key, Task.status.in_(["pending", "due"]))
             .values(status="cancelled")
         )
     plan.name = data.name
@@ -189,6 +195,7 @@ def change(key: UUID, data: Action, db: DB, actor: Actor):
                     Task(
                         lead_id=key,
                         sequence_id=plan.id,
+                        step_index=i,
                         due=due,
                         channel=step["channel"],
                         body=step["body"].replace("{name}", lead.name),
@@ -203,36 +210,82 @@ def change(key: UUID, data: Action, db: DB, actor: Actor):
     return {"ok": True}
 
 
-def dispatch(db, config: Schedule, now: datetime, sender: Provider):
+def open_now(config: Schedule, now: datetime):
+    local = now.astimezone(ZoneInfo(config.working_timezone))
+    return (
+        local.weekday() in config.working_days
+        and config.opening_hour <= local.hour < config.closing_hour
+    )
+
+
+def dispatch(db, config: Schedule, now: datetime | None, sender: Provider):
     if not config.automation_enabled or config.whatsapp_mode != "simulator":
         return 0
-    hours = 9 <= now.astimezone(ZoneInfo(config.working_timezone)).hour < 19
-    query = select(Task.id, Task.lead_id).where(Task.status == "pending", Task.due <= now)
-    if not hours:
+    started = now or datetime.now(UTC)
+    earlier = aliased(Task)
+    blocked = exists().where(
+        earlier.lead_id == Task.lead_id,
+        earlier.sequence_id == Task.sequence_id,
+        earlier.step_index < Task.step_index,
+        earlier.status == "pending",
+    )
+    query = select(Task.id, Task.lead_id).where(
+        Task.status == "pending", Task.due <= started, ~blocked
+    )
+    if not open_now(config, started):
         query = query.where(Task.channel == "call")
-    batch = db.execute(query.order_by(Task.due).limit(50)).all()
+    batch = db.execute(query.order_by(Task.due, Task.id).limit(50)).all()
     count = 0
     for key, lead_id in batch:
-        lead = db.get(Lead, lead_id, with_for_update=True, populate_existing=True)
+        # Never hold another lead lock while waiting for an opt-out or plan edit.
+        lead = db.scalar(
+            select(Lead)
+            .where(Lead.id == lead_id)
+            .with_for_update(skip_locked=True)
+            .execution_options(populate_existing=True)
+        )
+        if not lead:
+            db.commit()
+            continue
         task = db.get(Task, key, with_for_update=True, populate_existing=True)
-        if task.status != "pending":
+        instant = now or datetime.now(UTC)
+        if task.status != "pending" or task.due > instant:
+            db.commit()
             continue
         if not eligible(lead) or (
-            task.sequence_id and not db.get(Sequence, task.sequence_id).enabled
+            task.sequence_id
+            and (
+                not lead.consent_at
+                or not db.get(Sequence, task.sequence_id, populate_existing=True).enabled
+            )
         ):
             task.status = "cancelled"
         elif task.channel == "call":
             task.status = "due"
         elif not lead.consent_at:
             task.status = "cancelled"
-        else:
+        elif open_now(config, instant):
             task.attempts += 1
             try:
-                sender.send(db, task)
+                with db.begin_nested():
+                    sender.send(db, task)
                 task.status = "simulated"
                 count += 1
             except (TimeoutError, ConnectionError):
-                task.status = "failed" if task.attempts >= 3 else "pending"
-                task.due = now + timedelta(minutes=2**task.attempts)
-    db.commit()
+                if task.attempts >= 3:
+                    task.status = "failed"
+                    if task.sequence_id:
+                        db.execute(
+                            update(Task)
+                            .where(
+                                Task.lead_id == lead_id,
+                                Task.sequence_id == task.sequence_id,
+                                Task.step_index > task.step_index,
+                                Task.status == "pending",
+                            )
+                            .values(status="cancelled")
+                        )
+                else:
+                    task.due = instant + timedelta(minutes=2**task.attempts)
+        db.commit()
     return count

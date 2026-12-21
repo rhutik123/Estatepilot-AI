@@ -37,3 +37,4 @@ Qwen 2.5 0.5B initially confused configuration and timeline. Grounded field rule
 3. Add reviewed qualification evidence, assignment history and retention controls. Keep AI suggestions review-only. Review audit coverage of bulk changes, access logging and larger data pagination.
 4. Keep Meta disconnected. The mocked template adapter and signed webhook tests passed. Live verification requires credentials, authorized contact mapping, approved templates, policy review and separate authorization. Never send from this development environment.
 5. Run verify.py, update tracking files and commit each coherent milestone locally.
+d7d4268 parent. automation.py, worker.py, step order migration and verify.py. Clean verification passed 23 backend, 2 Node, build and 3 Edge workflows. Beat due time advanced in test with real worker, broker and simulator. Next — queue PDF indexing.

@@ -84,7 +84,12 @@ test("create lead, approve call and stop sequence on reply", async ({
   await page.getByLabel("Sequence name").fill("Welcome");
   await page.getByLabel("Template").fill("Hi {name}");
   await page.getByText("Save sequence").click();
-  await page.getByText("Approve simulation").click();
+  await page
+    .locator("section")
+    .filter({ has: page.getByText("Welcome", { exact: true }) })
+    .last()
+    .getByText("Approve simulation")
+    .click();
   await expect(page.getByText(/Hi Demo workflow/)).toBeVisible();
   await page.getByLabel("Simulated reply").fill("Please pause");
   await page.getByText("Simulate reply and pause").click();

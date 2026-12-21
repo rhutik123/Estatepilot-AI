@@ -1,0 +1,168 @@
+import os
+import time
+from concurrent.futures import ThreadPoolExecutor
+from datetime import UTC, datetime, timedelta
+from threading import Event
+from uuid import uuid4
+
+import pytest
+from estatepilot.automation import Schedule, SimulatorWhatsAppProvider, cancel, dispatch, open_now
+from estatepilot.db import engine
+from estatepilot.models import Lead, Message, Sequence, Task, User
+from sqlalchemy import func, select
+from sqlalchemy.orm import Session
+
+isolated = pytest.mark.skipif(
+    os.getenv("ISOLATED_DB") != "1", reason="disposable postgres and redis required"
+)
+now = datetime(2030, 1, 7, 10, tzinfo=UTC)
+
+
+def schedule(**options):
+    return Schedule(
+        database_url="unused",
+        working_timezone="UTC",
+        automation_enabled=True,
+        whatsapp_mode="simulator",
+        **options,
+    )
+
+
+def test_calendar():
+    cfg = schedule(working_days={0})
+    assert not open_now(cfg, now.replace(hour=8, minute=59))
+    assert open_now(cfg, now.replace(hour=9))
+    assert open_now(cfg, now.replace(hour=18, minute=59))
+    assert not open_now(cfg, now.replace(hour=19))
+    assert not open_now(cfg, now + timedelta(days=1))
+    cfg.working_timezone = "Asia/Kolkata"
+    assert open_now(cfg, now.replace(hour=3, minute=30))
+    assert not open_now(cfg, now.replace(hour=13, minute=30))
+
+
+def setup_tasks(count=1, due=now):
+    with Session(engine()) as db:
+        lead = Lead(
+            owner_id=db.scalar(select(User.id).where(User.role == "salesperson")),
+            name="Synthetic scheduler",
+            source="test",
+            requirements="",
+            consent_at=due,
+        )
+        plan = Sequence(name=uuid4().hex, steps=[], enabled=True)
+        db.add_all([lead, plan])
+        db.flush()
+        for i in range(count):
+            db.add(
+                Task(
+                    lead_id=lead.id,
+                    sequence_id=plan.id,
+                    body="Demo",
+                    dedupe=uuid4().hex,
+                    due=due,
+                    channel="whatsapp",
+                    step_index=i,
+                )
+            )
+        db.commit()
+        return lead.id
+
+
+def sweep(at=now, sender=None):
+    with Session(engine()) as db:
+        return dispatch(db, schedule(), at, sender or SimulatorWhatsAppProvider())
+
+
+def states(key):
+    with Session(engine()) as db:
+        return db.execute(
+            select(Task.status, Task.attempts).where(Task.lead_id == key).order_by(Task.step_index)
+        ).all()
+
+
+@isolated
+def test_retries_and_terminal_failure():
+    class Broken(SimulatorWhatsAppProvider):
+        def send(self, db, task):
+            super().send(db, task)
+            db.flush()
+            raise TimeoutError
+
+    key = setup_tasks(2)
+    for minute, attempt in [(0, 1), (1, 1), (2, 2), (5, 2), (6, 3)]:
+        assert sweep(now + timedelta(minutes=minute), Broken()) == 0
+        assert states(key)[0][1] == attempt
+    assert states(key) == [("failed", 3), ("cancelled", 0)]
+    with Session(engine()) as db:
+        assert not db.scalar(select(Message).where(Message.lead_id == key))
+
+
+@isolated
+def test_overlapping_workers():
+    entered = Event()
+    release = Event()
+
+    class Slow(SimulatorWhatsAppProvider):
+        def send(self, db, task):
+            entered.set()
+            assert release.wait(8)
+            return super().send(db, task)
+
+    key = setup_tasks()
+    with ThreadPoolExecutor(2) as pool:
+        first = pool.submit(sweep, now, Slow())
+        try:
+            assert entered.wait(5)
+            assert pool.submit(sweep).result(timeout=4) == 0
+        finally:
+            release.set()
+        assert first.result() == 1
+    assert states(key) == [("simulated", 1)]
+
+
+@isolated
+def test_concurrent_stop():
+    key = setup_tasks()
+    with Session(engine()) as db:
+        lead = db.get(Lead, key, with_for_update=True)
+        lead.opted_out = True
+        cancel(db, key)
+        assert sweep() == 0
+        db.commit()
+    assert sweep() == 0
+    assert states(key) == [("cancelled", 0)]
+
+
+@isolated
+def test_beat_redis_worker(monkeypatch):
+    from celery.beat import Scheduler
+    from celery.contrib.testing.worker import start_worker
+    from estatepilot.worker import app
+
+    monkeypatch.setenv("AUTOMATION_ENABLED", "true")
+    monkeypatch.setenv("OPENING_HOUR", "0")
+    monkeypatch.setenv("CLOSING_HOUR", "24")
+    monkeypatch.setenv("WORKING_DAYS", "[0,1,2,3,4,5,6]")
+    key = setup_tasks(due=datetime.now(UTC) - timedelta(seconds=5))
+    assert app.conf.beat_schedule["due"]["schedule"] == 30
+    with start_worker(app, perform_ping_check=False, pool="solo", shutdown_timeout=15):
+        scheduler = Scheduler(app=app)
+        entry = scheduler.schedule["due"]
+        assert entry.is_due().is_due is False
+        entry.last_run_at = app.now() - timedelta(seconds=31)
+        scheduler.tick()
+        try:
+            for _ in range(100):
+                if states(key) == [("simulated", 1)]:
+                    break
+                time.sleep(0.1)
+            assert states(key) == [("simulated", 1)]
+            with Session(engine()) as db:
+                assert (
+                    db.scalar(
+                        select(func.count()).select_from(Message).where(Message.lead_id == key)
+                    )
+                    == 1
+                )
+        finally:
+            scheduler.close()

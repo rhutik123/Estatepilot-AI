@@ -46,7 +46,11 @@ def verify():
         "POSTGRES_PASSWORD",
         "pgvector/pgvector:pg17",
     )
+    broker = None
     try:
+        broker = output("docker", "run", "--rm", "-d", "-p", "127.0.0.1::6379", "redis:7-alpine")
+        redis_port = int(output("docker", "port", broker, "6379/tcp").split(":")[-1])
+        env["REDIS_URL"] = f"redis://127.0.0.1:{redis_port}/0"
         port = int(output("docker", "port", container, "5432/tcp").split(":")[-1])
         env["DATABASE_URL"] = (
             f"postgresql+psycopg://postgres:{env['POSTGRES_PASSWORD']}@127.0.0.1:{port}/postgres"
@@ -76,6 +80,8 @@ def verify():
         run(sys.executable, "-m", "alembic", "check")
         run(sys.executable, "-m", "estatepilot.seed")
         run(sys.executable, "-m", "pytest", "-q", "--tb=short")
+        if "--backend" in sys.argv:
+            return
         web = root / "apps/web"
         run("node", "--test", "tests/health.test.mjs", cwd=web)
         run("npm.cmd" if os.name == "nt" else "npm", "run", "build", cwd=web)
@@ -88,7 +94,7 @@ def verify():
             cwd=web,
         )
     finally:
-        run("docker", "stop", "-t", "2", container)
+        run("docker", "stop", "-t", "2", container, *([broker] if broker else []))
 
 
 if __name__ == "__main__":
