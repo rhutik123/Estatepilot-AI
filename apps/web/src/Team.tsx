@@ -4,10 +4,18 @@ export default function Team({ refresh }: { refresh: () => void }) {
   const dialog = useRef<HTMLDialogElement>(null);
   const [events, setEvents] = useState<Row[]>();
   const [error, setError] = useState("");
+  const [pairs, setPairs] = useState<{ pair: Row[]; matches: string[] }[]>([]);
   const [accounts, setAccounts] = useState<(Row & { active: boolean })[]>([]);
   const [archived, setArchived] = useState<Row[]>([]);
   async function change(path: string) {
-    if (!confirm("Confirm this change to the demo workspace?")) return;
+    if (
+      !confirm(
+        path.endsWith("/archive")
+          ? "Archive this lead and cancel pending tasks?"
+          : "Confirm this change to the demo workspace?",
+      )
+    )
+      return;
     setBusy(true);
     try {
       await api(path, {});
@@ -29,6 +37,7 @@ export default function Team({ refresh }: { refresh: () => void }) {
           setError("");
           setEvents(undefined);
           try {
+            setPairs(await api("duplicates"));
             setAccounts(await api("accounts"));
             setArchived(await api<Row[]>("leads/archived"));
             setEvents(await api<Row[]>("audit"));
@@ -105,6 +114,39 @@ export default function Team({ refresh }: { refresh: () => void }) {
               {a.active ? "Disable" : "Enable"}
             </button>
           </p>
+        ))}
+        <h3>Potential duplicates</h3>
+        {!pairs.length && <p>No candidates</p>}
+        {pairs.map(({ pair, matches }) => (
+          <section
+            key={pair.map((x) => x.id).join()}
+            className="my-3 p-2 bg-slate-50"
+          >
+            <strong>Matching {matches.join(", ")}</strong>
+            {pair.map((row) => (
+              <div key={row.id} className="my-2">
+                {row.name} · {row.source} · {row.stage} · {date(row.created_at)}{" "}
+                · {accounts.find((a) => a.id === row.owner_id)?.username}
+                <button
+                  className="quiet"
+                  disabled={busy}
+                  onClick={() => change("leads/" + row.id + "/archive/archive")}
+                >
+                  Archive {row.id.slice(0, 8)}
+                </button>
+              </div>
+            ))}
+            <button
+              disabled={busy}
+              onClick={() =>
+                change(
+                  "duplicates/" + pair[0].id + "/" + pair[1].id + "/distinct",
+                )
+              }
+            >
+              Keep separate
+            </button>
+          </section>
         ))}
         <h3>Archived leads</h3>
         {archived.map((a) => (

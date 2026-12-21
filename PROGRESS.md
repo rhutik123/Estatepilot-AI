@@ -1,1 +1,1 @@
-Latest parent commit 66cdd2c. analytics.py, Dashboard.tsx, guard.py. Full clean run passed 28 Python, 2 Node, build and 3 Edge. Two separate Redis clients shared one counter. Role filter tested. Next — admin duplicate review. See HANDOFF.md and TASKS.md for remaining limitations.
+Latest parent commit be05c80. Admin duplicate UI, pair migration and audit, isolated browser Redis counters. Clean verify passed 29 backend, 2 Node, build and 3 browser workflows. Next — sustained Beat and offline adapter checks. See HANDOFF.md and TASKS.md for remaining limitations.

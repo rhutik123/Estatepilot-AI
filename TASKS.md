@@ -18,7 +18,7 @@ MASTER_SPEC.md sections 4 and 9 define the full scope. Checks below describe spe
 
 ## Open and partially implemented
 - [x] Expand assignment history and user lifecycle management. No customer PII authorized.
-- [ ] Review duplicate candidates. Authorized lead archive and paused restore implemented.
+- [x] Review duplicate candidates. Authorized lead archive and paused restore implemented.
 - [x] Persist reviewed qualification evidence. Broader extraction measured in experiments/extraction.json.
 - [ ] Evaluate authorized brochures and additional OCR languages. Synthetic English and Spanish fixture passed.
 - [ ] Review multi-step graph needs and sustained Beat operation. Checkpoints currently cover individual approvals.
@@ -36,3 +36,4 @@ A small local model can mislabel fields. A single low-text page can block indexi
 - [x] test(ml): measure classifier generalization and local extraction accuracy
 - [x] feat(crm): track assignment and review history with account and archive controls
 - [x] feat(analytics): scope SQL aggregates and share request limits via Redis
+- [x] feat(crm): review duplicate candidates without automatic merging

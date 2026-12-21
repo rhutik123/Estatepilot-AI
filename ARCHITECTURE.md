@@ -25,3 +25,4 @@ Scheduler workers skip locked leads, refresh eligibility and due time under lock
 PDF jobs use a separate estatepilot.documents queue. Beat triggers a single queued-document claim every ten seconds. PostgreSQL locks prevent concurrent processing. A stale processing state is reclaimable after 45 minutes. A child process limits extraction to 120 seconds and the worker replaces chunks atomically. This provides process isolation without an OS sandbox.
 Assignment history records every ORM ownership change, including imports. Migration backfills the current owner only. Qualification drafts use Redis keys scoped to actor and lead. Reviewed snapshots live in PostgreSQL. Archived leads are excluded from ordinary access, automation and lead exports.
 
+Duplicate review is admin-only. PostgreSQL joins nonarchived records with case-insensitive, trimmed equal identifiers. Reviewed pairs are stored by ID, actor and time. Review never merges records.

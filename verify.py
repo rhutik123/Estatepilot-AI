@@ -82,6 +82,8 @@ def verify():
         run(sys.executable, "-m", "pytest", "-q", "--tb=short")
         if "--backend" in sys.argv:
             return
+        # Browser checks have an independent login rate-limit window.
+        env["REDIS_URL"] = f"redis://127.0.0.1:{redis_port}/1"
         web = root / "apps/web"
         run("node", "--test", "tests/health.test.mjs", cwd=web)
         run("npm.cmd" if os.name == "nt" else "npm", "run", "build", cwd=web)

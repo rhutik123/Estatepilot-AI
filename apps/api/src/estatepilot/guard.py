@@ -17,11 +17,13 @@ from estatepilot.automation import Schedule
 from estatepilot.models import (
     AgentRun,
     Audit,
+    DistinctPair,
     Document,
     Interaction,
     Lead,
     Message,
     Project,
+    Review,
     Sequence,
     Task,
     Unit,
@@ -34,7 +36,20 @@ def record_changes(db, *_):
     for obj in [*db.new, *db.dirty]:
         if isinstance(
             obj,
-            (User, Lead, Unit, Project, Interaction, Task, Sequence, Document, AgentRun, Message),
+            (
+                User,
+                Lead,
+                Unit,
+                Project,
+                Interaction,
+                Task,
+                Sequence,
+                Document,
+                AgentRun,
+                Message,
+                DistinctPair,
+                Review,
+            ),
         ) and (obj in db.new or db.is_modified(obj)):
             if obj.id is None:
                 obj.id = uuid4()

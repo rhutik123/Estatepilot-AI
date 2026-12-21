@@ -470,3 +470,21 @@ def test_shared_limits(monkeypatch):
         assert shared_allowed(path, first)
         assert not shared_allowed(path, second)
         assert 0 < second.ttl("estatepilot:limit:" + path) <= 60
+
+
+def test_duplicate_review(client):
+    signin(client, "sales")
+    assert client.get("/api/v1/duplicates").status_code == 403
+    for name in ("Demo candidate", "demo Candidate"):
+        assert (
+            client.post("/api/v1/leads", json={"name": name, "source": "Test"}).status_code == 201
+        )
+    signin(client, "admin")
+    pairs = client.get("/api/v1/duplicates").json()
+    item = next(x for x in pairs if x["pair"][0]["name"].lower() == "demo candidate")
+    assert item["matches"] == ["name"]
+    a, b = item["pair"]
+    path = f"/api/v1/duplicates/{a['id']}/{b['id']}/distinct"
+    assert client.post(path).status_code == 200
+    assert client.post(path).status_code == 409
+    assert len(client.get("/api/v1/leads?q=demo%20candidate").json()) == 2

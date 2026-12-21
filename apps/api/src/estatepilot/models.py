@@ -242,3 +242,11 @@ def assignment_changes(session, *_):
                     lead_id=row.id, owner_id=row.owner_id, actor_id=session.info.get("actor_id")
                 )
             )
+
+
+class DistinctPair(Record):
+    __tablename__ = "distinct_leads"
+    first: Mapped[UUID] = col(ForeignKey("leads.id"))
+    second: Mapped[UUID] = col(ForeignKey("leads.id"))
+    actor_id: Mapped[UUID] = col(ForeignKey("users.id"))
+    __table_args__ = (UniqueConstraint("first", "second"),)
