@@ -41,3 +41,14 @@ def test_fields():
     assert facts["configuration"] == "2 BHK"
     assert facts["timeline"] == "next week"
     assert facts["budget"] is None
+
+
+def test_scan():
+    from estatepilot.knowledge import pages
+    from fastapi import HTTPException
+    from fpdf import FPDF
+
+    pdf = FPDF()
+    pdf.add_page()
+    with pytest.raises(HTTPException, match="OCR"):
+        pages(bytes(pdf.output()))

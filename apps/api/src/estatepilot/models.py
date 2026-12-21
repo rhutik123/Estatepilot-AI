@@ -2,6 +2,7 @@ from datetime import datetime
 from typing import ClassVar
 from uuid import UUID, uuid4
 
+from pgvector.sqlalchemy import Vector
 from sqlalchemy import CheckConstraint, DateTime, ForeignKey, UniqueConstraint, func
 from sqlalchemy.orm import DeclarativeBase, Mapped
 from sqlalchemy.orm import mapped_column as col
@@ -97,3 +98,26 @@ class ImportJob(Record):
     category: Mapped[str]
     accepted: Mapped[int]
     checksum: Mapped[str]
+
+
+class Document(Record):
+    __tablename__ = "documents"
+    project_id: Mapped[UUID] = col(ForeignKey("projects.id"), index=True)
+    actor_id: Mapped[UUID] = col(ForeignKey("users.id"))
+    filename: Mapped[str]
+    checksum: Mapped[str]
+    version: Mapped[int]
+    embedding_model: Mapped[str]
+    content: Mapped[bytes]
+    __table_args__ = (
+        UniqueConstraint("project_id", "checksum"),
+        UniqueConstraint("project_id", "filename", "version"),
+    )
+
+
+class Chunk(Record):
+    __tablename__ = "document_chunks"
+    document_id: Mapped[UUID] = col(ForeignKey("documents.id"), index=True)
+    page: Mapped[int]
+    content: Mapped[str]
+    embedding: Mapped[list[float]] = col(Vector(384))

@@ -37,3 +37,6 @@ Admins can export filtered units or leads as an XLSX or CSV template. Replace de
 
 ## Local inquiry review
 Run `docker compose exec ollama ollama pull qwen2.5:0.5b` and `docker compose exec ollama ollama pull all-minilm`. Set OLLAMA_CHAT_MODEL=qwen2.5:0.5b and OLLAMA_EMBEDDING_MODEL=all-minilm in .env and restart the API. Open Add lead and expand Review inquiry with local AI. Use synthetic text only. Suggestions are fallible and never applied automatically.
+
+## Brochures
+Under Projects select a project in Brochures. Admins can upload trusted local searchable PDFs (5 MB, 40 pages, 150 chunks maximum). Use the same filename to publish a new version. Only latest versions are searched. Indexing is synchronous. A poorly extracted page blocks indexing and needs manual review. Use the configured 384-dimensional model. Retrieval displays a selected excerpt with page and version. Verify it against the source. Set $env:LIVE_MODELS="1" in addition to DB_TESTS for the synthetic PDF integration test on a fresh demo.

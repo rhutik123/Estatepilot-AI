@@ -1,3 +1,4 @@
+import Knowledge from "./Knowledge";
 import Transfer from "./Transfer";
 import { useState, useEffect } from "react";
 import {
@@ -38,6 +39,7 @@ export default function Workspace({
   const [index, setIndex] = useState(0);
   const [sort, setSort] = useState("");
   const [edit, setEdit] = useState<{ page: string; row: Row }>();
+  const [selected, setSelected] = useState("");
   const admin = user.role === "admin";
   async function reload() {
     setError("");
@@ -169,6 +171,29 @@ export default function Workspace({
           {!data && !error && <p role="status">Loading…</p>}
           {data && (
             <section className="panel">
+              {page === "projects" && (
+                <>
+                  <label className="block m-5">
+                    Brochures{" "}
+                    <select
+                      value={selected}
+                      onChange={(e) => setSelected(e.target.value)}
+                    >
+                      <option value="">Select project</option>
+                      {data.projects.map((p) => (
+                        <option key={p.id} value={p.id}>
+                          {p.name}
+                        </option>
+                      ))}
+                    </select>
+                  </label>
+                  {data.projects
+                    .filter((p) => p.id === selected)
+                    .map((p) => (
+                      <Knowledge key={p.id} project={p} admin={admin} />
+                    ))}
+                </>
+              )}
               {admin && page !== "projects" && (
                 <Transfer key={page} page={page} rows={rows} reload={reload} />
               )}

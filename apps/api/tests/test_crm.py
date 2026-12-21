@@ -122,3 +122,33 @@ def test_sheets(client):
         out = client.post(path + "export?format=" + fmt, json=[key])
         assert read(out.content, "demo." + fmt)[1][0] == "Example buyer"
     assert safe("=1") == "'=1"
+
+
+@pytest.mark.skipif(os.getenv("LIVE_MODELS") != "1", reason="requires local models")
+def test_knowledge(client):
+    from fpdf import FPDF
+
+    pdf = FPDF()
+    pdf.set_font("Helvetica", size=11)
+    for line in (
+        "Demo office buildings have dedicated meeting rooms.",
+        "Demo garden amenities include a swimming pool and a tennis court.",
+    ):
+        pdf.add_page()
+        pdf.cell(text=line)
+    signin(client, "admin")
+    projects = client.get("/api/v1/projects").json()
+    path = "/api/v1/knowledge/" + projects[0]["id"]
+    output = client.post(path + "/documents", files={"file": ("fixture.pdf", bytes(pdf.output()))})
+    assert output.status_code == 200, output.text
+    assert client.post("/api/v1/knowledge/reindex/" + output.json()["id"]).status_code == 200
+    assert client.get(path + "/documents").json()[0]["filename"] == "fixture.pdf"
+    signin(client, "sales")
+    data = {"question": "What are the garden amenities?"}
+    result = client.post(path + "/ask", json=data).json()
+    assert "tennis court" in result["answer"], result
+    assert result["sources"][0]["page"] == 2
+    assert not client.post(path + "/ask", json={"question": "What is the price?"}).json()["sources"]
+    assert not client.post("/api/v1/knowledge/" + projects[1]["id"] + "/ask", json=data).json()[
+        "sources"
+    ]
