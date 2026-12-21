@@ -3,3 +3,4 @@ See [design and trust boundaries](docs/ARCHITECTURE.md). The host FastAPI applic
 React and Tailwind run under Vite on loopback 5173. The /api proxy routes to FastAPI on 8000. Browser code has no service credentials.
 SQLAlchemy and psycopg use request-scoped sessions. Alembic owns schema changes and enables vector. Demo seeding uses Argon2 hashes, UUIDs, UTC timestamps, whole INR and square feet. No verified inventory is seeded.
 Phase 3 auth.py and crm.py use hashed eight-hour cookie sessions, user-scoped SQL and X-EstatePilot header on writes.
+Phase 4 inventory.py enforces admin writes and unique building units.

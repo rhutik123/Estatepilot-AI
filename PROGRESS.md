@@ -1,1 +1,1 @@
-a03e8be prior milestone. Phase 3 auth.py and crm.py use hashed eight-hour cookie sessions, user-scoped SQL and X-EstatePilot header on writes. Main router and test_crm added. DB_TESTS pytest 3 passed. Next connect the web client. Rate limits and audit pending.
+896dea9 prior milestone. Phase 4 inventory.py enforces admin writes and unique building units. Four API tests passed including duplicates and negative prices. Next implement a shared web workspace for CRM and inventory. Spreadsheet transfer pending.

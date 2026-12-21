@@ -79,3 +79,21 @@ def test_permissions(client):
     assert client.get(key + "/calls").status_code == 404
     assert client.put(key, json=data).status_code == 404
     assert not client.get(url + "?q=Demo%20test").json()
+
+
+def test_inventory(client):
+    signin(client, "sales")
+    url = "/api/v1/units"
+    unit = client.get(url + "?status=available").json()[0]
+    key = unit.pop("id")
+    assert unit.pop("is_demo")
+    assert client.post(url, json=unit).status_code == 403
+    signin(client, "admin")
+    assert client.post(url, json=unit).status_code == 409
+    assert client.post(url, json=dict(unit, price_inr=-1)).status_code == 422
+    project = client.post(
+        "/api/v1/projects",
+        json={"name": "Demo test", "location": "Demo", "amenities": "", "description": ""},
+    ).json()
+    assert client.post(url, json=dict(unit, project_id=project["id"])).status_code == 201
+    assert client.put(url + "/" + key, json=dict(unit, status="sold")).json()["status"] == "sold"

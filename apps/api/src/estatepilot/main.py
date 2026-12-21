@@ -3,7 +3,7 @@
 from fastapi import FastAPI, Request
 from fastapi.responses import JSONResponse
 
-from estatepilot import auth, crm
+from estatepilot import auth, crm, inventory
 
 app = FastAPI(
     title="EstatePilot AI API",
@@ -32,3 +32,6 @@ async def protect_writes(request: Request, call_next):
     response = await call_next(request)
     response.headers["Cache-Control"] = "no-store"
     return response
+
+
+app.include_router(inventory.router)
