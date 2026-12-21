@@ -13,3 +13,4 @@ Phase 8 automation.py worker.py and Automation.tsx implement per-version approva
 Phase 9 meta.py and webhook migration cover mock template submission and signed, idempotent status and inbound processing for mapped senders.
 Phase 10 Dashboard.tsx and metrics.ts compute filtered lead statistics on scoped demo records.
 Phase 11 experiments/train.py trained a separate classifier.
+OCR child process uses PDFium and RapidOCR.

@@ -1,5 +1,7 @@
 import json
 import re
+import subprocess
+import sys
 from hashlib import sha256
 from io import BytesIO
 from uuid import UUID
@@ -33,8 +35,23 @@ def pages(raw):
         if reader.is_encrypted or not 1 <= len(reader.pages) <= 40:
             raise HTTPException(422, "Provide 1–40 unencrypted pages")
         result = []
-        for number, page in enumerate(reader.pages, 1):
-            words = page.extract_text().replace("\x00", "").split()
+        extracted = [p.extract_text().replace("\x00", "").split() for p in reader.pages]
+        scans = [str(i) for i, words in enumerate(extracted, 1) if len(words) < 5]
+        if scans:
+            try:
+                process = subprocess.run(
+                    [sys.executable, "-m", "estatepilot.ocr", *scans],
+                    input=raw,
+                    capture_output=True,
+                    check=True,
+                    timeout=90,
+                )
+                recognized = json.loads(process.stdout.splitlines()[-1])
+                for key in scans:
+                    extracted[int(key) - 1] = recognized[key].split()
+            except (subprocess.SubprocessError, ValueError, IndexError, KeyError) as exc:
+                raise HTTPException(422, "OCR failed. Upload manually verified text.") from exc
+        for number, words in enumerate(extracted, 1):
             if len(words) < 5:
                 raise HTTPException(
                     422, f"Page {number} needs OCR or manual review. Upload a searchable copy."

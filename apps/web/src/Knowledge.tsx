@@ -40,7 +40,7 @@ export default function Knowledge({
       <h2>{project.name} brochures</h2>
       {admin && (
         <label>
-          Upload searchable PDF
+          Upload PDF
           <input
             className="block my-3 w-full"
             type="file"

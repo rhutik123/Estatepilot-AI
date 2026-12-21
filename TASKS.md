@@ -26,3 +26,4 @@ Resolved with port 55432 — issue on this PC — PostgreSQL already occupies 54
 - [x] feat(whatsapp): add isolated Meta transport and signed webhook handling
 - [x] feat(analytics): add role-scoped overview and pipeline metrics
 - [x] feat(ml): compare CPU LoRA and frozen BERT on synthetic inquiries
+- [x] feat(rag): recover scanned pages with time-limited local OCR

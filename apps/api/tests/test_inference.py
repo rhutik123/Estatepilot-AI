@@ -52,3 +52,20 @@ def test_scan():
     pdf.add_page()
     with pytest.raises(HTTPException, match="OCR"):
         pages(bytes(pdf.output()))
+
+
+def test_image_only_pdf():
+    import pypdfium2 as pdfium
+    from estatepilot.knowledge import pages
+    from fpdf import FPDF
+
+    source = FPDF()
+    source.add_page()
+    source.set_font("Helvetica", size=19)
+    source.cell(text="Demo garden has a tennis court and pool")
+    with pdfium.PdfDocument(bytes(source.output())) as reader:
+        image = reader[0].render(scale=2).to_pil().copy()
+    scan = FPDF()
+    scan.add_page()
+    scan.image(image, x=0, y=0, w=210)
+    assert "tennis" in pages(bytes(scan.output()))[0][1].lower()

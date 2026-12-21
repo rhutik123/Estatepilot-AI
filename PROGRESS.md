@@ -1,1 +1,1 @@
-6727e29 prior milestone. Phase 11 experiments/train.py trained a separate classifier. Held-out accuracy 4/12 frozen and 10/12 LoRA. Adapter under ignored .venv/ml/adapter. See experiments/README.md and results.json. Next OCR and local hardening.
+4d39881 prior milestone. OCR child process uses PDFium and RapidOCR. Five inference tests passed including a rasterized English fixture and blank page fallback. Next apply local hardening and regression checks.
