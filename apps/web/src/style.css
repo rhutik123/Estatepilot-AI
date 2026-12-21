@@ -284,3 +284,6 @@ dialog::backdrop {
     font-size: 26px;
   }
 }
+header {
+  flex-wrap: wrap;
+}

@@ -1,3 +1,4 @@
+import Team from "./Team";
 import Dashboard from "./Dashboard";
 import { ChartColumn } from "lucide-react";
 import Knowledge from "./Knowledge";
@@ -156,6 +157,7 @@ export default function Workspace({
       </nav>
       <main>
         <header>
+          {admin && <Team refresh={reload} />}
           <span className="tag">Demo data</span>
           <span>
             {user.username} · {pretty(user.role)}

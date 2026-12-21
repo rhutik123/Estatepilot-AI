@@ -36,6 +36,9 @@ for (const role of ["admin", "sales"]) {
       ),
     ).toBeTruthy();
     if (role === "admin") {
+      await page.getByText("Team & audit").click();
+      await expect(page.getByText("Latest 100 audit entries")).toBeVisible();
+      await page.keyboard.press("Escape");
       await page.getByText("Import", { exact: true }).click();
       await page.locator("input[type=file]").setInputFiles({
         name: "demo.csv",

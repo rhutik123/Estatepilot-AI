@@ -1,1 +1,1 @@
-7ddbd10 prior milestone. Preferences migration, CRM and inventory forms, import validation and agent search support budget ranges and structured fields. Schema check, build and 16 tests passed with one live model test skipped. Next final regression and handoff.
+a4d9b2d prior milestone. Team.tsx and auth.py support admin-only sales account creation and audit review. Clean verify.py passed with 18 backend, 2 Node and 3 Edge tests. Next review handoff and startup.

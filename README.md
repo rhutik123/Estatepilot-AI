@@ -17,7 +17,7 @@ Use the [frontend instructions](apps/web/README.md) in another terminal. API doc
 
 Keep .env private. Match POSTGRES_PORT (default 55432) and DATABASE_URL. The supplied example is for isolated local development only. Redis uses 6379 and Ollama uses 11434 on loopback. Model names start empty. Leave WhatsApp in simulator mode.
 
-Phase 1 verification passed for the API test, browser client build, Node test, Compose configuration and proxied health request. Health indicates API liveness only.
+Health indicates API liveness only. Start with the simulator disabled for scheduled work. See the simulator section to enable local scheduling.
 
 ## Demo setup
 Before seeding set two distinct random passwords (14+ characters) in .env under DEMO_ADMIN_PASSWORD and DEMO_SALES_PASSWORD. Usernames are admin and sales. Run the following before starting the API.
@@ -35,11 +35,14 @@ Use DB_TESTS only against the local seeded demo. Seeding skips populated databas
 Sign in with admin or sales using the corresponding local .env password. The workspace supports creating and editing leads, logging calls and browsing projects and units. Admins can edit inventory. All records are demo data.
 Admins can export filtered units or leads as an XLSX or CSV template. Replace demo rows, use project names and salesperson usernames, preview mappings and confirm. One sheet, 2 MB, 40 columns, 1000 data rows. Duplicate buyer names require manual review. No updates through import.
 
+## Team and lead data
+Admins can create salesperson accounts and inspect recent changes under Team & audit. Additional salespeople start with no assigned leads. In the lead form expand Demo contact and preferences. Keep contact fields blank unless using synthetic records. Use the Overview tab for filtered stage, conversion and follow-up metrics.
+
 ## Local inquiry review
 Run `docker compose exec ollama ollama pull qwen2.5:0.5b` and `docker compose exec ollama ollama pull all-minilm`. Set OLLAMA_CHAT_MODEL=qwen2.5:0.5b and OLLAMA_EMBEDDING_MODEL=all-minilm in .env and restart the API. Open Add lead and expand Review inquiry with local AI. Use synthetic text only. Suggestions are fallible and never applied automatically.
 
 ## Brochures
-Under Projects select a project in Brochures. Admins can upload trusted local searchable PDFs (5 MB, 40 pages, 150 chunks maximum). Use the same filename to publish a new version. Only latest versions are searched. Indexing is synchronous. Sparse pages run through local RapidOCR with a 90-second subprocess timeout. If text is still inadequate, indexing stops for manual review. Use the configured 384-dimensional model. Retrieval displays a selected excerpt with page and version. Verify it against the source. Set $env:LIVE_MODELS="1" in addition to DB_TESTS for the synthetic PDF integration test on a fresh demo.
+Under Projects select a project in Brochures. Admins can upload trusted local PDFs (5 MB, 40 pages, 150 chunks maximum). Use the same filename to publish a new version. Only latest versions are searched. Indexing is synchronous. Sparse pages run through local RapidOCR with a 90-second subprocess timeout. If text is still inadequate, indexing stops for manual review. Use the configured 384-dimensional model. Retrieval displays a selected excerpt with page and version. Verify it against the source. Set $env:LIVE_MODELS="1" in addition to DB_TESTS for the synthetic PDF integration test on a fresh demo.
 Edit a lead and open Sales assistant to run one selected tool. Review pending proposals there. Approval refreshes the lead, so save other edits first. Drafts are never sent.
 
 ## Simulator
@@ -53,9 +56,8 @@ python -m celery -A estatepilot.worker:app beat --loglevel=INFO
 ```
 
 Beat checks every 30 seconds. Simulated messages execute 09:00–19:00 Asia/Kolkata by default. Set AUTOMATION_ENABLED=false to stop dispatch. No outbound provider is enabled.
-Meta is offline-only in development. The separate transport accepts approved templates and requires consent. Live use remains disconnected. It needs an authorized WABA, Graph API version, approved templates, private credentials, contact mapping, policy checks, webhook rate limiting and authorized end-to-end testing. Never log webhook query strings.
+Meta is offline-only in development. The separate transport accepts approved templates and requires consent. Live use remains disconnected. It needs an authorized WABA, Graph API version, approved templates, private credentials, contact mapping, policy checks, shared webhook rate limiting and authorized end-to-end testing. Never log webhook query strings.
 The [separate training experiment](experiments/README.md) has its own environment and lockfile.
 
 ## Full local regression
 With both models configured, Docker running, Edge installed, both dependency sets installed, and ports 5173 and 8000 free, run `python verify.py` in the activated project environment. It creates a disposable loopback PostgreSQL container, migrates, seeds, runs live-model pytest, Node tests, the production build and Playwright workflows, then stops that container. It does not reset the demo database.
-

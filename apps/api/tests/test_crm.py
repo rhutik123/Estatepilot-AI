@@ -345,3 +345,21 @@ def test_preferences(client):
         },
     )
     assert "Minimum budget" in result.json()["errors"][0]["reason"]
+
+
+def test_team(client):
+    from secrets import token_urlsafe
+
+    profile = {"username": "test_demo", "password": token_urlsafe()}
+    signin(client, "sales")
+    assert client.post("/api/v1/users", json=profile).status_code == 403
+    assert client.get("/api/v1/audit").status_code == 403
+    signin(client, "admin")
+    response = client.post("/api/v1/users", json=profile)
+    assert response.json()["role"] == "salesperson"
+    assert client.post("/api/v1/users", json=profile).status_code == 409
+    audit = client.get("/api/v1/audit")
+    assert any(event["record_id"] == response.json()["id"] for event in audit.json())
+    assert profile["password"] not in audit.text
+    assert client.post("/api/v1/login", json=profile).status_code == 200
+    assert client.get("/api/v1/leads").json() == []

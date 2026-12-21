@@ -112,3 +112,40 @@ def logout(request: Request, response: Response, db: DB):
         db.add(Audit(actor_id=key, action="logout", entity="users", record_id=key))
     db.commit()
     response.delete_cookie("session")
+
+
+class SalesAccount(BaseModel):
+    username: str = Field(pattern=r"^[a-z][a-z0-9_-]{2,39}$")
+    password: SecretStr = Field(min_length=14, max_length=256)
+
+
+@router.post("/users", response_model=Profile, status_code=201)
+def add_salesperson(data: SalesAccount, db: DB, actor: Admin):
+    from sqlalchemy.exc import IntegrityError
+
+    account = User(
+        username=data.username,
+        password_hash=hasher.hash(data.password.get_secret_value()),
+        role="salesperson",
+    )
+    db.add(account)
+    try:
+        db.commit()
+    except IntegrityError:
+        db.rollback()
+        raise HTTPException(409, "Username already taken") from None
+    return account
+
+
+@router.get("/audit")
+def recent(db: DB, actor: Admin):
+    return (
+        db.execute(
+            select(Audit.created_at, Audit.entity, Audit.action, Audit.record_id, User.username)
+            .outerjoin(User)
+            .order_by(Audit.created_at.desc())
+            .limit(100)
+        )
+        .mappings()
+        .all()
+    )
