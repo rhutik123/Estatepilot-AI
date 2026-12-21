@@ -14,3 +14,4 @@ build/
 .idea/
 test-results/
 playwright-report/
+celerybeat-schedule*

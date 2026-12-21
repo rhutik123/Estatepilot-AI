@@ -9,3 +9,4 @@ Phase 4 sheets.py and Transfer.tsx implement transactional demo transfers with i
 Phase 5 inference.py and qualification.py use local httpx transport, constrained JSON and grounded field checks with Qualification.tsx.
 Phase 6 knowledge.py, document migration and Knowledge.tsx provide synchronous PDF indexing, reviewed scan fallback and extractive Ollama passage selection.
 Phase 7 agent.py and Agent.tsx use explicit tool choice and PostgreSQL approval records, no autonomous sends.
+Phase 8 automation.py worker.py and Automation.tsx implement per-version approvals, cumulative delays, retries, pause and stop.

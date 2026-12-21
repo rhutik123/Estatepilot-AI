@@ -173,3 +173,48 @@ def test_agent(client):
         url, json={"tool": "create_followup", "due": "2035-01-01T00:00:00Z"}
     ).json()
     assert client.post(path + proposal["id"] + "/reject").json()["status"] == "rejected"
+
+
+def test_automation(client):
+    from datetime import UTC, datetime, timedelta
+
+    from estatepilot.automation import Schedule, SimulatorWhatsAppProvider, dispatch
+
+    signin(client, "admin")
+    base = "/api/v1/automation/"
+    plan = client.post(
+        base + "plans",
+        json={
+            "name": "Test demo",
+            "enabled": True,
+            "steps": [
+                {"delay_minutes": 0, "channel": "whatsapp", "body": "Hello {name}"},
+                {"delay_minutes": 10080, "channel": "call", "body": "Call"},
+            ],
+        },
+    ).json()
+    lead = client.get("/api/v1/leads").json()[0]
+    url = base + lead["id"] + "/"
+
+    def action(name, text=""):
+        return client.post(
+            url + "action", json={"action": name, "reference": plan["id"], "text": text}
+        )
+
+    assert action("approve").status_code == 409
+    assert action("consent").status_code == 200
+    assert action("approve").status_code == 200
+    assert action("approve").status_code == 409
+    db = app.dependency_overrides[database]()
+    config = Schedule(automation_enabled=True, working_timezone="UTC")
+    now = datetime.now(UTC).replace(hour=12) + timedelta(days=2)
+    sender = SimulatorWhatsAppProvider()
+    assert dispatch(db, config, now.replace(hour=22), sender) == 0
+    assert dispatch(db, config, now, sender) == 1
+    assert dispatch(db, config, now, sender) == 0
+    assert action("reply", "Interested").status_code == 200
+    state = client.get(url + "state").json()
+    assert state["paused"] and len(state["messages"]) == 2
+    assert state["tasks"][0]["status"] == "cancelled"
+    assert action("opt_out").status_code == 200
+    assert action("resume").status_code == 409

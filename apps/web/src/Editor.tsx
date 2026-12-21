@@ -1,3 +1,4 @@
+import Automation from "./Automation";
 import Agent from "./Agent";
 import Qualification from "./Qualification";
 import { useEffect, useRef, useState } from "react";
@@ -125,6 +126,7 @@ export default function Editor({
       {page === "leads" && (
         <>
           <Qualification />
+          {row.id && <Automation id={row.id} admin={owners.length > 0} />}
           {row.id && <Agent id={row.id} refresh={saved} />}
         </>
       )}

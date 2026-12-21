@@ -41,3 +41,15 @@ Run `docker compose exec ollama ollama pull qwen2.5:0.5b` and `docker compose ex
 ## Brochures
 Under Projects select a project in Brochures. Admins can upload trusted local searchable PDFs (5 MB, 40 pages, 150 chunks maximum). Use the same filename to publish a new version. Only latest versions are searched. Indexing is synchronous. A poorly extracted page blocks indexing and needs manual review. Use the configured 384-dimensional model. Retrieval displays a selected excerpt with page and version. Verify it against the source. Set $env:LIVE_MODELS="1" in addition to DB_TESTS for the synthetic PDF integration test on a fresh demo.
 Edit a lead and open Sales assistant to run one selected tool. Review pending proposals there. Approval refreshes the lead, so save other edits first. Drafts are never sent.
+
+## Simulator
+Edit a lead and expand Follow-ups. Admins can build sequences with cumulative minute delays, call tasks and templates using {name}. Record demo consent and approve once per version. Saving changes cancels pending tasks. A reply or pause cancels future tasks. Resume cannot revive them. Opt-out is permanent.
+
+For automatic execution set AUTOMATION_ENABLED=true in .env. Leave WHATSAPP_MODE=simulator. Restart the following in separate activated terminals. Use one Beat process.
+
+```powershell
+python -m celery -A estatepilot.worker:app worker --pool=solo --loglevel=INFO
+python -m celery -A estatepilot.worker:app beat --loglevel=INFO
+```
+
+Beat checks every 30 seconds. Simulated messages execute 09:00–19:00 Asia/Kolkata by default. Set AUTOMATION_ENABLED=false to stop dispatch. No outbound provider is enabled.
