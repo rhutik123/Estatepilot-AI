@@ -1,19 +1,39 @@
-# Foundation handoff
-Tracking baseline 913a8d5. README.md and apps/web/README.md contain exact commands. Added React client, lockfiles, Vite proxy, health test and configurable PostgreSQL port in Compose and .env.example. Python pytest and npm test passed (one each), build passed and GET via 5173 returned ok. Check Docker runtime then implement migrations and idempotent demo seed. Keep Ollama on loopback.
-Phase 2 after c41311d. Added db, models, seed, alembic.ini, migrations and test_database. See README for setup. Upgrade and schema check passed, seed ran twice without duplication, DB_TESTS=1 pytest passed 2 including vector distance. PostgreSQL and Redis healthy. Ollama download in progress. Next implement role checks, login and scoped lead APIs.
-a03e8be prior milestone. Phase 3 auth.py and crm.py use hashed eight-hour cookie sessions, user-scoped SQL and X-EstatePilot header on writes. Main router and test_crm added. DB_TESTS pytest 3 passed. Next connect the web client. Rate limits and audit pending.
-896dea9 prior milestone. Phase 4 inventory.py enforces admin writes and unique building units. Four API tests passed including duplicates and negative prices. Next implement a shared web workspace for CRM and inventory. Spreadsheet transfer pending.
-732d489 prior milestone. Web Workspace.tsx and Editor.tsx share API forms for CRM and inventory. Node test, production build and two Playwright Edge flows passed including mobile sales. Client fetches all demo pages for filtering. Next add spreadsheet preview and transfer.
-1f79f1f prior milestone. Phase 4 sheets.py and Transfer.tsx implement transactional demo transfers with import_jobs audit. Migration check passed, pytest 5 and Edge 2 passed, web build passed. Next smoke test installed local Ollama models and qualify demo inquiries.
-434e8fa prior milestone. Phase 5 inference.py and qualification.py use local httpx transport, constrained JSON and grounded field checks with Qualification.tsx. Eight tests and web build passed. Real synthetic Pune visit smoke test returned 384 dimensions, 80 lakh, 2 BHK and next week in 1.39 s warm after correcting two model slot errors. One case only. Next add PDF retrieval with page citations.
-54248cc prior milestone. Phase 6 knowledge.py, document migration and Knowledge.tsx provide synchronous PDF indexing, reviewed scan fallback and extractive Ollama passage selection. Ten live tests passed, web build and node test passed. No real brochures supplied. Automatic OCR and worker isolation pending. Next bounded LangGraph tools.
-025f574 prior milestone. Phase 7 agent.py and Agent.tsx use explicit tool choice and PostgreSQL approval records, no autonomous sends. Workflow migration includes scheduling tables. Eleven live tests and web build passed. Next wire simulator, stop rules, Celery and sequence editor.
-f25e171 prior milestone. Phase 8 automation.py worker.py and Automation.tsx implement per-version approvals, cumulative delays, retries, pause and stop. Eleven DB tests passed one live model test skipped, web build passed. Temporary Celery worker received a Redis task and returned zero with switch off. Beat timing unverified. Next test Meta transport offline only.
-2a0a36e prior milestone. Phase 9 meta.py and webhook migration cover mock template submission and signed, idempotent status and inbound processing for mapped senders. Thirteen live local tests passed. No Meta account or outbound wiring. Next role-scoped analytics.
-93204b6 prior milestone. Phase 10 Dashboard.tsx and metrics.ts compute filtered lead statistics on scoped demo records. Web build, two Node and two Edge tests passed including mobile, agent reads and follow-up UI. Next isolated classifier evaluation.
-6727e29 prior milestone. Phase 11 experiments/train.py trained a separate classifier. Held-out accuracy 4/12 frozen and 10/12 LoRA. Adapter under ignored .venv/ml/adapter. See experiments/README.md and results.json. Next OCR and local hardening.
-4d39881 prior milestone. OCR child process uses PDFium and RapidOCR. Five inference tests passed including a rasterized English fixture and blank page fallback. Next apply local hardening and regression checks.
-26a4027 prior milestone. Phase 12 guard.py adds rate, body and host limits, structured logs and audit events. PostgreSQL audit migration passed. Both Edge tests passed. New closure regression exposed early owner flush, fixed and retested. Next full clean database run.
-7045ba8 prior milestone. Phase 12 verify.py passed on disposable PostgreSQL with 16 backend, 2 Node, 3 Edge, schema check and web build. Workspace database preserved. See TASKS.md for gaps.
-7ddbd10 prior milestone. Preferences migration, CRM and inventory forms, import validation and agent search support budget ranges and structured fields. Schema check, build and 16 tests passed with one live model test skipped. Next final regression and handoff.
-a4d9b2d prior milestone. Team.tsx and auth.py support admin-only sales account creation and audit review. Clean verify.py passed with 18 backend, 2 Node and 3 Edge tests. Next review handoff and startup.
+# EstatePilot AI handoff
+
+## Current checkpoint
+Latest verified code commit `db5c4f18d62ee7cb2d9ee4a4abcf63c32e440bd9`. Baseline `1a62439`. Local main branch only. Run `git status --short --branch` and `git log -1 --oneline` to include the subsequent documentation checkpoint. No remote push.
+
+Read AGENTS.md, MASTER_SPEC.md, docs/ARCHITECTURE.md, docs/PHASE_1.md, ARCHITECTURE.md and TASKS.md before changes. The original Phase 1 prompt is historical. The user authorized incremental development across phases. No deployment, destructive operations or real sends.
+
+## What changed
+- apps/api/src/estatepilot contains the FastAPI routes, session and audit guards, SQLAlchemy models, seed, Ollama providers, graph, PDF and OCR pipeline, simulator, Celery worker and isolated Meta adapter.
+- migrations/versions contains seven revisions through 515e9b129cd2. PostgreSQL keeps business records and vectors. Redis carries worker jobs. See ARCHITECTURE.md for component boundaries.
+- apps/web/src contains the live client and forms. apps/api/tests, apps/web/tests and verify.py exercise the stack. See requirements.lock and apps/web/package-lock.json.
+- experiments/ contains a synthetic dataset, training script and measured classifier results. ml-requirements.lock is isolated. The adapter and base weights live under ignored .venv/ml locally.
+- Docker Compose binds on loopback. PostgreSQL uses 55432 because native PostgreSQL occupies 5432. The current ignored .env has generated demo login passwords and local model names. Do not print or commit it.
+
+## Resume on this PC
+Check http://127.0.0.1:5173 first. Vite and Uvicorn were started in hidden local processes. To stop them, confirm the processes listening on 5173 and 8000 belong to this checkout before stopping them. No worker or Beat process was left running. Use README.md for clean installation, model pulls, simulation and test commands.
+
+```powershell
+docker compose up -d --wait
+.\.venv\Scripts\Activate.ps1
+python -m alembic upgrade head
+python -m alembic check
+python -m estatepilot.seed
+python -m uvicorn estatepilot.main:app --no-access-log
+```
+
+In a second terminal run `npm.cmd --prefix apps/web run dev`. Use admin or sales and the matching password from .env. Do not reset the populated volume. Use only synthetic contacts and inventory. Ollama is private. The scheduler is opt-in and simulator-only.
+
+## Verification
+With ports 8000 and 5173 free, Docker and both models running, run `.venv/Scripts/python verify.py`. Last clean run passed migrations, schema check, seed, all 18 Python tests, two Node tests, production web build and three Edge scenarios. The third created a lead, approved an agent call, enrolled a sequence and verified cancellation on reply. It uses a disposable database. Also ran `docker compose config -q`, `.venv/Scripts/ruff check apps/api verify.py`, pip check and a temporary Celery solo worker with Redis and the automation switch off. The current local web server returned HTTP 200 and proxied health returned ok.
+
+Qwen 2.5 0.5B initially confused configuration and timeline. Grounded field rules corrected the synthetic Pune example. All-MiniLM produced 384 dimensions. A two-page synthetic brochure yielded a correct page-2 citation. A rasterized English PDF exercised OCR. These checks do not establish commercial accuracy. See experiments/README.md for separate CPU training results.
+
+## Next work in order
+1. Review the open list in TASKS.md. Add isolated worker and Beat tests for retries, overlapping sweeps, quiet-hour boundaries and opt-outs racing with dispatch. Keep WHATSAPP_MODE=simulator.
+2. Move indexing into a bounded isolated worker with observable job status. Test longer PDFs and multilingual scans. Evaluate citations against authorized brochures when available.
+3. Add reviewed qualification evidence, assignment history and retention controls. Keep AI suggestions review-only. Review audit coverage of bulk changes, access logging and larger data pagination.
+4. Keep Meta disconnected. The mocked template adapter and signed webhook tests passed. Live verification requires credentials, authorized contact mapping, approved templates, policy review and separate authorization. Never send from this development environment.
+5. Run verify.py, update tracking files and commit each coherent milestone locally.
