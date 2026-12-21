@@ -1,7 +1,8 @@
-"""Minimal FastAPI application for EstatePilot AI Phase 1."""
+"""Local EstatePilot API."""
 
-from fastapi import FastAPI, Request
-from fastapi.responses import JSONResponse
+from fastapi import FastAPI
+from fastapi.exceptions import RequestValidationError
+from starlette.middleware.trustedhost import TrustedHostMiddleware
 
 from estatepilot import (
     agent,
@@ -14,6 +15,7 @@ from estatepilot import (
     qualification,
     sheets,
 )
+from estatepilot.guard import guard, invalid
 
 app = FastAPI(
     title="EstatePilot AI API",
@@ -32,19 +34,9 @@ app.include_router(auth.router)
 app.include_router(crm.router)
 
 
-@app.middleware("http")
-async def protect_writes(request: Request, call_next):
-    if (
-        request.url.path != "/api/v1/meta/webhook"
-        and request.method not in {"GET", "HEAD", "OPTIONS"}
-        and request.headers.get("x-estatepilot") != "1"
-    ):
-        return JSONResponse({"detail": "Missing application header"}, 403)
-    response = await call_next(request)
-    response.headers["Cache-Control"] = "no-store"
-    return response
-
-
+app.middleware("http")(guard)
+app.add_exception_handler(RequestValidationError, invalid)
+app.add_middleware(TrustedHostMiddleware, allowed_hosts=["localhost", "127.0.0.1", "testserver"])
 app.include_router(inventory.router)
 app.include_router(sheets.router)
 app.include_router(qualification.router)

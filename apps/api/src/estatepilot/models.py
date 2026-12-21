@@ -175,3 +175,11 @@ class ContactLink(Record):
     __tablename__ = "contact_links"
     contact_digest: Mapped[str] = col(unique=True)
     lead_id: Mapped[UUID] = col(ForeignKey("leads.id"), index=True)
+
+
+class Audit(Record):
+    __tablename__ = "audit_logs"
+    actor_id: Mapped[UUID | None] = col(ForeignKey("users.id"), index=True)
+    action: Mapped[str]
+    entity: Mapped[str]
+    record_id: Mapped[UUID | None]

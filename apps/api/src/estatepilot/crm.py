@@ -4,9 +4,10 @@ from uuid import UUID
 from fastapi import APIRouter, HTTPException, Query
 from pydantic import AwareDatetime, BaseModel, ConfigDict, Field
 from sqlalchemy import select
+from sqlalchemy import update as sql_update
 
 from estatepilot.auth import DB, Actor
-from estatepilot.models import Interaction, Lead, Project, User
+from estatepilot.models import Interaction, Lead, Project, Task, User
 
 router = APIRouter(prefix="/api/v1/leads")
 
@@ -65,7 +66,7 @@ def scope(actor):
 
 
 def find(db, actor, key):
-    row = db.scalar(scope(actor).where(Lead.id == key))
+    row = db.scalar(scope(actor).where(Lead.id == key).with_for_update())
     if not row:
         raise HTTPException(404, "Lead unavailable")
     return row
@@ -97,8 +98,15 @@ def save(db, actor, row, data):
         raise HTTPException(422, "Choose a salesperson")
     if data.project_id and not db.get(Project, data.project_id):
         raise HTTPException(422, "Unknown project")
-    for key, value in data.model_dump().items():
+    for key, value in data.model_dump(exclude={"owner_id"}).items():
         setattr(row, key, value)
+    if row.id and row.stage in {"won", "lost"}:
+        db.execute(
+            sql_update(Task)
+            .where(Task.lead_id == row.id, Task.status.in_(["pending", "due"]))
+            .values(status="cancelled")
+        )
+        row.next_followup = None
     row.owner_id = owner
     db.add(row)
     db.commit()

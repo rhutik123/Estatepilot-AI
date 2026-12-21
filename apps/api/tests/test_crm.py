@@ -295,3 +295,26 @@ def test_meta(client, monkeypatch):
         )
     assert db.scalar(select(Message).where(Message.provider_id == "wamid.demo")).status == "read"
     assert client.get(f"/api/v1/automation/{key}/state").json()["opted_out"]
+
+
+def test_close_cancels_and_audits(client):
+    from estatepilot.models import Audit, Task
+    from sqlalchemy import select
+
+    signin(client, "sales")
+    lead = client.get("/api/v1/leads").json()[0]
+    url = "/api/v1/agent/"
+    result = client.post(
+        url + lead["id"], json={"tool": "create_followup", "due": "2035-01-01T00:00:00Z"}
+    ).json()
+    assert client.post(url + result["id"] + "/approve").status_code == 200
+    db = app.dependency_overrides[database]()
+    assert db.scalar(select(Audit).where(Audit.entity == "followup_tasks")).actor_id
+    response = client.put(
+        "/api/v1/leads/" + lead["id"],
+        json={"name": lead["name"], "source": "Demo", "stage": "lost"},
+    )
+    assert response.status_code == 200
+    assert db.scalar(select(Task).where(Task.dedupe == result["id"])).status == "cancelled"
+    invalid = client.post("/api/v1/login", json={"password": "sensitive-sentinel"})
+    assert invalid.status_code == 422 and "sensitive-sentinel" not in invalid.text

@@ -1,1 +1,1 @@
-4d39881 prior milestone. OCR child process uses PDFium and RapidOCR. Five inference tests passed including a rasterized English fixture and blank page fallback. Next apply local hardening and regression checks.
+26a4027 prior milestone. Phase 12 guard.py adds rate, body and host limits, structured logs and audit events. PostgreSQL audit migration passed. Both Edge tests passed. New closure regression exposed early owner flush, fixed and retested. Next full clean database run.

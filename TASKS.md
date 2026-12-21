@@ -27,3 +27,4 @@ Resolved with port 55432 — issue on this PC — PostgreSQL already occupies 54
 - [x] feat(analytics): add role-scoped overview and pipeline metrics
 - [x] feat(ml): compare CPU LoRA and frozen BERT on synthetic inquiries
 - [x] feat(rag): recover scanned pages with time-limited local OCR
+- [x] fix(api): audit local writes and cancel outstanding tasks on lead closure

@@ -13,7 +13,12 @@ class Settings(BaseSettings):
 
 @lru_cache
 def engine():
-    return create_engine(Settings().database_url, pool_pre_ping=True)
+    return create_engine(
+        Settings().database_url,
+        pool_pre_ping=True,
+        hide_parameters=True,
+        connect_args={"connect_timeout": 5},
+    )
 
 
 def database():

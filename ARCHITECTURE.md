@@ -14,3 +14,4 @@ Phase 9 meta.py and webhook migration cover mock template submission and signed,
 Phase 10 Dashboard.tsx and metrics.ts compute filtered lead statistics on scoped demo records.
 Phase 11 experiments/train.py trained a separate classifier.
 OCR child process uses PDFium and RapidOCR.
+Phase 12 guard.py adds rate, body and host limits, structured logs and audit events.

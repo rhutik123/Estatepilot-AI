@@ -12,7 +12,7 @@ from sqlalchemy import delete, select
 from sqlalchemy.orm import Session
 
 from estatepilot.db import Settings, database
-from estatepilot.models import Login, User
+from estatepilot.models import Audit, Login, User
 
 router = APIRouter(prefix="/api/v1")
 DB = Annotated[Session, Depends(database)]
@@ -46,6 +46,7 @@ def current(request: Request, db: DB):
     )
     if not user:
         raise HTTPException(401, "Please sign in")
+    db.info["actor_id"] = user.id
     return user
 
 
@@ -70,6 +71,8 @@ def login(data: Credentials, db: DB, response: Response):
         raise HTTPException(401, "Invalid username or password") from None
     if not user:
         raise HTTPException(401, "Invalid username or password")
+    db.execute(delete(Login).where(Login.expires_at <= datetime.now(UTC)))
+    db.add(Audit(actor_id=user.id, action="login", entity="users", record_id=user.id))
     token = token_urlsafe(32)
     db.add(
         Login(
@@ -100,6 +103,12 @@ def users(db: DB, actor: Admin):
 
 @router.post("/logout", status_code=204)
 def logout(request: Request, response: Response, db: DB):
-    db.execute(delete(Login).where(Login.digest == digest(request.cookies.get("session", ""))))
+    key = db.scalar(
+        delete(Login)
+        .where(Login.digest == digest(request.cookies.get("session", "")))
+        .returning(Login.user_id)
+    )
+    if key:
+        db.add(Audit(actor_id=key, action="logout", entity="users", record_id=key))
     db.commit()
     response.delete_cookie("session")
