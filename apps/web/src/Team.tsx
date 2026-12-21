@@ -4,6 +4,21 @@ export default function Team({ refresh }: { refresh: () => void }) {
   const dialog = useRef<HTMLDialogElement>(null);
   const [events, setEvents] = useState<Row[]>();
   const [error, setError] = useState("");
+  const [accounts, setAccounts] = useState<(Row & { active: boolean })[]>([]);
+  const [archived, setArchived] = useState<Row[]>([]);
+  async function change(path: string) {
+    if (!confirm("Confirm this change to the demo workspace?")) return;
+    setBusy(true);
+    try {
+      await api(path, {});
+      dialog.current?.close();
+      refresh();
+    } catch (e) {
+      setError((e as Error).message);
+    } finally {
+      setBusy(false);
+    }
+  }
   const [busy, setBusy] = useState(false);
   return (
     <>
@@ -14,6 +29,8 @@ export default function Team({ refresh }: { refresh: () => void }) {
           setError("");
           setEvents(undefined);
           try {
+            setAccounts(await api("accounts"));
+            setArchived(await api<Row[]>("leads/archived"));
             setEvents(await api<Row[]>("audit"));
           } catch (e) {
             setError((e as Error).message);
@@ -72,6 +89,36 @@ export default function Team({ refresh }: { refresh: () => void }) {
           <button disabled={busy}>Create salesperson</button>
         </form>
         {error && <p role="alert">{error}</p>}
+        <h3>Sales accounts</h3>
+        {accounts.map((a) => (
+          <p key={a.id}>
+            {a.username}{" "}
+            <button
+              disabled={busy}
+              className="quiet"
+              onClick={() =>
+                change(
+                  "accounts/" + a.id + "/" + (a.active ? "disable" : "enable"),
+                )
+              }
+            >
+              {a.active ? "Disable" : "Enable"}
+            </button>
+          </p>
+        ))}
+        <h3>Archived leads</h3>
+        {archived.map((a) => (
+          <p key={a.id}>
+            {a.name}
+            <button
+              disabled={busy}
+              className="quiet"
+              onClick={() => change("leads/" + a.id + "/archive/restore")}
+            >
+              Restore paused
+            </button>
+          </p>
+        ))}
         <h3>Latest 100 audit entries</h3>
         {events?.map((r, i) => (
           <p key={i} className="border-b border-slate-200 py-2 text-sm">

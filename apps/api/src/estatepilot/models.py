@@ -3,8 +3,19 @@ from typing import ClassVar
 from uuid import UUID, uuid4
 
 from pgvector.sqlalchemy import Vector
-from sqlalchemy import JSON, CheckConstraint, DateTime, ForeignKey, Index, UniqueConstraint, func
-from sqlalchemy.orm import DeclarativeBase, Mapped
+from sqlalchemy import (
+    JSON,
+    CheckConstraint,
+    DateTime,
+    ForeignKey,
+    Index,
+    UniqueConstraint,
+    event,
+    func,
+    insert,
+    inspect,
+)
+from sqlalchemy.orm import DeclarativeBase, Mapped, Session
 from sqlalchemy.orm import mapped_column as col
 
 
@@ -20,6 +31,7 @@ class Record(Base):
 
 
 class User(Record):
+    active: Mapped[bool] = col(server_default="true")
     __tablename__ = "users"
     username: Mapped[str] = col(unique=True)
     password_hash: Mapped[str]
@@ -67,6 +79,7 @@ class Unit(Record):
 
 
 class Lead(Record):
+    archived: Mapped[bool] = col(server_default="false", index=True)
     phone: Mapped[str] = col(server_default="", index=True)
     email: Mapped[str] = col(server_default="")
     preferred_channel: Mapped[str] = col(server_default="call")
@@ -203,3 +216,29 @@ class Audit(Record):
     action: Mapped[str]
     entity: Mapped[str]
     record_id: Mapped[UUID | None]
+
+
+class Assignment(Record):
+    __tablename__ = "lead_assignments"
+    lead_id: Mapped[UUID] = col(ForeignKey("leads.id"), index=True)
+    owner_id: Mapped[UUID] = col(ForeignKey("users.id"))
+    actor_id: Mapped[UUID | None] = col(ForeignKey("users.id"))
+
+
+class Review(Record):
+    __tablename__ = "qualification_reviews"
+    lead_id: Mapped[UUID] = col(ForeignKey("leads.id"), index=True)
+    actor_id: Mapped[UUID] = col(ForeignKey("users.id"))
+    decision: Mapped[str]
+    snapshot: Mapped[dict] = col(JSON)
+
+
+@event.listens_for(Session, "after_flush")
+def assignment_changes(session, *_):
+    for row in [*session.new, *session.dirty]:
+        if isinstance(row, Lead) and inspect(row).attrs.owner_id.history.has_changes():
+            session.connection().execute(
+                insert(Assignment).values(
+                    lead_id=row.id, owner_id=row.owner_id, actor_id=session.info.get("actor_id")
+                )
+            )

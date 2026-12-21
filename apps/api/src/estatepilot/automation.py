@@ -78,6 +78,7 @@ def locked(db, actor, key):
 def eligible(lead):
     return (
         lead.is_demo
+        and not lead.archived
         and not lead.paused
         and not lead.opted_out
         and lead.stage not in {"lost", "won"}

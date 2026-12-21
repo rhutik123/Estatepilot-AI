@@ -66,3 +66,6 @@ With both models configured, Docker running, Edge installed, both dependency set
 
 Set WORKING_DAYS to a JSON array of weekday numbers (Monday 0 through Sunday 6). OPENING_HOUR is inclusive and CLOSING_HOUR exclusive in WORKING_TIMEZONE. Defaults allow simulated messages daily from 09:00 through 18:59. Calls become due outside these hours. A pending earlier step blocks later steps until dispatch. A call is dispatched when marked due. Message retries wait two and four minutes. A third failure cancels subsequent pending steps. Run python verify.py --backend for disposable PostgreSQL, Redis and local model checks without the browser.
 
+
+## Lead administration
+Open an existing lead and expand Review inquiry with local AI to see assignment history and record an accepted or rejected analysis. Drafts expire after ten minutes in Redis. The decision preserves structured suggestions without the name field or raw inquiry. It never updates the lead automatically. Admins can archive here. Archive pauses automation and cancels outstanding tasks. Team & audit can restore a lead paused, or disable an account after active leads are reassigned. Disabling revokes its sessions.

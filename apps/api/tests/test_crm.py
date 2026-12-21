@@ -380,3 +380,56 @@ def test_team(client):
     assert profile["password"] not in audit.text
     assert client.post("/api/v1/login", json=profile).status_code == 200
     assert client.get("/api/v1/leads").json() == []
+
+
+def test_lifecycle(client):
+    import secrets
+
+    signin(client, "admin")
+    profile = {"username": "new_owner", "password": secrets.token_hex()}
+    owner = client.post("/api/v1/users", json=profile).json()["id"]
+    lead = client.get("/api/v1/leads").json()[0]
+    path = "/api/v1/leads/" + lead["id"]
+    assert (
+        client.put(path, json={"name": "Demo", "source": "Demo", "owner_id": owner}).status_code
+        == 200
+    )
+    assert {r["username"] for r in client.get(path + "/assignments").json()} == {
+        "sales",
+        "new_owner",
+    }
+    toggle = "/api/v1/accounts/" + owner + "/"
+    assert client.post(toggle + "disable").status_code == 409
+    client.post("/api/v1/login", json=profile)
+    old = client.cookies["session"]
+    assert client.post(path + "/archive/archive").status_code == 403
+    signin(client, "admin")
+    assert client.post(path + "/archive/archive").json()["archived"]
+    assert client.get(path + "/calls").status_code == 404
+    assert client.post(toggle + "disable").status_code == 200
+    assert client.post(path + "/archive/restore").status_code == 409
+    assert client.post(toggle + "enable").status_code == 200
+    assert not client.post(path + "/archive/restore").json()["archived"]
+    client.cookies.clear()
+    client.cookies.set("session", old)
+    assert client.get("/api/v1/me").status_code == 401
+
+
+@pytest.mark.skipif(os.getenv("ISOLATED_DB") != "1", reason="local redis and models")
+def test_evidence(client):
+    signin(client, "sales")
+    key = client.get("/api/v1/leads").json()[0]["id"]
+    result = client.post(
+        "/api/v1/qualify?lead_id=" + key, json={"message": "Visit a 2 BHK next week"}
+    ).json()
+    path = "/api/v1/reviews/" + key
+    submit = path + "/" + result["draft"] + "/rejected"
+    signin(client, "admin")
+    assert client.post(submit).status_code == 409
+    signin(client, "sales")
+    assert client.post(submit).status_code == 200
+    assert client.post(submit).status_code == 409
+    row = client.get(path).json()[0]
+    assert row["decision"] == "rejected"
+    assert row["snapshot"]["facts"]["configuration"] == "2 BHK"
+    assert not row["snapshot"]["facts"]["name"]

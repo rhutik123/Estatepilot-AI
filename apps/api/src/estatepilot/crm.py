@@ -6,8 +6,8 @@ from pydantic import AwareDatetime, BaseModel, ConfigDict, Field, model_validato
 from sqlalchemy import select
 from sqlalchemy import update as sql_update
 
-from estatepilot.auth import DB, Actor
-from estatepilot.models import Interaction, Lead, Project, Task, User
+from estatepilot.auth import DB, Actor, Admin
+from estatepilot.models import Assignment, Interaction, Lead, Project, Task, User
 
 router = APIRouter(prefix="/api/v1/leads")
 
@@ -82,7 +82,7 @@ class History(Call):
 
 
 def scope(actor):
-    query = select(Lead)
+    query = select(Lead).where(~Lead.archived)
     return query if actor.role == "admin" else query.where(Lead.owner_id == actor.id)
 
 
@@ -114,8 +114,8 @@ def save(db, actor, row, data):
     owner = data.owner_id or row.owner_id or actor.id
     if actor.role != "admin" and owner != actor.id:
         raise HTTPException(403, "Cannot reassign this lead")
-    target = db.get(User, owner)
-    if not target or target.role != "salesperson":
+    target = db.get(User, owner, with_for_update=True)
+    if not target or not target.active or target.role != "salesperson":
         raise HTTPException(422, "Choose a salesperson")
     if data.project_id and not db.get(Project, data.project_id):
         raise HTTPException(422, "Unknown project")
@@ -162,3 +162,47 @@ def history(key: UUID, db: DB, actor: Actor):
         .where(Interaction.lead_id == key)
         .order_by(Interaction.created_at.desc())
     ).all()
+
+
+@router.get("/archived")
+def archived(db: DB, actor: Admin):
+    return (
+        db.execute(select(Lead.id, Lead.name).where(Lead.archived).order_by(Lead.name))
+        .mappings()
+        .all()
+    )
+
+
+@router.post("/{key}/archive/{action}")
+def archive(key: UUID, action: Literal["archive", "restore"], db: DB, actor: Admin):
+    lead = db.get(Lead, key, with_for_update=True)
+    if not lead:
+        raise HTTPException(404)
+    if action == "archive":
+        lead.paused = True
+        lead.next_followup = None
+        db.execute(
+            sql_update(Task)
+            .where(Task.lead_id == key, Task.status.in_(["pending", "due"]))
+            .values(status="cancelled")
+        )
+    elif not db.get(User, lead.owner_id, with_for_update=True).active:
+        raise HTTPException(409, "Enable previous owner first")
+    lead.archived = action == "archive"
+    db.commit()
+    return {"archived": lead.archived}
+
+
+@router.get("/{key}/assignments")
+def assignments(key: UUID, db: DB, actor: Actor):
+    find(db, actor, key)
+    return (
+        db.execute(
+            select(Assignment.created_at, User.username, Assignment.actor_id)
+            .join(User, User.id == Assignment.owner_id)
+            .where(Assignment.lead_id == key)
+            .order_by(Assignment.created_at.desc())
+        )
+        .mappings()
+        .all()
+    )

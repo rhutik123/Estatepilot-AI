@@ -1,12 +1,18 @@
 import json
 import re
 from typing import Literal
+from uuid import UUID, uuid4
 
 from fastapi import APIRouter, HTTPException
 from pydantic import BaseModel, Field
+from redis import Redis, RedisError
+from sqlalchemy import select
 
-from estatepilot.auth import Actor
+from estatepilot.auth import DB, Actor
+from estatepilot.automation import Schedule
+from estatepilot.crm import find
 from estatepilot.inference import InferenceError, LLMProvider, provider
+from estatepilot.models import Review
 
 router = APIRouter(prefix="/api/v1")
 
@@ -73,11 +79,50 @@ def qualify(message: str, llm: LLMProvider):
     }
 
 
+def drafts():
+    return Redis.from_url(Schedule().redis_url, socket_timeout=2, socket_connect_timeout=2)
+
+
 @router.post("/qualify")
-def review(data: Inquiry, actor: Actor):
+def review(data: Inquiry, actor: Actor, db: DB, lead_id: UUID | None = None):
+    if lead_id:
+        find(db, actor, lead_id)
+        db.commit()
     try:
-        return qualify(data.message, provider())
-    except InferenceError as exc:
-        raise HTTPException(
-            503, "Local model unavailable or invalid output. Review manually."
-        ) from exc
+        model = provider()
+        result = qualify(data.message, model)
+        if lead_id:
+            key = uuid4()
+            evidence = {**result, "model": model.config.ollama_chat_model}
+            evidence["facts"] = {**result["facts"], "name": None}
+            with drafts() as cache:
+                cache.setex(f"review:{actor.id}:{lead_id}:{key}", 600, json.dumps(evidence))
+            result["draft"] = key
+        return result
+    except (InferenceError, RedisError) as exc:
+        raise HTTPException(503, "Local analysis unavailable. Review manually.") from exc
+
+
+@router.post("/reviews/{lead_id}/{draft}/{decision}")
+def decide(
+    lead_id: UUID, draft: UUID, decision: Literal["accepted", "rejected"], actor: Actor, db: DB
+):
+    find(db, actor, lead_id)
+    try:
+        with drafts() as cache:
+            raw = cache.getdel(f"review:{actor.id}:{lead_id}:{draft}")
+    except RedisError as exc:
+        raise HTTPException(503, "Review cache unavailable") from exc
+    if not raw:
+        raise HTTPException(409, "Draft expired or already reviewed. Analyze again.")
+    db.add(Review(lead_id=lead_id, actor_id=actor.id, decision=decision, snapshot=json.loads(raw)))
+    db.commit()
+    return {"decision": decision}
+
+
+@router.get("/reviews/{lead_id}")
+def reviews(lead_id: UUID, actor: Actor, db: DB):
+    find(db, actor, lead_id)
+    return db.scalars(
+        select(Review).where(Review.lead_id == lead_id).order_by(Review.created_at.desc()).limit(30)
+    ).all()

@@ -1,7 +1,7 @@
 from datetime import UTC, datetime, timedelta
 from hashlib import sha256
 from secrets import token_urlsafe
-from typing import Annotated
+from typing import Annotated, Literal
 from uuid import UUID
 
 from argon2 import PasswordHasher
@@ -12,7 +12,7 @@ from sqlalchemy import delete, select
 from sqlalchemy.orm import Session
 
 from estatepilot.db import Settings, database
-from estatepilot.models import Audit, Login, User
+from estatepilot.models import Audit, Lead, Login, User
 
 router = APIRouter(prefix="/api/v1")
 DB = Annotated[Session, Depends(database)]
@@ -40,6 +40,7 @@ def current(request: Request, db: DB):
         select(User)
         .join(Login)
         .where(
+            User.active,
             Login.digest == digest(request.cookies.get("session", "")),
             Login.expires_at > datetime.now(UTC),
         )
@@ -64,7 +65,7 @@ Admin = Annotated[User, Depends(administrator)]
 
 @router.post("/login", response_model=Profile)
 def login(data: Credentials, db: DB, response: Response):
-    user = db.scalar(select(User).where(User.username == data.username))
+    user = db.scalar(select(User).where(User.username == data.username, User.active))
     try:
         hasher.verify(user.password_hash if user else dummy, data.password.get_secret_value())
     except VerifyMismatchError:
@@ -98,7 +99,7 @@ def me(actor: Actor):
 
 @router.get("/users", response_model=list[Profile])
 def users(db: DB, actor: Admin):
-    return db.scalars(select(User).where(User.role == "salesperson")).all()
+    return db.scalars(select(User).where(User.role == "salesperson", User.active)).all()
 
 
 @router.post("/logout", status_code=204)
@@ -149,3 +150,30 @@ def recent(db: DB, actor: Admin):
         .mappings()
         .all()
     )
+
+
+@router.get("/accounts")
+def accounts(db: DB, actor: Admin):
+    return (
+        db.execute(
+            select(User.id, User.username, User.active)
+            .where(User.role == "salesperson")
+            .order_by(User.username)
+        )
+        .mappings()
+        .all()
+    )
+
+
+@router.post("/accounts/{key}/{action}")
+def access(key: UUID, action: Literal["enable", "disable"], db: DB, actor: Admin):
+    account = db.get(User, key, with_for_update=True)
+    if not account or account.role != "salesperson":
+        raise HTTPException(404)
+    if action == "disable":
+        if db.scalar(select(Lead.id).where(Lead.owner_id == key, ~Lead.archived).limit(1)):
+            raise HTTPException(409, "Reassign active leads first")
+        db.execute(delete(Login).where(Login.user_id == key))
+    account.active = action == "enable"
+    db.commit()
+    return {"active": account.active}

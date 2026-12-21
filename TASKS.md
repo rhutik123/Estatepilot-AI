@@ -17,9 +17,9 @@ MASTER_SPEC.md sections 4 and 9 define the full scope. Checks below describe spe
 - [x] 12 Initial hardening, redacted request logs, audit entries and regression tests
 
 ## Open and partially implemented
-- [ ] Expand assignment history and user lifecycle management. No customer PII authorized.
-- [ ] Add archival workflows with authorization, and review of duplicate candidates.
-- [ ] Persist reviewed qualification evidence. Broader extraction measured in experiments/extraction.json.
+- [x] Expand assignment history and user lifecycle management. No customer PII authorized.
+- [ ] Review duplicate candidates. Authorized lead archive and paused restore implemented.
+- [x] Persist reviewed qualification evidence. Broader extraction measured in experiments/extraction.json.
 - [ ] Evaluate authorized brochures and additional OCR languages. Synthetic English and Spanish fixture passed.
 - [ ] Review multi-step graph needs and sustained Beat operation. Checkpoints currently cover individual approvals.
 - [ ] Provide a common simulator and Meta delivery contract before any authorized integration. Provision approved templates and consent mapping, verify provider policies, status ordering and webhook challenge on an authorized account. Real delivery is disabled.
@@ -34,3 +34,4 @@ A small local model can mislabel fields. A single low-text page can block indexi
 - [x] fix(automation): serialize ordered retries and test Celery Beat with isolated Redis
 - [x] feat(rag): queue bounded PDF ingestion and preserve the last good version
 - [x] test(ml): measure classifier generalization and local extraction accuracy
+- [x] feat(crm): track assignment and review history with account and archive controls

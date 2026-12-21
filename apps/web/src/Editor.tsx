@@ -130,7 +130,11 @@ export default function Editor({
       </div>
       {page === "leads" && (
         <>
-          <Qualification />
+          <Qualification
+            id={row.id}
+            admin={owners.length > 0}
+            refresh={saved}
+          />
           {row.id && <Automation id={row.id} admin={owners.length > 0} />}
           {row.id && <Agent id={row.id} refresh={saved} />}
         </>

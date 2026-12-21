@@ -63,7 +63,9 @@ def directory(db):
     return {
         "project_id": dict(db.execute(select(Project.name, Project.id)).all()),
         "owner_id": dict(
-            db.execute(select(User.username, User.id).where(User.role == "salesperson")).all()
+            db.execute(
+                select(User.username, User.id).where(User.role == "salesperson", User.active)
+            ).all()
         ),
     }
 
@@ -178,7 +180,9 @@ def export(
     fields = schemas[kind].model_fields
     lookup = {k: {v: n for n, v in pairs.items()} for k, pairs in directory(db).items()}
     rows = [[aliases.get(k, k) for k in fields] + ["demo_data"]]
-    for obj in db.scalars(select(model).where(model.id.in_(ids))):
+    for obj in db.scalars(
+        select(model).where(model.id.in_(ids), ~Lead.archived if kind == "leads" else True)
+    ):
         values = []
         for k in fields:
             value = getattr(obj, k)
