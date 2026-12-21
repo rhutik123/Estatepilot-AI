@@ -24,3 +24,4 @@ Resolved with port 55432 — issue on this PC — PostgreSQL already occupies 54
 - [x] feat(agent): route eight bounded LangGraph tools with durable approvals
 - [x] feat(automation): add consent-gated simulator, sequences and Celery dispatch
 - [x] feat(whatsapp): add isolated Meta transport and signed webhook handling
+- [x] feat(analytics): add role-scoped overview and pipeline metrics

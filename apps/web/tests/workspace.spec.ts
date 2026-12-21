@@ -12,6 +12,13 @@ for (const role of ["admin", "sales"]) {
     await expect(page.getByText("Demo data")).toBeVisible();
     await page.getByLabel("Search").fill("Demo buyer 02");
     await expect(page.locator("tbody tr")).toHaveCount(1);
+    await page.getByLabel("Edit Demo buyer 02").click()
+    await page.getByText("Sales assistant & approvals").click()
+    await page.getByText("Run tool").click()
+    await expect(page.getByText(/Get lead details · completed/).first()).toBeVisible()
+    await page.getByText("Follow-ups · WhatsApp simulator").click()
+    await expect(page.getByText("Scheduled tasks")).toBeVisible()
+    await page.keyboard.press("Escape")
     await page.getByLabel("Call history Demo buyer 02").click();
     await expect(page.getByText("Call history", { exact: true })).toBeVisible();
     await page.keyboard.press("Escape");
@@ -28,18 +35,19 @@ for (const role of ["admin", "sales"]) {
     ).toBeTruthy();
     if (role === "admin") {
       await page.getByText("Import", { exact: true }).click();
-      await page
-        .locator("input[type=file]")
-        .setInputFiles({
-          name: "demo.csv",
-          mimeType: "text/csv",
-          buffer: Buffer.from("number,price_inr\nA,-1"),
-        });
+      await page.locator("input[type=file]").setInputFiles({
+        name: "demo.csv",
+        mimeType: "text/csv",
+        buffer: Buffer.from("number,price_inr\nA,-1"),
+      });
       await page.getByText("Preview", { exact: true }).click();
       await expect(page.getByText("0 valid · 1 rejected")).toBeVisible();
       await page.keyboard.press("Escape");
     }
+    await page.getByText("Overview",{exact:true}).click()
+    await expect(page.getByText("Total leads",{exact:true})).toBeVisible()
     await page.getByText("Sign out").click();
     await expect(page.getByLabel("Username")).toBeVisible();
   });
 }
+

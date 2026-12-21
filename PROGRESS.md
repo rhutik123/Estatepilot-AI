@@ -1,1 +1,1 @@
-2a0a36e prior milestone. Phase 9 meta.py and webhook migration cover mock template submission and signed, idempotent status and inbound processing for mapped senders. Thirteen live local tests passed. No Meta account or outbound wiring. Next role-scoped analytics.
+93204b6 prior milestone. Phase 10 Dashboard.tsx and metrics.ts compute filtered lead statistics on scoped demo records. Web build, two Node and two Edge tests passed including mobile, agent reads and follow-up UI. Next isolated classifier evaluation.

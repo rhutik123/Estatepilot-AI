@@ -19,3 +19,14 @@ test("require a healthy EstatePilot response", async () => {
     false,
   );
 });
+import { metrics } from "../src/metrics.ts";
+test("closed leads do not inflate overdue follow-ups", () => {
+  const rows = ["won", "lost", "new", "qualified"].map((stage) => ({
+    stage,
+    next_followup: "2030-01-01T10:00:00",
+  }));
+  const result = metrics(rows, new Date("2030-01-01T11:00:00"));
+  assert.equal(result.Overdue, 2);
+  assert.equal(result.Conversion, "25.0%");
+  assert.equal(metrics([]).Conversion, "—");
+});
