@@ -1,0 +1,90 @@
+from datetime import datetime
+from typing import ClassVar
+from uuid import UUID, uuid4
+
+from sqlalchemy import CheckConstraint, DateTime, ForeignKey, UniqueConstraint, func
+from sqlalchemy.orm import DeclarativeBase, Mapped
+from sqlalchemy.orm import mapped_column as col
+
+
+class Base(DeclarativeBase):
+    type_annotation_map: ClassVar = {datetime: DateTime(timezone=True)}
+
+
+class Record(Base):
+    __abstract__ = True
+    id: Mapped[UUID] = col(primary_key=True, default=uuid4)
+    created_at: Mapped[datetime] = col(server_default=func.now())
+    updated_at: Mapped[datetime] = col(server_default=func.now(), onupdate=func.now())
+
+
+class User(Record):
+    __tablename__ = "users"
+    username: Mapped[str] = col(unique=True)
+    password_hash: Mapped[str]
+    role: Mapped[str]
+    __table_args__ = (CheckConstraint("role in ('admin','salesperson')"),)
+
+
+class Login(Record):
+    __tablename__ = "sessions"
+    user_id: Mapped[UUID] = col(ForeignKey("users.id"), index=True)
+    digest: Mapped[str] = col(unique=True)
+    expires_at: Mapped[datetime] = col(index=True)
+
+
+class Project(Record):
+    __tablename__ = "projects"
+    name: Mapped[str] = col(unique=True)
+    location: Mapped[str] = col(index=True)
+    amenities: Mapped[str]
+    description: Mapped[str]
+    is_demo: Mapped[bool] = col(default=True)
+
+
+class Unit(Record):
+    __tablename__ = "units"
+    project_id: Mapped[UUID] = col(ForeignKey("projects.id"), index=True)
+    building: Mapped[str]
+    number: Mapped[str]
+    kind: Mapped[str]
+    configuration: Mapped[str]
+    area_sqft: Mapped[int]
+    price_inr: Mapped[int] = col(index=True)
+    status: Mapped[str] = col(index=True)
+    last_verified_at: Mapped[datetime | None]
+    is_demo: Mapped[bool] = col(default=True)
+    __table_args__ = (
+        UniqueConstraint("project_id", "building", "number"),
+        CheckConstraint("price_inr > 0 and area_sqft > 0"),
+        CheckConstraint("kind in ('residential','commercial')"),
+        CheckConstraint("status in ('available','on_hold','booked','sold','unlisted')"),
+    )
+
+
+class Lead(Record):
+    __tablename__ = "leads"
+    name: Mapped[str] = col(index=True)
+    owner_id: Mapped[UUID] = col(ForeignKey("users.id"), index=True)
+    project_id: Mapped[UUID | None] = col(ForeignKey("projects.id"), index=True)
+    stage: Mapped[str] = col(index=True, default="new")
+    source: Mapped[str]
+    budget_inr: Mapped[int | None]
+    requirements: Mapped[str]
+    next_followup: Mapped[datetime | None] = col(index=True)
+    is_demo: Mapped[bool] = col(default=True)
+    __table_args__ = (
+        CheckConstraint("budget_inr >= 0"),
+        CheckConstraint(
+            "stage in ('new','contacted','qualified','site_visit_scheduled','negotiation','won','lost','nurture')"
+        ),
+    )
+
+
+class Interaction(Record):
+    __tablename__ = "interactions"
+    lead_id: Mapped[UUID] = col(ForeignKey("leads.id"), index=True)
+    actor_id: Mapped[UUID] = col(ForeignKey("users.id"), index=True)
+    outcome: Mapped[str]
+    notes: Mapped[str]
+    next_followup: Mapped[datetime | None]

@@ -1,2 +1,1 @@
-# Foundation
-Tracking baseline 913a8d5. Web shell, health request, lockfiles and port isolation implemented. API and client checks passed. Docker runtime checks pending.
+Phase 2 after c41311d. Added db, models, seed, alembic.ini, migrations and test_database. See README for setup. Upgrade and schema check passed, seed ran twice without duplication, DB_TESTS=1 pytest passed 2 including vector distance. PostgreSQL and Redis healthy. Ollama download in progress. Next implement role checks, login and scoped lead APIs.

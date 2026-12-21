@@ -1,2 +1,3 @@
 # Foundation handoff
 Tracking baseline 913a8d5. README.md and apps/web/README.md contain exact commands. Added React client, lockfiles, Vite proxy, health test and configurable PostgreSQL port in Compose and .env.example. Python pytest and npm test passed (one each), build passed and GET via 5173 returned ok. Check Docker runtime then implement migrations and idempotent demo seed. Keep Ollama on loopback.
+Phase 2 after c41311d. Added db, models, seed, alembic.ini, migrations and test_database. See README for setup. Upgrade and schema check passed, seed ran twice without duplication, DB_TESTS=1 pytest passed 2 including vector distance. PostgreSQL and Redis healthy. Ollama download in progress. Next implement role checks, login and scoped lead APIs.

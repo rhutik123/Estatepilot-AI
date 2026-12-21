@@ -19,3 +19,16 @@ Use the [frontend instructions](apps/web/README.md) in another terminal. API doc
 Keep .env private. Match POSTGRES_PORT (default 55432) and DATABASE_URL. The supplied example is for isolated local development only. Redis uses 6379 and Ollama uses 11434 on loopback. Model names start empty. Leave WhatsApp in simulator mode.
 
 Phase 1 verification passed for the API test, browser client build, Node test, Compose configuration and proxied health request. Health indicates API liveness only.
+
+## Demo setup
+After installation set two distinct random passwords (14+ characters) in .env under DEMO_ADMIN_PASSWORD and DEMO_SALES_PASSWORD. Usernames are admin and sales. Run the following before starting the API.
+
+```powershell
+python -m alembic upgrade head
+python -m alembic check
+python -m estatepilot.seed
+$env:DB_TESTS='1'
+python -m pytest -q
+```
+
+Use DB_TESTS only against the local seeded demo. Seeding skips populated databases. Editing .env after seeding does not reset passwords.

@@ -1,3 +1,4 @@
 # Implementation map
 See [design and trust boundaries](docs/ARCHITECTURE.md). The host FastAPI application in apps/api/src/estatepilot exposes liveness. Compose defines three loopback services. Business modules remain planned.
 React and Tailwind run under Vite on loopback 5173. The /api proxy routes to FastAPI on 8000. Browser code has no service credentials.
+SQLAlchemy and psycopg use request-scoped sessions. Alembic owns schema changes and enables vector. Demo seeding uses Argon2 hashes, UUIDs, UTC timestamps, whole INR and square feet. No verified inventory is seeded.
