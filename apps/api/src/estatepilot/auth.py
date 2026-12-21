@@ -1,0 +1,105 @@
+from datetime import UTC, datetime, timedelta
+from hashlib import sha256
+from secrets import token_urlsafe
+from typing import Annotated
+from uuid import UUID
+
+from argon2 import PasswordHasher
+from argon2.exceptions import VerifyMismatchError
+from fastapi import APIRouter, Depends, HTTPException, Request, Response
+from pydantic import BaseModel, Field, SecretStr
+from sqlalchemy import delete, select
+from sqlalchemy.orm import Session
+
+from estatepilot.db import Settings, database
+from estatepilot.models import Login, User
+
+router = APIRouter(prefix="/api/v1")
+DB = Annotated[Session, Depends(database)]
+hasher = PasswordHasher()
+dummy = hasher.hash(token_urlsafe())
+
+
+class Credentials(BaseModel):
+    username: str = Field(min_length=1, max_length=80)
+    password: SecretStr = Field(min_length=1, max_length=256)
+
+
+class Profile(BaseModel):
+    id: UUID
+    username: str
+    role: str
+
+
+def digest(token: str):
+    return sha256(token.encode()).hexdigest()
+
+
+def current(request: Request, db: DB):
+    user = db.scalar(
+        select(User)
+        .join(Login)
+        .where(
+            Login.digest == digest(request.cookies.get("session", "")),
+            Login.expires_at > datetime.now(UTC),
+        )
+    )
+    if not user:
+        raise HTTPException(401, "Please sign in")
+    return user
+
+
+Actor = Annotated[User, Depends(current)]
+
+
+def administrator(actor: Actor):
+    if actor.role != "admin":
+        raise HTTPException(403, "Administrator required")
+    return actor
+
+
+Admin = Annotated[User, Depends(administrator)]
+
+
+@router.post("/login", response_model=Profile)
+def login(data: Credentials, db: DB, response: Response):
+    user = db.scalar(select(User).where(User.username == data.username))
+    try:
+        hasher.verify(user.password_hash if user else dummy, data.password.get_secret_value())
+    except VerifyMismatchError:
+        raise HTTPException(401, "Invalid username or password") from None
+    if not user:
+        raise HTTPException(401, "Invalid username or password")
+    token = token_urlsafe(32)
+    db.add(
+        Login(
+            user_id=user.id, digest=digest(token), expires_at=datetime.now(UTC) + timedelta(hours=8)
+        )
+    )
+    db.commit()
+    response.set_cookie(
+        "session",
+        token,
+        max_age=28800,
+        httponly=True,
+        samesite="strict",
+        secure=Settings().app_env != "development",
+    )
+    return user
+
+
+@router.get("/me", response_model=Profile)
+def me(actor: Actor):
+    return actor
+
+
+@router.get("/users", response_model=list[Profile])
+def users(db: DB, actor: Admin):
+    return db.scalars(select(User).where(User.role == "salesperson")).all()
+
+
+@router.post("/logout", status_code=204)
+def logout(request: Request, response: Response, db: DB):
+    db.execute(delete(Login).where(Login.digest == digest(request.cookies.get("session", ""))))
+    db.commit()
+    response.delete_cookie("session")

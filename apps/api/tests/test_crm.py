@@ -1,0 +1,81 @@
+import os
+from uuid import uuid4
+
+import pytest
+from estatepilot.db import database, engine
+from estatepilot.main import app
+from estatepilot.models import User
+from estatepilot.seed import DemoSettings
+from fastapi.testclient import TestClient
+from sqlalchemy.orm import Session
+
+pytestmark = pytest.mark.skipif(os.getenv("DB_TESTS") != "1", reason="requires seeded database")
+
+
+@pytest.fixture
+def client():
+    with engine().connect() as conn:
+        transaction = conn.begin()
+        with Session(conn, join_transaction_mode="create_savepoint") as db:
+            app.dependency_overrides[database] = lambda: db
+            try:
+                with TestClient(app, headers={"X-EstatePilot": "1"}) as c:
+                    yield c
+            finally:
+                app.dependency_overrides.clear()
+                transaction.rollback()
+
+
+def signin(c, name):
+    password = getattr(DemoSettings(), f"demo_{name}_password").get_secret_value()
+    result = c.post("/api/v1/login", json={"username": name, "password": password})
+    assert result.status_code == 200
+    assert "password_hash" not in result.json()
+    return result.json()
+
+
+def test_permissions(client):
+    url = "/api/v1/leads"
+    assert client.get(url).status_code == 401
+    assert (
+        client.post("/api/v1/login", json={"username": "sales", "password": "invalid"}).status_code
+        == 401
+    )
+    assert client.post("/api/v1/logout", headers={"X-EstatePilot": ""}).status_code == 403
+    signin(client, "sales")
+    assert client.get("/api/v1/users").status_code == 403
+    data = {"name": "Demo test", "source": "Website"}
+    assert client.post(url, json=dict(data, owner_id=str(uuid4()))).status_code == 403
+    row = client.post(url, json=data)
+    assert row.status_code == 201
+    key = url + "/" + row.json()["id"]
+    assert client.put(key, json=dict(data, stage="qualified")).json()["stage"] == "qualified"
+    assert (
+        client.post(
+            key + "/calls",
+            json={
+                "outcome": "interested",
+                "notes": "Demo",
+                "next_followup": "2030-01-01T12:00:00Z",
+            },
+        ).status_code
+        == 201
+    )
+    assert client.get(key + "/calls").json()[0]["notes"] == "Demo"
+    assert client.get(url + "?q=Demo%20test").json()[0]["next_followup"]
+    token = client.cookies["session"]
+    assert client.post("/api/v1/logout").status_code == 204
+    client.cookies.set("session", token)
+    assert client.get(url).status_code == 401
+    client.cookies.clear()
+    signin(client, "admin")
+    assert client.get("/api/v1/users").status_code == 200
+    db = app.dependency_overrides[database]()
+    other = User(username=str(uuid4()), role="salesperson", password_hash="disabled")
+    db.add(other)
+    db.flush()
+    assert client.put(key, json=dict(data, owner_id=str(other.id))).status_code == 200
+    signin(client, "sales")
+    assert client.get(key + "/calls").status_code == 404
+    assert client.put(key, json=data).status_code == 404
+    assert not client.get(url + "?q=Demo%20test").json()

@@ -15,3 +15,4 @@ See MASTER_SPEC.md sections 4 and 9 for acceptance criteria.
 - [ ] 12 Local hardening, security and integration review. Deployment excluded.
 
 Resolved with port 55432 — issue on this PC — PostgreSQL already occupies 5432.
+- [x] feat(crm): enforce session roles and scope lead and call APIs
