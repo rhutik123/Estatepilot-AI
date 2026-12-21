@@ -1,1 +1,1 @@
-732d489 prior milestone. Web Workspace.tsx and Editor.tsx share API forms for CRM and inventory. Node test, production build and two Playwright Edge flows passed including mobile sales. Client fetches all demo pages for filtering. Next add spreadsheet preview and transfer.
+1f79f1f prior milestone. Phase 4 sheets.py and Transfer.tsx implement transactional demo transfers with import_jobs audit. Migration check passed, pytest 5 and Edge 2 passed, web build passed. Next smoke test installed local Ollama models and qualify demo inquiries.

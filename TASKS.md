@@ -18,3 +18,4 @@ Resolved with port 55432 — issue on this PC — PostgreSQL already occupies 54
 - [x] feat(crm): enforce session roles and scope lead and call APIs
 - [x] feat(inventory): add project and unit APIs with admin writes
 - [x] feat(web): connect CRM, call history and inventory workspace
+- [x] feat(import): validate and preview admin Excel and CSV transfers

@@ -1,3 +1,4 @@
+import Transfer from "./Transfer";
 import { useState, useEffect } from "react";
 import {
   Users,
@@ -168,6 +169,9 @@ export default function Workspace({
           {!data && !error && <p role="status">Loading…</p>}
           {data && (
             <section className="panel">
+              {admin && page !== "projects" && (
+                <Transfer key={page} page={page} rows={rows} reload={reload} />
+              )}
               <div className="tools">
                 <label>
                   <Search size={16} />

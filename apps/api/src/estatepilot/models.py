@@ -88,3 +88,12 @@ class Interaction(Record):
     outcome: Mapped[str]
     notes: Mapped[str]
     next_followup: Mapped[datetime | None]
+
+
+class ImportJob(Record):
+    __tablename__ = "import_jobs"
+    actor_id: Mapped[UUID] = col(ForeignKey("users.id"), index=True)
+    filename: Mapped[str]
+    category: Mapped[str]
+    accepted: Mapped[int]
+    checksum: Mapped[str]

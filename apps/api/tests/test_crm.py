@@ -97,3 +97,28 @@ def test_inventory(client):
     ).json()
     assert client.post(url, json=dict(unit, project_id=project["id"])).status_code == 201
     assert client.put(url + "/" + key, json=dict(unit, status="sold")).json()["status"] == "sold"
+
+
+def test_sheets(client):
+    from estatepilot.sheets import read, safe
+
+    signin(client, "admin")
+    path = "/api/v1/sheets/leads/"
+
+    def upload(rows, confirm=False):
+        return client.post(
+            path + "import",
+            files={"file": ("demo.csv", "Buyer,source,salesperson\n" + rows)},
+            data={"mapping": '{"name":"Buyer"}', "confirm": str(confirm)},
+        ).json()
+
+    row = "Example buyer,Website,sales\n"
+    assert upload(row + row, True)["errors"][0]["row"] == 3
+    assert upload(row)["accepted"] == 1
+    assert upload(row, True)["saved"]
+    assert not upload(row, True)["saved"]
+    key = client.get("/api/v1/leads?q=Example").json()[0]["id"]
+    for fmt in ("csv", "xlsx"):
+        out = client.post(path + "export?format=" + fmt, json=[key])
+        assert read(out.content, "demo." + fmt)[1][0] == "Example buyer"
+    assert safe("=1") == "'=1"
