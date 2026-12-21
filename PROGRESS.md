@@ -1,1 +1,1 @@
-26a4027 prior milestone. Phase 12 guard.py adds rate, body and host limits, structured logs and audit events. PostgreSQL audit migration passed. Both Edge tests passed. New closure regression exposed early owner flush, fixed and retested. Next full clean database run.
+7045ba8 prior milestone. Phase 12 verify.py passed on disposable PostgreSQL with 16 backend, 2 Node, 3 Edge, schema check and web build. Workspace database preserved. See TASKS.md for gaps.

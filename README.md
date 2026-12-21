@@ -10,8 +10,7 @@ docker compose up -d postgres redis ollama
 py -3.12 -m venv .venv
 .\.venv\Scripts\Activate.ps1
 python -m pip install -r requirements.lock -e ".[dev]"
-python -m pytest -q
-python -m uvicorn estatepilot.main:app
+npm.cmd --prefix apps/web ci
 ```
 
 Use the [frontend instructions](apps/web/README.md) in another terminal. API docs run at http://127.0.0.1:8000/docs. Stop servers with Ctrl+C and services with `docker compose down`.
@@ -21,7 +20,7 @@ Keep .env private. Match POSTGRES_PORT (default 55432) and DATABASE_URL. The sup
 Phase 1 verification passed for the API test, browser client build, Node test, Compose configuration and proxied health request. Health indicates API liveness only.
 
 ## Demo setup
-After installation set two distinct random passwords (14+ characters) in .env under DEMO_ADMIN_PASSWORD and DEMO_SALES_PASSWORD. Usernames are admin and sales. Run the following before starting the API.
+Before seeding set two distinct random passwords (14+ characters) in .env under DEMO_ADMIN_PASSWORD and DEMO_SALES_PASSWORD. Usernames are admin and sales. Run the following before starting the API.
 
 ```powershell
 python -m alembic upgrade head
@@ -29,6 +28,7 @@ python -m alembic check
 python -m estatepilot.seed
 $env:DB_TESTS='1'
 python -m pytest -q
+python -m uvicorn estatepilot.main:app --no-access-log
 ```
 
 Use DB_TESTS only against the local seeded demo. Seeding skips populated databases. Editing .env after seeding does not reset passwords.
@@ -55,3 +55,7 @@ python -m celery -A estatepilot.worker:app beat --loglevel=INFO
 Beat checks every 30 seconds. Simulated messages execute 09:00–19:00 Asia/Kolkata by default. Set AUTOMATION_ENABLED=false to stop dispatch. No outbound provider is enabled.
 Meta is offline-only in development. The separate transport accepts approved templates and requires consent. Live use remains disconnected. It needs an authorized WABA, Graph API version, approved templates, private credentials, contact mapping, policy checks, webhook rate limiting and authorized end-to-end testing. Never log webhook query strings.
 The [separate training experiment](experiments/README.md) has its own environment and lockfile.
+
+## Full local regression
+With both models configured, Docker running, Edge installed, both dependency sets installed, and ports 5173 and 8000 free, run `python verify.py` in the activated project environment. It creates a disposable loopback PostgreSQL container, migrates, seeds, runs live-model pytest, Node tests, the production build and Playwright workflows, then stops that container. It does not reset the demo database.
+

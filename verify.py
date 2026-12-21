@@ -1,0 +1,95 @@
+"""Run the full suite on an ephemeral pgvector container, never on the workspace DB."""
+
+import os
+import secrets
+import subprocess
+import sys
+import time
+from pathlib import Path
+
+from dotenv import dotenv_values
+
+
+def verify():
+    root = Path(__file__).resolve().parent
+    os.chdir(root)
+    env = {
+        **os.environ,
+        **{k: v for k, v in dotenv_values().items() if k.startswith("OLLAMA_") and v},
+    }
+    env.update(
+        POSTGRES_PASSWORD=secrets.token_hex(24),
+        DB_TESTS="1",
+        LIVE_MODELS="1",
+        ISOLATED_DB="1",
+        DEMO_ADMIN_PASSWORD=secrets.token_hex(),
+        DEMO_SALES_PASSWORD=secrets.token_hex(),
+        APP_ENV="development",
+        WHATSAPP_MODE="simulator",
+        AUTOMATION_ENABLED="false",
+    )
+
+    def output(*cmd):
+        return subprocess.check_output(cmd, env=env, text=True).strip()
+
+    def run(*cmd, cwd=root):
+        subprocess.run(cmd, cwd=cwd, env=env, check=True)
+
+    container = output(
+        "docker",
+        "run",
+        "--rm",
+        "-d",
+        "-p",
+        "127.0.0.1::5432",
+        "-e",
+        "POSTGRES_PASSWORD",
+        "pgvector/pgvector:pg17",
+    )
+    try:
+        port = int(output("docker", "port", container, "5432/tcp").split(":")[-1])
+        env["DATABASE_URL"] = (
+            f"postgresql+psycopg://postgres:{env['POSTGRES_PASSWORD']}@127.0.0.1:{port}/postgres"
+        )
+        for _ in range(45):
+            if (
+                subprocess.call(
+                    [
+                        "docker",
+                        "exec",
+                        container,
+                        "pg_isready",
+                        "-h",
+                        "127.0.0.1",
+                        "-U",
+                        "postgres",
+                    ],
+                    stdout=subprocess.DEVNULL,
+                )
+                == 0
+            ):
+                break
+            time.sleep(1)
+        else:
+            raise TimeoutError
+        run(sys.executable, "-m", "alembic", "upgrade", "head")
+        run(sys.executable, "-m", "alembic", "check")
+        run(sys.executable, "-m", "estatepilot.seed")
+        run(sys.executable, "-m", "pytest", "-q", "--tb=short")
+        web = root / "apps/web"
+        run("node", "--test", "tests/health.test.mjs", cwd=web)
+        run("npm.cmd" if os.name == "nt" else "npm", "run", "build", cwd=web)
+        run(
+            "node",
+            "node_modules/@playwright/test/cli.js",
+            "test",
+            "--workers=1",
+            "--reporter=list",
+            cwd=web,
+        )
+    finally:
+        run("docker", "stop", "-t", "2", container)
+
+
+if __name__ == "__main__":
+    verify()

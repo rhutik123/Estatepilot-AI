@@ -1,30 +1,31 @@
 # Delivery checklist
-See MASTER_SPEC.md sections 4 and 9 for acceptance criteria.
-- [x] Capture original tree and review architecture
-- [x] 1 Foundation, API, React, infrastructure checks
-- [x] 2 PostgreSQL, pgvector, migrations, demo users, inventory and leads
-- [ ] 3 Sessions, permissions, CRM, assignment, interactions, call outcomes
-- [ ] 4 Inventory management, Excel/CSV mapping, validation, duplicate review and export
-- [ ] 5 Private Ollama providers, qualification, rules and evaluation
-- [ ] 6 PDF ingestion, OCR, indexing, retrieval, citations and evaluation
-- [ ] 7 LangGraph tools, approvals, checkpoints and audit
-- [ ] 8 Sequence UI, Celery scheduling, simulator, consent and stop rules
-- [ ] 9 Meta adapter, webhook verification and status tests without real sends
-- [ ] 10 Responsive workspaces, analytics and critical workflow tests
-- [ ] 11 Synthetic classification baseline and LoRA experiment
-- [ ] 12 Local hardening, security and integration review. Deployment excluded.
 
-Resolved with port 55432 — issue on this PC — PostgreSQL already occupies 5432.
-- [x] feat(crm): enforce session roles and scope lead and call APIs
-- [x] feat(inventory): add project and unit APIs with admin writes
-- [x] feat(web): connect CRM, call history and inventory workspace
-- [x] feat(import): validate and preview admin Excel and CSV transfers
-- [x] feat(ai): add private Ollama providers and review-only lead qualification
-- [x] feat(rag): index versioned PDFs and cite project-scoped pgvector results
-- [x] feat(agent): route eight bounded LangGraph tools with durable approvals
-- [x] feat(automation): add consent-gated simulator, sequences and Celery dispatch
-- [x] feat(whatsapp): add isolated Meta transport and signed webhook handling
-- [x] feat(analytics): add role-scoped overview and pipeline metrics
-- [x] feat(ml): compare CPU LoRA and frozen BERT on synthetic inquiries
-- [x] feat(rag): recover scanned pages with time-limited local OCR
-- [x] fix(api): audit local writes and cancel outstanding tasks on lead closure
+MASTER_SPEC.md sections 4 and 9 define the full scope. Checks below describe specific verified local capabilities.
+
+## Implemented and exercised
+- [x] 1 Git baseline, tracked setup, React client, FastAPI health and local Compose services
+- [x] 2 PostgreSQL migrations, vector extension, database constraints and synthetic seed
+- [x] 3 Login, logout, role checks, lead creation, edits, reassignment, call history and next dates
+- [x] 4 Project and unit editing, filtered spreadsheet exports, mapping, validation, duplicate detection and transactional import
+- [x] 5 Private inference, schema-based qualification and rules with a synthetic smoke test
+- [x] 6 Searchable PDFs, OCR fallback, local embeddings, versioned project retrieval and page citations
+- [x] 7 Eight explicit LangGraph operations, recorded proposals, approval, rejection and replay protection
+- [x] 8 Sequence editing, local dispatch, consent, quiet hours, simulator, reply and opt-out
+- [x] 9 Mocked Meta template transport, signature verification, mapped inbound events and status deduplication
+- [x] 10 Role-aware dashboards, filtering, responsive browser checks
+- [x] 11 Separate CPU LoRA experiment, frozen encoder comparison, metrics and local adapter
+- [x] 12 Initial hardening, redacted request logs, audit entries and regression tests
+
+## Open and partially implemented
+- [ ] Expand CRM contact fields and structured preferences, assignment history, user administration and audit browser. No customer PII authorized.
+- [ ] Add archival workflows with authorization, inventory floor and facing, and review of duplicate candidates.
+- [ ] Persist reviewed qualification evidence. Evaluate broader local intent and extraction accuracy.
+- [ ] Queue PDF ingestion, isolate parsing and evaluate authorized brochures, scanned languages and unsupported questions. Current indexing is synchronous.
+- [ ] Review multi-step graph needs, queue retry ordering, working calendars and time-based Beat behavior. Checkpoints currently cover individual approvals.
+- [ ] Provide a common simulator and Meta delivery contract before any authorized integration. Provision approved templates and consent mapping, verify provider policies, status ordering and webhook challenge on an authorized account. Real delivery is disabled.
+- [ ] Replace in-memory dashboard aggregation and per-process throttling at scale. Review privacy, retention, backups, CI and concurrency before production.
+- [ ] Expand ML evaluation beyond the 12 synthetic held-out examples.
+
+## Known limitations
+A small local model can mislabel fields. A single low-text page can block indexing. Browser analytics count next dates on leads, not all queued tasks. Re-enabling a paused lead does not recreate cancelled tasks. PostgreSQL port 5432 is occupied on this PC, so EstatePilot uses 55432. Cloud deployment is excluded.
+- [x] test(e2e): verify clean migrations and lead-to-follow-up browser workflow

@@ -1,17 +1,20 @@
-# Implementation map
-See [design and trust boundaries](docs/ARCHITECTURE.md). The host FastAPI application in apps/api/src/estatepilot exposes liveness. Compose defines three loopback services. Business modules remain planned.
-React and Tailwind run under Vite on loopback 5173. The /api proxy routes to FastAPI on 8000. Browser code has no service credentials.
-SQLAlchemy and psycopg use request-scoped sessions. Alembic owns schema changes and enables vector. Demo seeding uses Argon2 hashes, UUIDs, UTC timestamps, whole INR and square feet. No verified inventory is seeded.
-Phase 3 auth.py and crm.py use hashed eight-hour cookie sessions, user-scoped SQL and X-EstatePilot header on writes.
-Phase 4 inventory.py enforces admin writes and unique building units.
-Web Workspace.tsx and Editor.tsx share API forms for CRM and inventory.
-Phase 4 sheets.py and Transfer.tsx implement transactional demo transfers with import_jobs audit.
-Phase 5 inference.py and qualification.py use local httpx transport, constrained JSON and grounded field checks with Qualification.tsx.
-Phase 6 knowledge.py, document migration and Knowledge.tsx provide synchronous PDF indexing, reviewed scan fallback and extractive Ollama passage selection.
-Phase 7 agent.py and Agent.tsx use explicit tool choice and PostgreSQL approval records, no autonomous sends.
-Phase 8 automation.py worker.py and Automation.tsx implement per-version approvals, cumulative delays, retries, pause and stop.
-Phase 9 meta.py and webhook migration cover mock template submission and signed, idempotent status and inbound processing for mapped senders.
-Phase 10 Dashboard.tsx and metrics.ts compute filtered lead statistics on scoped demo records.
-Phase 11 experiments/train.py trained a separate classifier.
-OCR child process uses PDFium and RapidOCR.
-Phase 12 guard.py adds rate, body and host limits, structured logs and audit events.
+# EstatePilot AI implementation
+
+[Trust boundaries and intended topology](docs/ARCHITECTURE.md) · [Product scope](MASTER_SPEC.md) · [Local operation](README.md)
+
+## Request path
+React, TypeScript and Tailwind live in apps/web. Vite proxies /api to loopback FastAPI. Workspace loads the authorized demo dataset in pages and filters it in memory. Dashboard uses the same rows, local calendar dates and won divided by total leads. Larger datasets need server-side aggregation.
+
+Under apps/api/src/estatepilot, main.py mounts feature routers. guard.py handles bounded requests, per-process rate limits, request IDs, validation redaction and selected ORM audit events. auth.py uses Argon2 and an opaque eight-hour HttpOnly, SameSite Strict cookie. PostgreSQL stores the token digest. Writes require X-EstatePilot set to 1, except the signature-verified Meta route. The API uses loopback host checks. Disable default Uvicorn access logs to avoid query logging.
+
+## Persistence
+SQLAlchemy sessions per request use psycopg and PostgreSQL 17 on 55432. Alembic owns schema changes. UUIDs and timezone-aware timestamps identify records. Prices are whole INR and areas are square feet. All inventory, CRM records and metrics are demo only. crm.py scopes reads and writes by ownership. inventory.py restricts changes to admins. sheets.py maps uploaded data, validates again on confirmation and atomically inserts accepted batches with file metadata. No automatic merges or destructive CRUD endpoints.
+
+## Local AI
+inference.py exposes LLMProvider and EmbeddingProvider. Ollama is loopback-only. qualification.py constrains model results to a schema and exact text spans, then applies explicit scoring. Human review is required. knowledge.py stores versioned PDFs, chunks and 384-dimensional vectors in PostgreSQL. Sparse pages trigger ocr.py in a timed child process. Cosine search filters by project, model and latest filename version. Ollama selects an excerpt from the candidates. The application attaches filename, version and page. Text filtering for commercial terms is heuristic. Never use retrieval to verify price or availability.
+
+agent.py uses a one-operation LangGraph. A user selects a bounded tool. Read operations run directly. Stage changes and call tasks persist as pending AgentRun rows. Decisions lock and recheck actor, lead access and lead timestamp. Run history excludes prompt bodies. Drafts cannot send. Experiments under experiments/ are independent of inference.
+
+## Automation
+automation.py persists plans, tasks and simulator history. Consent and sequence approval are explicit. Dispatch locks leads and tasks and rechecks stop conditions. A plan version can be assigned once to each lead. Celery Beat queues a sweep every 30 seconds. Redis is transport only. The worker invokes SimulatorWhatsAppProvider exclusively and defaults off. meta.py contains separate, disconnected template transport and webhook logic. ContactLink maps sender digests to leads. No real contacts are provisioned. See TASKS.md for gaps.
+Phase 12 verify.py passed on disposable PostgreSQL with 16 backend, 2 Node, 3 Edge, schema check and web build.
