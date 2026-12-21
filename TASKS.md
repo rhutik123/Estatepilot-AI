@@ -21,3 +21,4 @@ Resolved with port 55432 — issue on this PC — PostgreSQL already occupies 54
 - [x] feat(import): validate and preview admin Excel and CSV transfers
 - [x] feat(ai): add private Ollama providers and review-only lead qualification
 - [x] feat(rag): index versioned PDFs and cite project-scoped pgvector results
+- [x] feat(agent): route eight bounded LangGraph tools with durable approvals

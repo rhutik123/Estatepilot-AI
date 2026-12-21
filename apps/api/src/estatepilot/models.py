@@ -3,7 +3,7 @@ from typing import ClassVar
 from uuid import UUID, uuid4
 
 from pgvector.sqlalchemy import Vector
-from sqlalchemy import CheckConstraint, DateTime, ForeignKey, UniqueConstraint, func
+from sqlalchemy import JSON, CheckConstraint, DateTime, ForeignKey, UniqueConstraint, func
 from sqlalchemy.orm import DeclarativeBase, Mapped
 from sqlalchemy.orm import mapped_column as col
 
@@ -68,6 +68,9 @@ class Lead(Record):
     name: Mapped[str] = col(index=True)
     owner_id: Mapped[UUID] = col(ForeignKey("users.id"), index=True)
     project_id: Mapped[UUID | None] = col(ForeignKey("projects.id"), index=True)
+    consent_at: Mapped[datetime | None]
+    opted_out: Mapped[bool] = col(default=False, server_default="false")
+    paused: Mapped[bool] = col(default=False, server_default="false")
     stage: Mapped[str] = col(index=True, default="new")
     source: Mapped[str]
     budget_inr: Mapped[int | None]
@@ -121,3 +124,41 @@ class Chunk(Record):
     page: Mapped[int]
     content: Mapped[str]
     embedding: Mapped[list[float]] = col(Vector(384))
+
+
+class AgentRun(Record):
+    __tablename__ = "agent_runs"
+    actor_id: Mapped[UUID] = col(ForeignKey("users.id"), index=True)
+    lead_id: Mapped[UUID] = col(ForeignKey("leads.id"), index=True)
+    tool: Mapped[str]
+    status: Mapped[str]
+    arguments: Mapped[dict] = col(JSON)
+    snapshot: Mapped[datetime]
+
+
+class Sequence(Record):
+    __tablename__ = "sequences"
+    name: Mapped[str] = col(unique=True)
+    enabled: Mapped[bool]
+    steps: Mapped[list] = col(JSON)
+
+
+class Task(Record):
+    __tablename__ = "followup_tasks"
+    lead_id: Mapped[UUID] = col(ForeignKey("leads.id"), index=True)
+    sequence_id: Mapped[UUID | None] = col(ForeignKey("sequences.id"), index=True)
+    due: Mapped[datetime] = col(index=True)
+    channel: Mapped[str]
+    body: Mapped[str]
+    status: Mapped[str] = col(index=True, default="pending")
+    attempts: Mapped[int] = col(default=0)
+    dedupe: Mapped[str] = col(unique=True)
+
+
+class Message(Record):
+    __tablename__ = "messages"
+    lead_id: Mapped[UUID] = col(ForeignKey("leads.id"), index=True)
+    provider_id: Mapped[str] = col(unique=True)
+    body: Mapped[str]
+    direction: Mapped[str]
+    status: Mapped[str]

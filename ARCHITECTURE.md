@@ -8,3 +8,4 @@ Web Workspace.tsx and Editor.tsx share API forms for CRM and inventory.
 Phase 4 sheets.py and Transfer.tsx implement transactional demo transfers with import_jobs audit.
 Phase 5 inference.py and qualification.py use local httpx transport, constrained JSON and grounded field checks with Qualification.tsx.
 Phase 6 knowledge.py, document migration and Knowledge.tsx provide synchronous PDF indexing, reviewed scan fallback and extractive Ollama passage selection.
+Phase 7 agent.py and Agent.tsx use explicit tool choice and PostgreSQL approval records, no autonomous sends.

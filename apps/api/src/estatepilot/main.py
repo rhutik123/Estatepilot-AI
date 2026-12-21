@@ -3,7 +3,7 @@
 from fastapi import FastAPI, Request
 from fastapi.responses import JSONResponse
 
-from estatepilot import auth, crm, inventory, knowledge, qualification, sheets
+from estatepilot import agent, auth, crm, inventory, knowledge, qualification, sheets
 
 app = FastAPI(
     title="EstatePilot AI API",
@@ -38,3 +38,4 @@ app.include_router(inventory.router)
 app.include_router(sheets.router)
 app.include_router(qualification.router)
 app.include_router(knowledge.router)
+app.include_router(agent.router)

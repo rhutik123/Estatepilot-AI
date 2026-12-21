@@ -152,3 +152,24 @@ def test_knowledge(client):
     assert not client.post("/api/v1/knowledge/" + projects[1]["id"] + "/ask", json=data).json()[
         "sources"
     ]
+
+
+def test_agent(client):
+    signin(client, "sales")
+    lead = client.get("/api/v1/leads").json()[0]
+    path = "/api/v1/agent/"
+    url = path + lead["id"]
+    assert client.post(url, json={"tool": "send"}).status_code == 422
+    assert client.post(url, json={"tool": "search_properties"}).json()["output"]["demo_matches"]
+    proposal = client.post(url, json={"tool": "update_lead", "stage": "negotiation"}).json()
+    assert proposal["status"] == "pending"
+    check = {"tool": "get_lead_details"}
+    assert client.post(url, json=check).json()["output"]["stage"] == lead["stage"]
+    action = path + proposal["id"] + "/approve"
+    assert client.post(action).status_code == 200
+    assert client.post(action).status_code == 409
+    assert client.post(url, json=check).json()["output"]["stage"] == "negotiation"
+    proposal = client.post(
+        url, json={"tool": "create_followup", "due": "2035-01-01T00:00:00Z"}
+    ).json()
+    assert client.post(path + proposal["id"] + "/reject").json()["status"] == "rejected"

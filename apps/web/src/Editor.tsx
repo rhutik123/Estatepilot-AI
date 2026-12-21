@@ -1,3 +1,4 @@
+import Agent from "./Agent";
 import Qualification from "./Qualification";
 import { useEffect, useRef, useState } from "react";
 import { X } from "lucide-react";
@@ -121,7 +122,12 @@ export default function Editor({
           <X size={18} />
         </button>
       </div>
-      {page === "leads" && <Qualification />}
+      {page === "leads" && (
+        <>
+          <Qualification />
+          {row.id && <Agent id={row.id} refresh={saved} />}
+        </>
+      )}
       <form
         onSubmit={async (e) => {
           e.preventDefault();
