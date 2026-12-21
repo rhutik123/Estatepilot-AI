@@ -1,0 +1,62 @@
+{
+  "property_inquiry": [
+    "Do these homes have balconies?",
+    "Need 2 BHK near Pune",
+    "Please share the floor plan",
+    "I want details of retail shops",
+    "Is a lift included?",
+    "Need a quiet studio for one",
+    "Any offices near the station?",
+    "Commercial space chahiye"
+  ],
+  "pricing_inquiry": [
+    "Is GST included in the quote?",
+    "What's the asking amount?",
+    "How much per square foot?",
+    "Can I get a discount?",
+    "Any extra parking fees?",
+    "Send rates for shops",
+    "Please quote for 3 BHK",
+    "Flat ka price kya hai?"
+  ],
+  "site_visit_request": [
+    "Can we see it in person tomorrow?",
+    "Arrange a walkthrough this Friday",
+    "My parents want a tour",
+    "Show me the property on Saturday",
+    "Can I come to the site now?",
+    "Requesting a viewing slot",
+    "Please book a tour for two",
+    "Kal site visit karna hai"
+  ],
+  "complaint": [
+    "No one has helped me",
+    "Your team kept me waiting",
+    "I'm disappointed with support",
+    "You kept calling after I opted out",
+    "Why was my meeting cancelled again?",
+    "The service was unprofessional",
+    "My issue is still unresolved",
+    "Service bahut kharab hai"
+  ],
+  "follow_up_request": [
+    "Reach me this evening",
+    "Please phone again on Monday",
+    "Let's talk after work",
+    "Try my number later",
+    "Can you remind me in a week?",
+    "Please get in touch next month",
+    "Contact me once more",
+    "Kal call karna"
+  ],
+  "other": [
+    "Good night",
+    "Much appreciated",
+    "Wrong chat",
+    "Noted",
+    "All right then",
+    "Greetings",
+    "Have a nice weekend",
+    "Shukriya"
+  ]
+}

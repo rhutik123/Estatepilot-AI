@@ -1,0 +1,74 @@
+[
+  [
+    "I want to visit a 2 BHK in Pune next week. Budget 80 lakh.",
+    "site_visit_request",
+    "Pune",
+    "80 lakh"
+  ],
+  [
+    "Please quote a studio in Jaipur under 35 lakh.",
+    "pricing_inquiry",
+    "Jaipur",
+    "35 lakh"
+  ],
+  [
+    "Need a shop in Mumbai within 2 months for 1 crore.",
+    "property_inquiry",
+    "Mumbai",
+    "1 crore"
+  ],
+  [
+    "Call tomorrow about the office in Delhi, 90 lakh.",
+    "follow_up_request",
+    "Delhi",
+    "90 lakh"
+  ],
+  [
+    "Service was awful at your Pune office.",
+    "complaint",
+    "Pune",
+    null
+  ],
+  [
+    "Thank you for the update.",
+    "other",
+    null,
+    null
+  ],
+  [
+    "Can I tour a villa in Goa today?",
+    "site_visit_request",
+    "Goa",
+    null
+  ],
+  [
+    "What is the price of a 3 BHK in Nashik?",
+    "pricing_inquiry",
+    "Nashik",
+    null
+  ],
+  [
+    "Show me a 2 BHK apartment in Kochi for 75 lakh.",
+    "property_inquiry",
+    "Kochi",
+    "75 lakh"
+  ],
+  [
+    "Please call me next week.",
+    "follow_up_request",
+    null,
+    null
+  ],
+  [
+    "I complained about a missed meeting in Surat.",
+    "complaint",
+    "Surat",
+    null
+  ],
+  [
+    "Good morning.",
+    "other",
+    null,
+    null
+  ]
+]

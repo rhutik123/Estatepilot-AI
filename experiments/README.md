@@ -22,3 +22,8 @@ BERT-tiny on CPU, two threads, seed 42, AdamW 0.003, batch 12, 16 epochs, earlie
 | LoRA | 9 | 10/12 | 0.822 |
 
 See results.json for per-class metrics and confusion matrices. Rows are true labels and columns are predictions in dataset order. Small templated vocabulary, a single seed and only two test examples per class make the estimate highly uncertain. Validate with a larger reviewed multilingual dataset before operational use. The pinned PEFT version warned that support for this Transformers release will end in a future version.
+
+## Additional holdouts
+Run .venv/ml/Scripts/python experiments/train.py --challenge to repeat training with unchanged splits and evaluate the selected weights on challenge.json. Eight distinct synthetic messages per class include colloquial English and Romanized Hindi. None exactly match the original sixty. The frozen encoder scored 16/48 (macro F1 0.309), LoRA 27/48 (0.549). See challenge_results.json for the confusion matrices. The original adapter is untouched. This harder set suggests limited generalization.
+
+Run .venv/Scripts/python experiments/evaluate.py with local Ollama configured for an independent 12-message test of production-path extraction plus rules. Exact matches including correctly absent values were intent 5/12, location 12/12 and budget 11/12. See inquiries.json and extraction.json. These are synthetic checks, not customer accuracy estimates. Review intent labels before use.

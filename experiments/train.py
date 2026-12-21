@@ -1,11 +1,12 @@
 """Separate CPU experiment. Run from repository root."""
 
 import json
-from pathlib import Path
 from copy import deepcopy
+from pathlib import Path
+
 import torch
+from peft import LoraConfig, TaskType, get_peft_model
 from transformers import BertForSequenceClassification, BertTokenizer
-from peft import LoraConfig, get_peft_model, TaskType
 
 root = Path(__file__).parent
 base = Path(".venv/ml/bert")
@@ -33,7 +34,7 @@ val, vy = split(6, 8, [""])
 test, ty = split(8, 10, [""])
 
 
-def metrics(pred):
+def metrics(pred, ty=ty):
     matrix = torch.bincount(ty * 6 + pred, minlength=36).reshape(6, 6)
     result = {}
     for i, name in enumerate(labels):
@@ -53,7 +54,7 @@ def metrics(pred):
     }
 
 
-def fit(adapter):
+def fit(adapter, challenge=False):
     torch.manual_seed(42)
     model = BertForSequenceClassification.from_pretrained(
         str(base), num_labels=6, local_files_only=True, weights_only=True
@@ -90,7 +91,19 @@ def fit(adapter):
     model.load_state_dict(chosen)
     if adapter:
         assert any("lora_B" in n and p.abs().sum() > 0 for n, p in model.named_parameters())
-        model.save_pretrained(".venv/ml/adapter")
+        if not challenge:
+            model.save_pretrained(".venv/ml/adapter")
+    if challenge:
+        extra = json.loads((root / "challenge.json").read_text())
+        assert list(extra) == labels
+        texts = [s for rows in extra.values() for s in rows]
+        assert len(set(texts)) == 48 and not set(texts).intersection(
+            s for rows in dataset.values() for s in rows
+        )
+        targets = torch.tensor([y for y, rows in enumerate(extra.values()) for _ in rows])
+        with torch.no_grad():
+            inputs = tokenizer(texts, padding=True, return_tensors="pt")
+            return {"epoch": selected, **metrics(model(**inputs).logits.argmax(1), targets)}
     with torch.no_grad():
         return {
             "epoch": selected,
@@ -101,7 +114,12 @@ def fit(adapter):
 
 if __name__ == "__main__":
     assert metrics(ty)["macro_f1"] == 1
-    results = {"frozen": fit(False), "lora": fit(True)}
-    (root / "results.json").write_text(json.dumps(results, indent=2))
+    import sys
+
+    challenge = "--challenge" in sys.argv
+    results = {"frozen": fit(False, challenge), "lora": fit(True, challenge)}
+    (root / ("challenge_results.json" if challenge else "results.json")).write_text(
+        json.dumps(results, indent=2)
+    )
     for name, run in results.items():
         print(name, run["epoch"], run["accuracy"], run["macro_f1"])

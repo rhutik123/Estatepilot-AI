@@ -1,0 +1,71 @@
+{
+  "model": "qwen2.5:0.5b",
+  "examples": 12,
+  "exact_matches": {
+    "intent": 5,
+    "location": 12,
+    "budget": 11
+  },
+  "outputs": [
+    {
+      "intent": "site_visit_request",
+      "location": "Pune",
+      "budget": "80 lakh"
+    },
+    {
+      "intent": "property_inquiry",
+      "location": "Jaipur",
+      "budget": "35 lakh"
+    },
+    {
+      "intent": "property_inquiry",
+      "location": "Mumbai",
+      "budget": "1 crore"
+    },
+    {
+      "intent": "property_inquiry",
+      "location": "Delhi",
+      "budget": "90 lakh"
+    },
+    {
+      "intent": "site_visit_request",
+      "location": "Pune",
+      "budget": "was"
+    },
+    {
+      "intent": "follow_up_request",
+      "location": null,
+      "budget": null
+    },
+    {
+      "intent": "property_inquiry",
+      "location": "Goa",
+      "budget": null
+    },
+    {
+      "intent": "property_inquiry",
+      "location": "Nashik",
+      "budget": null
+    },
+    {
+      "intent": "property_inquiry",
+      "location": "Kochi",
+      "budget": "75 lakh"
+    },
+    {
+      "intent": "follow_up_request",
+      "location": null,
+      "budget": null
+    },
+    {
+      "intent": "property_inquiry",
+      "location": "Surat",
+      "budget": null
+    },
+    {
+      "intent": "other",
+      "location": null,
+      "budget": null
+    }
+  ]
+}

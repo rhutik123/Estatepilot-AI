@@ -19,12 +19,12 @@ MASTER_SPEC.md sections 4 and 9 define the full scope. Checks below describe spe
 ## Open and partially implemented
 - [ ] Expand assignment history and user lifecycle management. No customer PII authorized.
 - [ ] Add archival workflows with authorization, and review of duplicate candidates.
-- [ ] Persist reviewed qualification evidence. Evaluate broader local intent and extraction accuracy.
+- [ ] Persist reviewed qualification evidence. Broader extraction measured in experiments/extraction.json.
 - [ ] Evaluate authorized brochures and additional OCR languages. Synthetic English and Spanish fixture passed.
 - [ ] Review multi-step graph needs and sustained Beat operation. Checkpoints currently cover individual approvals.
 - [ ] Provide a common simulator and Meta delivery contract before any authorized integration. Provision approved templates and consent mapping, verify provider policies, status ordering and webhook challenge on an authorized account. Real delivery is disabled.
 - [ ] Replace in-memory dashboard aggregation and per-process throttling at scale. Review privacy, retention, backups, CI and concurrency before production.
-- [ ] Expand ML evaluation beyond the 12 synthetic held-out examples.
+- [x] Expand ML evaluation beyond the 12 synthetic held-out examples.
 
 ## Known limitations
 A small local model can mislabel fields. A single low-text page can block indexing. Browser analytics count next dates on leads, not all queued tasks. Re-enabling a paused lead does not recreate cancelled tasks. PostgreSQL port 5432 is occupied on this PC, so EstatePilot uses 55432. Cloud deployment is excluded.
@@ -33,3 +33,4 @@ A small local model can mislabel fields. A single low-text page can block indexi
 - [x] feat(admin): create sales accounts and inspect redacted audit history
 - [x] fix(automation): serialize ordered retries and test Celery Beat with isolated Redis
 - [x] feat(rag): queue bounded PDF ingestion and preserve the last good version
+- [x] test(ml): measure classifier generalization and local extraction accuracy
