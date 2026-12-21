@@ -166,3 +166,49 @@ def test_beat_redis_worker(monkeypatch):
                 )
         finally:
             scheduler.close()
+
+
+@isolated
+def test_document_worker():
+    from celery.contrib.testing.worker import start_worker
+    from estatepilot.knowledge import queue
+    from estatepilot.models import Chunk, Document, Project
+    from estatepilot.worker import app, index_next
+    from fpdf import FPDF
+
+    pdf = FPDF()
+    pdf.set_font("Helvetica", size=12)
+    for page in range(15):
+        pdf.add_page()
+        pdf.cell(text=f"Demo walking path number {page} around the garden")
+    with Session(engine()) as db:
+        doc = Document(
+            actor_id=db.scalar(select(User.id)),
+            project_id=db.scalar(select(Project.id)),
+            filename="demo-long.pdf",
+            version=1,
+            embedding_model="",
+            content=bytes(pdf.output()),
+            checksum=uuid4().hex,
+        )
+        key = queue(db, doc)["id"]
+    with start_worker(
+        app,
+        perform_ping_check=False,
+        pool="solo",
+        queues=["estatepilot.documents"],
+        shutdown_timeout=20,
+    ):
+        index_next.apply_async(queue="estatepilot.documents")
+        for _ in range(150):
+            with Session(engine()) as db:
+                state = db.get(Document, key).status
+            if state in {"ready", "failed"}:
+                break
+            time.sleep(0.2)
+        assert state == "ready"
+        with Session(engine()) as db:
+            assert (
+                db.scalar(select(func.count()).select_from(Chunk).where(Chunk.document_id == key))
+                == 15
+            )

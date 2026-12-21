@@ -141,12 +141,29 @@ def test_knowledge(client):
     path = "/api/v1/knowledge/" + projects[0]["id"]
     output = client.post(path + "/documents", files={"file": ("fixture.pdf", bytes(pdf.output()))})
     assert output.status_code == 200, output.text
+    from estatepilot.ingest import consume
+
+    db = app.dependency_overrides[database]()
+    assert output.json()["status"] == "queued"
+    assert consume(db) == "ready"
     assert client.post("/api/v1/knowledge/reindex/" + output.json()["id"]).status_code == 200
+    assert consume(db) == "ready"
     assert client.get(path + "/documents").json()[0]["filename"] == "fixture.pdf"
+    assert (
+        client.post(
+            path + "/documents", files={"file": ("fixture.pdf", b"%PDF-broken")}
+        ).status_code
+        == 200
+    )
+    assert consume(db) == "failed"
+    assert any(d["status"] == "failed" for d in client.get(path + "/documents").json())
     signin(client, "sales")
     data = {"question": "What are the garden amenities?"}
     result = client.post(path + "/ask", json=data).json()
     assert "tennis court" in result["answer"], result
+    assert not client.post(
+        path + "/ask", json={"question": "Who won the world chess championship?"}
+    ).json()["sources"]
     assert result["sources"][0]["page"] == 2
     assert not client.post(path + "/ask", json={"question": "What is the price?"}).json()["sources"]
     assert not client.post("/api/v1/knowledge/" + projects[1]["id"] + "/ask", json=data).json()[

@@ -35,6 +35,14 @@ export default function Knowledge({
   useEffect(() => {
     void run(list);
   }, [base]);
+  useEffect(() => {
+    if (!docs?.some((d) => ["queued", "processing"].includes(d.status))) return;
+    const timer = setTimeout(
+      () => void list().catch((e) => setError(e.message)),
+      3000,
+    );
+    return () => clearTimeout(timer);
+  }, [docs, base]);
   return (
     <section className="p-5 border-t border-slate-200">
       <h2>{project.name} brochures</h2>
@@ -68,11 +76,11 @@ export default function Knowledge({
       {docs?.length === 0 && <p>No indexed brochures yet.</p>}
       {docs?.map((d) => (
         <p key={d.id}>
-          {d.filename} · v{d.version}{" "}
+          {d.filename} · v{d.version} · {d.status} {d.error}{" "}
           {admin && (
             <button
               className="quiet"
-              disabled={busy}
+              disabled={busy || ["queued", "processing"].includes(d.status)}
               onClick={() =>
                 run(async () => {
                   await api("knowledge/reindex/" + d.id, {});

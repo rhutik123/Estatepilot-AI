@@ -70,7 +70,7 @@ def pages(raw):
 
 
 def index(db, doc):
-    parts = pages(doc.content)
+    parts = isolated_pages(doc.content)
     try:
         model = provider()
         vectors = []
@@ -81,6 +81,7 @@ def index(db, doc):
     except InferenceError as exc:
         raise HTTPException(503, "Indexing needs a local 384-dimensional embedding model") from exc
     doc.embedding_model = model.config.ollama_embedding_model
+    doc.status = "ready"
     try:
         db.add(doc)
         db.flush()
@@ -105,10 +106,11 @@ def upload(project_id: UUID, file: UploadFile, db: DB, actor: Admin):
             Document.project_id == project_id, Document.filename == name
         )
     )
-    return index(
+    return queue(
         db,
         Document(
             content=raw,
+            embedding_model="",
             filename=name,
             checksum=sha256(raw).hexdigest(),
             actor_id=actor.id,
@@ -120,17 +122,24 @@ def upload(project_id: UUID, file: UploadFile, db: DB, actor: Admin):
 
 @router.post("/reindex/{key}")
 def reindex(key: UUID, db: DB, actor: Admin):
-    doc = db.get(Document, key)
+    doc = db.get(Document, key, with_for_update={"skip_locked": True})
     if not doc:
         raise HTTPException(404, "Unknown document")
-    return index(db, doc)
+    return queue(db, doc)
 
 
 @router.get("/{project_id}/documents")
 def documents(project_id: UUID, db: DB, actor: Actor):
     return (
         db.execute(
-            select(Document.id, Document.filename, Document.version, Document.embedding_model)
+            select(
+                Document.id,
+                Document.filename,
+                Document.version,
+                Document.embedding_model,
+                Document.status,
+                Document.error,
+            )
             .where(Document.project_id == project_id)
             .order_by(Document.created_at.desc())
         )
@@ -156,7 +165,10 @@ def ask(project_id: UUID, data: Question, db: DB, actor: Actor):
         distance = Chunk.embedding.cosine_distance(vector)
         latest = (
             select(Document.filename, func.max(Document.version).label("v"))
-            .where(Document.project_id == project_id)
+            .where(
+                Document.project_id == project_id,
+                Document.embedding_model == model.config.ollama_embedding_model,
+            )
             .group_by(Document.filename)
             .subquery()
         )
@@ -206,3 +218,36 @@ def ask(project_id: UUID, data: Question, db: DB, actor: Actor):
         }
     except InferenceError as exc:
         raise HTTPException(503, "Local model unavailable") from exc
+
+
+def queue(db, doc):
+    if len(doc.content) > 5_000_000 or not doc.content.startswith(b"%PDF"):
+        raise HTTPException(422, "Expected PDF up to 5 MB")
+    if doc.status in {"queued", "processing"}:
+        raise HTTPException(409, "Already scheduled")
+    doc.status = "queued"
+    doc.error = ""
+    db.add(doc)
+    try:
+        db.commit()
+    except IntegrityError as exc:
+        db.rollback()
+        raise HTTPException(409, "Duplicate or concurrent upload") from exc
+    return {"id": doc.id, "status": doc.status}
+
+
+def isolated_pages(raw):
+    try:
+        process = subprocess.run(
+            [sys.executable, "-m", "estatepilot.parse_pdf"],
+            input=raw,
+            capture_output=True,
+            check=True,
+            timeout=120,
+        )
+        output = json.loads(process.stdout)
+    except (subprocess.SubprocessError, ValueError) as exc:
+        raise HTTPException(422, "PDF extraction failed or timed out") from exc
+    if "error" in output:
+        raise HTTPException(422, output["error"])
+    return output["parts"]

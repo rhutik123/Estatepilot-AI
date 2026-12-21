@@ -118,6 +118,8 @@ class ImportJob(Record):
 
 
 class Document(Record):
+    status: Mapped[str] = col(server_default="ready", index=True)
+    error: Mapped[str] = col(server_default="")
     __tablename__ = "documents"
     project_id: Mapped[UUID] = col(ForeignKey("projects.id"), index=True)
     actor_id: Mapped[UUID] = col(ForeignKey("users.id"))

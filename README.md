@@ -42,7 +42,7 @@ Admins can create salesperson accounts and inspect recent changes under Team & a
 Run `docker compose exec ollama ollama pull qwen2.5:0.5b` and `docker compose exec ollama ollama pull all-minilm`. Set OLLAMA_CHAT_MODEL=qwen2.5:0.5b and OLLAMA_EMBEDDING_MODEL=all-minilm in .env and restart the API. Open Add lead and expand Review inquiry with local AI. Use synthetic text only. Suggestions are fallible and never applied automatically.
 
 ## Brochures
-Under Projects select a project in Brochures. Admins can upload trusted local PDFs (5 MB, 40 pages, 150 chunks maximum). Use the same filename to publish a new version. Only latest versions are searched. Indexing is synchronous. Sparse pages run through local RapidOCR with a 90-second subprocess timeout. If text is still inadequate, indexing stops for manual review. Use the configured 384-dimensional model. Retrieval displays a selected excerpt with page and version. Verify it against the source. Set $env:LIVE_MODELS="1" in addition to DB_TESTS for the synthetic PDF integration test on a fresh demo.
+Under Projects select a project in Brochures. Admins can upload trusted local PDFs (5 MB, 40 pages, 150 chunks maximum). Use the same filename to publish a new version. Only latest versions are searched. Uploads are queued in PostgreSQL. Run Beat and the separate document worker below to index them. The UI polls every three seconds. Failed uploads keep the last successfully indexed version searchable. Sparse pages run through local RapidOCR with a 90-second subprocess timeout. If text is still inadequate, indexing stops for manual review. Use the configured 384-dimensional model. Retrieval displays a selected excerpt with page and version. Verify it against the source. Set $env:LIVE_MODELS="1" in addition to DB_TESTS for the synthetic PDF integration test on a fresh demo.
 Edit a lead and open Sales assistant to run one selected tool. Review pending proposals there. Approval refreshes the lead, so save other edits first. Drafts are never sent.
 
 ## Simulator
@@ -52,6 +52,7 @@ For automatic execution set AUTOMATION_ENABLED=true in .env. Leave WHATSAPP_MODE
 
 ```powershell
 python -m celery -A estatepilot.worker:app worker --pool=solo --loglevel=INFO
+python -m celery -A estatepilot.worker:app worker -Q estatepilot.documents --pool=solo --hostname=documents@%h --loglevel=INFO
 python -m celery -A estatepilot.worker:app beat --loglevel=INFO
 ```
 
@@ -64,3 +65,4 @@ With both models configured, Docker running, Edge installed, both dependency set
 
 
 Set WORKING_DAYS to a JSON array of weekday numbers (Monday 0 through Sunday 6). OPENING_HOUR is inclusive and CLOSING_HOUR exclusive in WORKING_TIMEZONE. Defaults allow simulated messages daily from 09:00 through 18:59. Calls become due outside these hours. A pending earlier step blocks later steps until dispatch. A call is dispatched when marked due. Message retries wait two and four minutes. A third failure cancels subsequent pending steps. Run python verify.py --backend for disposable PostgreSQL, Redis and local model checks without the browser.
+
