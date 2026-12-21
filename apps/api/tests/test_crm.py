@@ -433,3 +433,40 @@ def test_evidence(client):
     assert row["decision"] == "rejected"
     assert row["snapshot"]["facts"]["configuration"] == "2 BHK"
     assert not row["snapshot"]["facts"]["name"]
+
+
+def test_overview(client):
+    signin(client, "sales")
+    path = "/api/v1/overview"
+    dates = {"start": "2030-01-01T00:00:00Z", "end": "2030-01-02T00:00:00Z"}
+    other = User(role="salesperson", username=uuid4().hex, password_hash="disabled")
+    db = app.dependency_overrides[database]()
+    db.add(other)
+    db.flush()
+    from estatepilot.models import Lead
+
+    db.add(Lead(name="Demo", owner_id=other.id, requirements="", source="Test", stage="won"))
+    db.commit()
+    assert (
+        client.get(path, params={**dates, "owner": str(other.id)}).json()["totals"]["Total leads"]
+        == 0
+    )
+    signin(client, "admin")
+    totals = client.get(path, params={**dates, "owner": str(other.id)}).json()["totals"]
+    assert totals["Total leads"] == 1 and totals["Conversion"] == "100.0%" and totals["Active"] == 0
+
+
+@pytest.mark.skipif(os.getenv("ISOLATED_DB") != "1", reason="requires disposable Redis")
+def test_shared_limits(monkeypatch):
+    from estatepilot.guard import limits, shared_allowed
+    from redis import Redis
+
+    path = "test-" + uuid4().hex
+    monkeypatch.setitem(limits, path, 1)
+    with (
+        Redis.from_url(os.environ["REDIS_URL"]) as first,
+        Redis.from_url(os.environ["REDIS_URL"]) as second,
+    ):
+        assert shared_allowed(path, first)
+        assert not shared_allowed(path, second)
+        assert 0 < second.ttl("estatepilot:limit:" + path) <= 60

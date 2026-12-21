@@ -3,9 +3,9 @@
 [Trust boundaries and intended topology](docs/ARCHITECTURE.md) · [Product scope](MASTER_SPEC.md) · [Local operation](README.md)
 
 ## Request path
-React, TypeScript and Tailwind live in apps/web. Vite proxies /api to loopback FastAPI. Workspace loads the authorized demo dataset in pages and filters it in memory. Dashboard uses the same rows, local calendar dates and won divided by total leads. Larger datasets need server-side aggregation.
+React, TypeScript and Tailwind live in apps/web. Vite proxies /api to loopback FastAPI. Workspace loads the authorized demo dataset in pages and filters it in memory. Dashboard fetches SQL aggregates from analytics.py using the same role scope, local calendar boundaries and won divided by total leads. The editable lists still load all demo pages.
 
-Under apps/api/src/estatepilot, main.py mounts feature routers. guard.py handles bounded requests, per-process rate limits, request IDs, validation redaction and selected ORM audit events. auth.py uses Argon2 and an opaque eight-hour HttpOnly, SameSite Strict cookie. PostgreSQL stores the token digest. Writes require X-EstatePilot set to 1, except the signature-verified Meta route. The API uses loopback host checks. Disable default Uvicorn access logs to avoid query logging.
+Under apps/api/src/estatepilot, main.py mounts feature routers. guard.py handles bounded requests, shared Redis fixed-window limits with a process-local fallback, request IDs, validation redaction and selected ORM audit events. auth.py uses Argon2 and an opaque eight-hour HttpOnly, SameSite Strict cookie. PostgreSQL stores the token digest. Writes require X-EstatePilot set to 1, except the signature-verified Meta route. The API uses loopback host checks. Disable default Uvicorn access logs to avoid query logging.
 
 ## Persistence
 SQLAlchemy sessions per request use psycopg and PostgreSQL 17 on 55432. Alembic owns schema changes. UUIDs and timezone-aware timestamps identify records. Prices are whole INR and areas are square feet. All inventory, CRM records and metrics are demo only. crm.py scopes reads and writes by ownership. inventory.py restricts changes to admins. sheets.py maps uploaded data, validates again on confirmation and atomically inserts accepted batches with file metadata. No automatic merges or destructive CRUD endpoints.
@@ -24,3 +24,4 @@ Team.tsx and auth.py support admin-only sales account creation and audit review.
 Scheduler workers skip locked leads, refresh eligibility and due time under lock, then commit one step per transaction. SQL checks earlier pending step indexes. A failed attempt rolls back its simulator writes in a savepoint.
 PDF jobs use a separate estatepilot.documents queue. Beat triggers a single queued-document claim every ten seconds. PostgreSQL locks prevent concurrent processing. A stale processing state is reclaimable after 45 minutes. A child process limits extraction to 120 seconds and the worker replaces chunks atomically. This provides process isolation without an OS sandbox.
 Assignment history records every ORM ownership change, including imports. Migration backfills the current owner only. Qualification drafts use Redis keys scoped to actor and lead. Reviewed snapshots live in PostgreSQL. Archived leads are excluded from ordinary access, automation and lead exports.
+

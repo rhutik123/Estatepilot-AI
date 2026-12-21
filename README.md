@@ -69,3 +69,4 @@ Set WORKING_DAYS to a JSON array of weekday numbers (Monday 0 through Sunday 6).
 
 ## Lead administration
 Open an existing lead and expand Review inquiry with local AI to see assignment history and record an accepted or rejected analysis. Drafts expire after ten minutes in Redis. The decision preserves structured suggestions without the name field or raw inquiry. It never updates the lead automatically. Admins can archive here. Archive pauses automation and cancels outstanding tasks. Team & audit can restore a lead paused, or disable an account after active leads are reassigned. Disabling revokes its sessions.
+The Overview endpoint groups the authorized lead scope in PostgreSQL. Login and webhook request limits use shared 60-second Redis counters, falling back to local process limits when Redis is unavailable.

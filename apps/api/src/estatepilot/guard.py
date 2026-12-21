@@ -2,14 +2,18 @@ import json
 import logging
 import time
 from collections import deque
+from functools import lru_cache
 from uuid import uuid4
 
 from fastapi import Request
 from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
+from redis import Redis, RedisError
 from sqlalchemy import event
 from sqlalchemy.orm import Session
+from starlette.concurrency import run_in_threadpool
 
+from estatepilot.automation import Schedule
 from estatepilot.models import (
     AgentRun,
     Audit,
@@ -64,12 +68,29 @@ def allowed(path, now):
     return True
 
 
+@lru_cache
+def counter():
+    return Redis.from_url(Schedule().redis_url, socket_timeout=1, socket_connect_timeout=1)
+
+
+def shared_allowed(path, client):
+    script = """
+    local n=redis.call("INCR",KEYS[1])
+    if n==1 then redis.call("EXPIRE",KEYS[1],60) end
+    return n
+    """
+    try:
+        return client.eval(script, 1, "estatepilot:limit:" + path) <= limits[path]
+    except RedisError:
+        return allowed(path, time.monotonic())
+
+
 async def guard(request: Request, call_next):
     now = time.monotonic()
     key = uuid4().hex
     path = request.url.path.rstrip("/")
     size = request.headers.get("content-length", "0")
-    if not allowed(path, now):
+    if path in limits and not await run_in_threadpool(shared_allowed, path, counter()):
         response = JSONResponse({"detail": "Too many requests. Retry in one minute."}, 429)
     elif (
         not size.isdecimal()

@@ -6,6 +6,7 @@ from starlette.middleware.trustedhost import TrustedHostMiddleware
 
 from estatepilot import (
     agent,
+    analytics,
     auth,
     automation,
     crm,
@@ -44,3 +45,4 @@ app.include_router(knowledge.router)
 app.include_router(agent.router)
 app.include_router(automation.router)
 app.include_router(meta.router)
+app.include_router(analytics.router)
