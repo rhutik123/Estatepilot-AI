@@ -1,2 +1,2 @@
-# Phase 1 in progress
-Baseline 1a62439. Compose config validates. Test environment installation underway.
+# Foundation
+Tracking baseline 913a8d5. Web shell, health request, lockfiles and port isolation implemented. API and client checks passed. Docker runtime checks pending.

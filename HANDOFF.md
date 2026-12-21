@@ -1,2 +1,2 @@
-# Local handoff
-Baseline 1a62439 preserves supplied files. Tracking and architecture files added. Follow README.md to start the host API and run python -m pytest. Compose config passed. Next isolate Docker PostgreSQL from host 5432 and verify web to API health.
+# Foundation handoff
+Tracking baseline 913a8d5. README.md and apps/web/README.md contain exact commands. Added React client, lockfiles, Vite proxy, health test and configurable PostgreSQL port in Compose and .env.example. Python pytest and npm test passed (one each), build passed and GET via 5173 returned ok. Check Docker runtime then implement migrations and idempotent demo seed. Keep Ollama on loopback.

@@ -1,25 +1,21 @@
 # EstatePilot AI
+Local development workspace. See [progress](PROGRESS.md), [architecture](ARCHITECTURE.md) and [requirements](MASTER_SPEC.md).
 
-AI-powered real-estate sales and automation platform. See [`MASTER_SPEC.md`](MASTER_SPEC.md) for the full product specification and [`docs/PHASE_1.md`](docs/PHASE_1.md) for setup instructions.
-
-## Current status
-
-Phase 1 scaffold only: a minimal FastAPI liveness endpoint and local infrastructure services. CRM, RAG, agentic workflows, fine-tuning and WhatsApp sending are not implemented yet.
-
-## Quick start (Windows PowerShell)
+## Windows setup
+Use Docker Desktop with Linux containers, Python 3.12 and Node 26. From the repository root in PowerShell run
 
 ```powershell
-Copy-Item .env.example .env
+if (!(Test-Path .env)) { Copy-Item .env.example .env }
 docker compose up -d postgres redis ollama
 py -3.12 -m venv .venv
 .\.venv\Scripts\Activate.ps1
-python -m pip install --upgrade pip
-python -m pip install -e ".[dev]"
-uvicorn estatepilot.main:app --reload --app-dir apps/api/src
+python -m pip install -r requirements.lock -e ".[dev]"
+python -m pytest -q
+python -m uvicorn estatepilot.main:app
 ```
 
-Open `http://127.0.0.1:8000/docs` or test `http://127.0.0.1:8000/api/v1/health`.
+Use the [frontend instructions](apps/web/README.md) in another terminal. API docs run at http://127.0.0.1:8000/docs. Stop servers with Ctrl+C and services with `docker compose down`.
 
-## Local model note
+Keep .env private. Match POSTGRES_PORT (default 55432) and DATABASE_URL. The supplied example is for isolated local development only. Redis uses 6379 and Ollama uses 11434 on loopback. Model names start empty. Leave WhatsApp in simulator mode.
 
-Ollama is included as a private local service, but no model is downloaded by default. Select a small quantized model only after checking local memory/VRAM and measuring responsiveness. Cloud deployment requires a separately provisioned private inference host; the cloud application cannot use the developer PC's GPU.
+Phase 1 verification passed for the API test, browser client build, Node test, Compose configuration and proxied health request. Health indicates API liveness only.

@@ -1,14 +1,11 @@
-# Frontend app
-
-The React/Vite frontend is intentionally initialized as a separate Phase 1 task so the selected Node/package-manager versions can be checked on the developer PC before scaffolding.
-
-From the repository root in PowerShell, initialize it with:
+# Web client
+Run from the repository root with Node 26 and npm. Vite proxies /api to the host API on port 8000.
 
 ```powershell
-npm create vite@latest apps/web -- --template react-ts
-cd apps/web
-npm install
-npm run dev
+npm.cmd --prefix apps/web ci
+npm.cmd --prefix apps/web test
+npm.cmd --prefix apps/web run build
+npm.cmd --prefix apps/web run dev
 ```
 
-Then add the agreed UI stack in a separate, reviewed task: Tailwind CSS, React Router, TanStack Query, React Hook Form and Zod. Do not add all product screens before the API contracts are designed.
+Open http://127.0.0.1:5173. React renders the workspace, Tailwind provides styling and Lucide supplies icons. Node's test runner executes TypeScript directly.

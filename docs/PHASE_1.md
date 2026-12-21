@@ -11,7 +11,7 @@ Create a clean, reproducible repository and prove that the local infrastructure 
 - [x] Minimal FastAPI app with health endpoint
 - [x] Minimal health test
 - [ ] User runs the stack on their PC and confirms results
-- [ ] Initialize React/Vite frontend in the next implementation task
+- [x] Initialize React/Vite frontend in the next implementation task
 
 ## Prerequisites
 - Docker Desktop (Linux containers)
@@ -71,3 +71,4 @@ docker compose down -v
 - Ollama starts without downloading a model. Model selection comes after a hardware smoke test; do not pull a large model blindly.
 - The default `.env` values are for local development only.
 - The current API health check does not yet verify database or model health. Readiness checks will be added when those integrations are implemented.
+Verification update — Node 26 and Python 3.12. React initialization, npm test, npm run build, pytest, docker compose config -q and proxied GET /api/v1/health passed. See root README for locked installation.
