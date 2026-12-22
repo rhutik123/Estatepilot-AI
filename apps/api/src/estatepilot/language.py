@@ -36,6 +36,10 @@ SLOTS = {
 }
 # Advisory signals only. A declined offer does not imply a contact opt-out.
 STOP = re.compile(
+    r"\b(?:cease|end|halt|stop)\s+(?:all\s+)?(?:communication[s]?|contact|promotions?|marketing|ads|offers)\b"
+    r"|\b(?:promo[s]?|ads|offers|messages?|updates?)\s+(?:bhejna\s+)?band\s+(?:karo|kijiye|karna)\b"
+    r"|(?:जाहिराती?|विज्ञापन|प्रचार|ऑफर|संदेश|मेसेज)\s*(?:पाठवणे|पाठवणं|भेजना)?\s*(?:थांबवा|बंद करा|बंद कर)"
+    r"|"
     r"\b(?:unsubscribe|opt[ -]?out)\b|^\s*(?:please\s+)?stop\b|"
     r"\bstop\s+(?:sending|contacting|texting|calling|messaging|messages|calls|updates)\b"
     r"|\b(?:do not|don['’]t|never|no more|no further)\s+(?:call|contact|message|text|whatsapp|email|updates)"

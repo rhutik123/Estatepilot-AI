@@ -79,3 +79,8 @@ Review inquiry accepts English, Hindi, Marathi and Hinglish. The UI identifies w
 
 ## Qualification model selection
 This PC uses qwen2.5:1.5b for qualification. For a new local install, run `docker compose exec ollama ollama pull qwen2.5:1.5b`, set `OLLAMA_QUALIFICATION_MODEL=qwen2.5:1.5b` in the ignored .env and restart the API. Leave it empty for single-pass extraction using OLLAMA_CHAT_MODEL. A configured override adds an intent-only call for ambiguous messages. Other tools and RAG keep using the chat model. Both paths require manual review. See [synthetic benchmarks](experiments/PHASE13.md).
+
+## Phase 14 review
+A possible decline and a request to stop contact both keep priority normal. Only a contact refusal displays the opt-out warning. These flags guide human review and never update consent. Use the consent and automation controls independently. Qualification is fallible even on synthetic messages.
+
+Run the [Phase 14 evaluation](experiments/PHASE14.md) from the repository root. Run `python verify.py --backend` for local OCR, multilingual retrieval and database tests. Run model evaluation separately on memory-constrained machines.

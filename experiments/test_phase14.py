@@ -43,3 +43,11 @@ def test_unseen_split():
         assert len(group) == 8
         assert {r["intent"] for r in group} == set(LABELS)
         assert sum(r["stop"] for r in group) == 2
+
+
+def test_post_evaluation_refusal_regression():
+    """Exercise only the deterministic signal, independent of model success."""
+    from estatepilot.language import STOP, clean_text
+
+    for row in cases14() + cases14(DATA.with_name("phase14_unseen.json")):
+        assert bool(STOP.search(clean_text(row["text"]))) == row["stop"]

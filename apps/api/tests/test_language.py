@@ -139,3 +139,29 @@ def test_context(text, label):
     result = qualify(text, LocalStub())
     assert result["intent_source"] == "rule"
     assert result["facts"]["intent"] == label
+
+
+@pytest.mark.parametrize(
+    "message",
+    [
+        "Halt marketing, please.",
+        "कृपया मेसेज पाठवणे थांबवा",
+        "विज्ञापन भेजना बंद कर दीजिए",
+        "Offers band kijiye",
+    ],
+)
+def test_stop_promotions(message):
+    assert qualify(message, LocalStub())["intent_source"] == "stop"
+
+
+@pytest.mark.parametrize(
+    "message",
+    [
+        "When does the promotion end?",
+        "जाहिरातीतील घराचे तपशील द्या",
+        "Office band karo",
+        "प्रचार कब शुरू होगा?",
+    ],
+)
+def test_promotion_without_contact_refusal(message):
+    assert qualify(message, LocalStub())["intent_source"] != "stop"
