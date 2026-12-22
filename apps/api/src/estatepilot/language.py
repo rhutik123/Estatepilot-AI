@@ -14,7 +14,8 @@ AMOUNT = r"\d+(?:[,.]\d+)*"
 CURRENCY = r"(?:lakhs?|lacs?|crores?|cr|inr|लाख|करोड़|करोड|कोटी|रुपये|रुपए)"
 SLOTS = {
     "budget": re.compile(
-        rf"(?<!\w){AMOUNT}\s*{CURRENCY}(?![a-z])|(?:₹|INR|Rs\.?)\s*{AMOUNT}(?:\s*{CURRENCY})?", re.IGNORECASE
+        rf"(?<!\w){AMOUNT}\s*{CURRENCY}(?![a-z])|(?:₹|INR|Rs\.?)\s*{AMOUNT}(?:\s*{CURRENCY})?",
+        re.IGNORECASE,
     ),
     "configuration": re.compile(
         r"(?<!\w)(?:\d+(?:\.\d+)?\s*(?:b\s*h\s*k|r\s*k|बी\s*एच\s*के|आर\s*के)|studio|स्टुडिओ|स्टूडियो)(?![a-z])",

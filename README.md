@@ -73,3 +73,6 @@ The Overview endpoint groups the authorized lead scope in PostgreSQL. Login and 
 Team & audit displays up to 50 potential duplicate pairs matched by nonempty name, phone or email. Compare the source, stage, owner and creation date. Keep separate suppresses that pair until either record changes. Archive is reversible and cancels outstanding tasks. Imports still reject duplicate candidates.
 Run python verify.py --beat to include two real 30-second scheduling intervals against disposable services. The default suite advances the Beat entry to avoid the wait. Both use simulator delivery only.
 Use python verify.py --beat --restore to include a synthetic backup and restore comparison. See [local readiness](docs/LOCAL_READINESS.md) for the scope of the checks and privacy review.
+
+## Multilingual demo
+Review inquiry accepts English, Hindi, Marathi and Hinglish. The UI identifies whether a rule or the model selected the intent. Review possible refusals manually and update consent through the existing controls. Qualification does not change consent. Brochure lookup recognizes a limited set of amenity terms across these languages. Results quote the original passage in its source language. Unsupported questions can return no passage even when a related section exists.

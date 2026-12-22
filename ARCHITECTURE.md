@@ -30,3 +30,4 @@ Both transports implement Provider.send with a Delivery envelope. The scheduler 
 
 ## Phase 13 qualification
 language.py applies Unicode normalization, contact masking, intent precedence and exact source spans to local model output. Multiple conflicting recognized candidates for a single slot leave it unset. Common place names have explicit matching and other locations can come from model spans. Refusal flags are advisory. The UI displays the decision source. Saving evidence never changes consent or automatically updates the lead.
+retrieval.py normalizes common English, Marathi, Hindi and Hinglish amenity terms for local All-MiniLM search. Candidate passages must pass topic, restricted-claim and instruction checks before Ollama selection. This conservative vocabulary can reject valid paraphrases. It cannot guarantee detection of all unsafe content.

@@ -1,5 +1,4 @@
 import json
-import re
 import subprocess
 import sys
 from hashlib import sha256
@@ -15,6 +14,7 @@ from sqlalchemy.exc import IntegrityError
 from estatepilot.auth import DB, Actor, Admin
 from estatepilot.inference import InferenceError, provider
 from estatepilot.models import Chunk, Document, Project
+from estatepilot.retrieval import INSTRUCTION, SENSITIVE, supported, terms
 
 router = APIRouter(prefix="/api/v1/knowledge")
 
@@ -151,15 +151,19 @@ def documents(project_id: UUID, db: DB, actor: Actor):
 @router.post("/{project_id}/ask")
 def ask(project_id: UUID, data: Question, db: DB, actor: Actor):
     unknown = {"answer": "No supporting passage found.", "sources": []}
-    restricted = r"\b(?:prices?|costs?|availability|available|inventory|sold|booking|booked|possession|legal|rates?|stock|lakh|crore)\b|₹"
-    if re.search(restricted, data.question, re.IGNORECASE):
+    if SENSITIVE.search(data.question):
         return {
             "answer": "Check structured inventory or ask a salesperson for verification.",
             "sources": [],
         }
+    if INSTRUCTION.search(data.question):
+        return unknown
+    query_text = terms(data.question)
+    if not query_text:
+        return unknown
     try:
         model = provider()
-        vector = model.embed([data.question])[0]
+        vector = model.embed([query_text])[0]
         if len(vector) != 384:
             raise InferenceError
         distance = Chunk.embedding.cosine_distance(vector)
@@ -194,13 +198,13 @@ def ask(project_id: UUID, data: Question, db: DB, actor: Actor):
         matches = [
             r
             for r in db.execute(query)
-            if r.distance < 0.65 and not re.search(restricted, r.content, re.IGNORECASE)
+            if r.distance < 0.65 and supported(data.question, r.content)
         ][:3]
         if not matches:
             return unknown
         payload = json.dumps(
             {
-                "question": data.question,
+                "question": query_text,
                 "passages": {i + 1: r.content for i, r in enumerate(matches)},
             }
         )
