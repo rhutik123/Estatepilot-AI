@@ -1,5 +1,14 @@
 # EstatePilot progress
 
+## Complete UI/UX simplification and redesign
+
+- Introduced clean neutral SaaS design system (`apps/web/src/redesign.css`) with restrained deep-teal accent, subtle borders, crisp cards, empty states, and responsive breakpoints.
+- Simplified primary navigation (`Workspace.tsx`) to **Dashboard**, **Leads** (List / Board toggle), **Properties** (Projects cards + Units tab + Project details), **Follow-ups**, **Reports** (Vue 3 `ReportsBridge` island), and admin-only **Settings** (`Settings.tsx`). Added collapsible desktop sidebar and mobile slide-out drawer.
+- Added full `LeadDetails.tsx` screen combining customer requirements, **AI lead summary**, **Suggested matching properties**, **WhatsApp & follow-up automation** (simulator mode), phone call notes, inline follow-up scheduling, draft WhatsApp reply, and activity timeline.
+- Added dedicated `Settings.tsx` workspace (Users & salespeople, Knowledge base, Follow-up automation, WhatsApp settings, AI settings, Audit & privacy).
+- Replaced technical salesperson-facing terms with plain labels while preserving all existing FastAPI endpoints, RBAC, and backend logic.
+- Verified `npm test` (3/3), `npm run build` (`tsc --noEmit && vite build`), and updated Playwright E2E suite (5/5 passed in 17.0s across admin/sales and `320/390/768/1280` viewports, zero page errors).
+
 ## Vue 3 Reports island integration
 
 - Added pinned `vue@3.5.48`, `lucide-vue-next@1.0.0`, `@vitejs/plugin-vue@6.1.2`, and `vue-tsc@3.4.4` to `apps/web`.
