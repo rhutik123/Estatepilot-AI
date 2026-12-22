@@ -1,5 +1,11 @@
 # EstatePilot progress
 
+## Phase 21 deployment packaging, CI and recovery runbook
+
+- Added `infra/Dockerfile.api`, `infra/Dockerfile.web`, `infra/nginx.conf` (redacted access logs, security headers, `/api/` proxy), and `docker-compose.prod.yml` (internal-only network for PostgreSQL, Redis and Ollama; single Beat scheduler).
+- Added `.github/workflows/ci.yml` covering Ruff, Alembic check, pytest, Node tests, Vite build, and Compose config validation.
+- Added `infra/backup.ps1`, `infra/backup.sh`, and `docs/DEPLOYMENT.md`.
+
 ## Phase 20 workspace UX polish and notifications
 
 - Added `notifications` table (`d02000000001_notifications.py`) and `notifications.py` router with idempotent sync for overdue tasks, pending agent approvals and recent inbound replies, plus per-user mark-read / mark-all-read endpoints.
