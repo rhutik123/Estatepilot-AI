@@ -64,3 +64,4 @@ The initial wall-clock test inherited another test's document queue. Explicit qu
 fe6b899 parent. 3 dataset tests passed. Qwen 1.5B got 48/48 regression but 7/24 transfer, dedicated prompt 19/24. Next — verify a guarded classifier fallback.
 dcaebde parent. Qwen 1.5B scored 18/24 vs 11/24 for 0.5B. Simulator full verification passed 63 Python, 2 Node, build and 3 browser tests. Final priority guard rerun passed 62 with optional Beat skipped. Next — freeze independent multilingual cases.
 4ed6061 parent. Phase 14 dataset checks passed 2 tests. No Phase 13 exact overlaps. Next — measure local Qwen before changing application code.
+0c9d86c parent. 8 passed covering mixed scans, manual review and evaluation. Baseline 36/56, Marathi 7/14, stops 0/8. Next improve refusal signals.

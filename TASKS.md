@@ -48,3 +48,4 @@ A small local model can mislabel fields. A single low-text page can block indexi
 - [x] test(ai): compare local Qwen sizes and isolate multilingual intent classification
 - [x] feat(ai): refine uncertain multilingual intent with a separate local qualification model
 - [x] test(ai): freeze 56 independent multilingual inquiries and refusal metrics
+- [x] test(ocr): exercise mixed PDFs and capture Phase 14 qualification baseline

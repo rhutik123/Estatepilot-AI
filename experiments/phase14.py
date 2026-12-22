@@ -29,14 +29,14 @@ def evaluate(model, cases):
         except InferenceError:
             pass
         rows.append(
-            dict(
-                lang=case["lang"],
-                expected=expected,
-                predicted=predicted,
-                stop=case["stop"],
-                flag=stopped,
-                ms=round(1000 * (time.monotonic() - started)),
-            )
+            {
+                "lang": case["lang"],
+                "expected": expected,
+                "predicted": predicted,
+                "stop": case["stop"],
+                "flag": stopped,
+                "ms": round(1000 * (time.monotonic() - started)),
+            }
         )
     return rows
 

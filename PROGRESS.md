@@ -13,3 +13,4 @@ With the virtual environment active, python verify.py --beat --restore passed mi
 Next freeze fresh synthetic paraphrases and gold spans before changing rules. Focus on Marathi complaints, declines and callback versus visit confusion. Run both tags with the commands in experiments/PHASE13.md. Broader OCR and authorized document testing remain open. Keep real messages disabled.
 # Phase 14 — multilingual local AI
 4ed6061 parent. Phase 14 dataset checks passed 2 tests. No Phase 13 exact overlaps. Next — measure local Qwen before changing application code.
+0c9d86c parent. 8 passed covering mixed scans, manual review and evaluation. Baseline 36/56, Marathi 7/14, stops 0/8. Next improve refusal signals.
