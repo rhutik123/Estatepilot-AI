@@ -584,10 +584,7 @@ def test_overview(client):
 
     db.add(Lead(name="Demo", owner_id=other.id, requirements="", source="Test", stage="won"))
     db.commit()
-    assert (
-        client.get(path, params={**dates, "owner": str(other.id)}).json()["totals"]["Total leads"]
-        == 0
-    )
+    assert client.get(path, params={**dates, "owner": str(other.id)}).status_code == 403
     signin(client, "admin")
     totals = client.get(path, params={**dates, "owner": str(other.id)}).json()["totals"]
     assert totals["Total leads"] == 1 and totals["Conversion"] == "100.0%" and totals["Active"] == 0
