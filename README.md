@@ -110,6 +110,11 @@ After upgrading an existing demo, run `python -m alembic upgrade head` before re
 Use synthetic data and the simulator only. Run `python verify.py --beat --restore` for the isolated regression suite.
 
 
+## Phase 17 · Workspace redesign
+
+- Responsive navigation across Overview, Tasks, Pipeline, Leads, Projects and Units.
+- Global workspace finder (`Ctrl+K`) for leads, projects and units, plus stage shortcut pills and mobile filter/sort controls.
+
 ## Phase 18 · Dashboard analytics and reporting
 
 Apply `alembic upgrade head` before starting the API. In **Overview**, open **Analytics** for daily trends and the funnel or **Reports** for monthly totals. Select up to 366 inclusive calendar days in the browser's time zone. Administrators can filter by salesperson and download aggregate CSV or Excel reports. Sales users see their own leads. Inventory follows only the project filter.
@@ -118,4 +123,12 @@ Apply `alembic upgrade head` before starting the API. In **Overview**, open **An
 - First outreach measures elapsed time to a logged call attempt or simulated send. WhatsApp reply rates count recipients who replied after a simulated send within the period.
 - Calls and messages use log dates. Visits and follow-ups use scheduled dates and current outcomes, including activity on older leads. Follow-up completion includes simulated steps and excludes visits and cancellations.
 - Inventory history starts at migration c01800000001. A dash before that date means the stock level is unknown. Today's figures reflect changes through the last refresh.
+
+## Phase 19 · Readiness and security hardening
+
+- `GET /api/v1/ready` verifies PostgreSQL and Redis connectivity with bounded timeouts (returns `503` if either is unavailable).
+- Rate limiting on `/api/v1/login` and `/api/v1/meta/webhook` is scoped per client IP.
+- Responses include `X-Frame-Options: DENY`, `Referrer-Policy`, `Content-Security-Policy`, and `Strict-Transport-Security` outside development.
+- Configure `ALLOWED_HOSTS` in `.env` (comma-separated) for non-loopback deployments.
+- Note: local `POSTGRES_PORT` in `.env` may differ from the `.env.example` default (`55432`); always match `POSTGRES_PORT` and `DATABASE_URL`. `OLLAMA_QUALIFICATION_MODEL` is optional and defaults to empty (single-pass using `OLLAMA_CHAT_MODEL`).
 

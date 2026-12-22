@@ -39,6 +39,13 @@ language.py prioritizes explicit contact refusals, then possible declines, then 
 
 OCR stays in the existing bounded RapidOCR child process. Mixed searchable and raster pages retain their PDF page numbers. Retrieval maps library vocabulary to English and requires an adjacent numeric quantity for how-many evidence. This conservative check may miss spelled-out quantities or complex wording. No new model, package, migration or external service is required.
 
+## Phase 16–19 updates
+- `workspace.py` serves paginated, filtered, sorted leads, projects, units, tasks (calls, visits, reminders, WhatsApp simulator steps) and combined lead activity timelines. `lead_activity` stores immutable stage and task transitions starting at migration `bfc160000001`.
+- `reports.py` computes aggregate sales reports, funnels, outreach response times, visit conversion, simulator reply rates and `inventory_changes` history starting at migration `c01800000001`. Admin exports produce CSV and XLSX files.
+- `main.py` exposes `GET /api/v1/ready` for PostgreSQL and Redis readiness checks and loads `TrustedHostMiddleware` hosts from `ALLOWED_HOSTS`.
+- `guard.py` applies per-client-IP fixed-window limits for login and webhook routes plus `X-Frame-Options`, `Referrer-Policy`, `Content-Security-Policy` and non-development HSTS headers.
+- `analytics.py` enforces `403` when non-admin users filter by another salesperson's ID, matching `reports.py`.
+
 ## Phase 15
 The qualification layer keeps source-language date spans and recognized place names. A previously unknown model location needs a location cue or standalone input. Conflicting recognized places and multiple matching timelines return null. Relative dates remain text. The system never schedules an action from these fields.
 

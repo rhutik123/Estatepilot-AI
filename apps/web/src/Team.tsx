@@ -80,10 +80,10 @@ export default function Team({ refresh }: { refresh: () => void }) {
               required
               minLength={3}
               maxLength={40}
-              pattern="[a-z][a-z0-9_]{2,39}"
+              pattern="[a-z][a-z0-9_-]{2,39}"
               autoComplete="off"
               name="username"
-              placeholder="Lowercase letters, digits or underscores"
+              placeholder="Lowercase letters, digits, underscores or hyphens"
             />
           </label>
           <label>

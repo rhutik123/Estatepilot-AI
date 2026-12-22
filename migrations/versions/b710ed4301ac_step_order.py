@@ -1,7 +1,7 @@
 """Track step order independently of retry time."""
 
-from alembic import op
 import sqlalchemy as sa
+from alembic import op
 
 revision = "b710ed4301ac"
 down_revision = "515e9b129cd2"

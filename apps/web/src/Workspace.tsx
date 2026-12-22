@@ -257,7 +257,11 @@ export default function Workspace({
               activity={setActivity}
             />
           ) : mode === "overview" && data ? (
-            <Dashboard key={revision} data={data} admin={admin} />
+            <Dashboard
+              data={data}
+              admin={admin}
+              workspaceRevision={revision}
+            />
           ) : (
             <>
               <div className="pageHead">

@@ -1,5 +1,21 @@
 # EstatePilot progress
 
+## Phase 19 security hardening, readiness and documentation alignment
+
+- Added `GET /api/v1/ready` checking PostgreSQL and Redis connectivity with bounded timeouts.
+- Scoped `/api/v1/login` and `/api/v1/meta/webhook` rate limits per client IP in Redis and in-process fallback.
+- Added `X-Frame-Options: DENY`, `Referrer-Policy: strict-origin-when-cross-origin`, `Content-Security-Policy`, and non-development `Strict-Transport-Security` headers.
+- Made `ALLOWED_HOSTS` configurable via environment (defaulting to `localhost,127.0.0.1,testserver`).
+- Aligned `analytics.py` salesperson cross-owner filter (`403`) with `reports.py`, aligned `Team.tsx` username pattern with `auth.py`, and fixed `<Dashboard>` remounting on workspace refresh.
+- Fixed Ruff import/annotation style warnings in `migrations/versions/`.
+- Updated `PROGRESS.md`, `ARCHITECTURE.md`, `TASKS.md`, and `README.md` to cover Phases 16–19.
+
+## Phases 16–18 summary
+
+- **Phase 16:** Daily tasks (`today`/`overdue`/`upcoming`/`history`), scheduled calls and site visits, visit feedback/no-shows, lead activity timeline, Kanban pipeline, and server-side search, filtering, sorting and pagination (`bfc160000001_daily_work.py`).
+- **Phase 17:** Redesigned responsive frontend, global `Ctrl+K` workspace finder, stage shortcuts, mobile filters and sorting.
+- **Phase 18:** Live overview, interactive daily/monthly trends, sales funnel, source/project/salesperson breakdowns, first outreach time, visit conversion, simulator reply rate, `inventory_changes` history (`c01800000001_inventory_history.py`), and admin CSV/XLSX report exports.
+
 ## Phase 15 multilingual extraction and scanned retrieval
 
 Latest tested implementation 3aa631a on local main. Use git log -1 --oneline for the current documentation checkpoint. No push. Keep WhatsApp simulated and automation disabled. Use Resume locally in HANDOFF.md and the optional OCR section in README.md. This PC has tesserocr 2.13.0 in the project venv, checksum-verified packs under .venv/tessdata and ESTATEPILOT_TESSDATA in ignored .env. Restart ingestion workers to pick it up. Existing native documents need re-indexing.

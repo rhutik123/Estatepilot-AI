@@ -21,9 +21,11 @@ import { stages } from "./Editor";
 export default function Dashboard({
   data,
   admin,
+  workspaceRevision = 0,
 }: {
   data: Record<string, Row[]>;
   admin: boolean;
+  workspaceRevision?: number;
 }) {
   const [tab, setTab] = useState("live");
   const [revision, refresh] = useState(0);
@@ -33,6 +35,7 @@ export default function Dashboard({
   const [stage, setStage] = useState("");
   const [report, setReport] = useState<Report>();
   const [error, setError] = useState("");
+  const effectiveRevision = revision + workspaceRevision;
   useEffect(() => {
     if (tab !== "live") return;
     let stale = false;
@@ -53,7 +56,7 @@ export default function Dashboard({
     return () => {
       stale = true;
     };
-  }, [owner, project, stage, from, tab, revision]);
+  }, [owner, project, stage, from, tab, effectiveRevision]);
   const totals = report?.totals ?? {};
   return (
     <>
@@ -138,7 +141,7 @@ export default function Dashboard({
           project={project}
           stage={stage}
           monthly={tab === "reports"}
-          revision={revision}
+          revision={effectiveRevision}
         />
       ) : !report ? (
         error ? (

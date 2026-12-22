@@ -31,6 +31,8 @@ def overview(
 ):
     if end <= start or (end - start).total_seconds() > 26 * 3600:
         raise HTTPException(422, "Invalid day range")
+    if actor.role != "admin" and owner and owner != actor.id:
+        raise HTTPException(403, "Only your assigned leads are available")
     query = scope(actor).with_only_columns(Lead.id, Lead.stage, Lead.owner_id, Lead.project_id)
     for column, value in [(Lead.owner_id, owner), (Lead.stage, stage)]:
         if value is not None:

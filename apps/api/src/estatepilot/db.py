@@ -9,6 +9,13 @@ class Settings(BaseSettings):
     model_config = SettingsConfigDict(env_file=".env", extra="ignore")
     database_url: str
     app_env: str = "development"
+    allowed_hosts: str = "localhost,127.0.0.1,testserver"
+
+    def hosts(self) -> list[str]:
+        return [h.strip() for h in self.allowed_hosts.split(",") if h.strip()] or [
+            "localhost",
+            "127.0.0.1",
+        ]
 
 
 @lru_cache

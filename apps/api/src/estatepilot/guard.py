@@ -69,12 +69,19 @@ async def invalid(request: Request, exc: RequestValidationError):
 
 limits = {"/api/v1/login": 30, "/api/v1/meta/webhook": 120}
 windows = {path: deque() for path in limits}
+scoped_windows: dict[str, deque] = {}
 
 
-def allowed(path, now):
-    if path not in windows:
+def _bucket(path: str, client_key: str | None) -> deque:
+    if not client_key:
+        return windows[path]
+    return scoped_windows.setdefault(f"{path}:{client_key}", deque())
+
+
+def allowed(path, now, client_key: str | None = None):
+    if path not in limits:
         return True
-    queue = windows[path]
+    queue = _bucket(path, client_key)
     while queue and queue[0] <= now - 60:
         queue.popleft()
     if len(queue) >= limits[path]:
@@ -83,21 +90,27 @@ def allowed(path, now):
     return True
 
 
+def _client_key(request: Request) -> str:
+    host = request.client.host if request.client else "unknown"
+    return host[:64]
+
+
 @lru_cache
 def counter():
     return Redis.from_url(Schedule().redis_url, socket_timeout=1, socket_connect_timeout=1)
 
 
-def shared_allowed(path, client):
+def shared_allowed(path, client, client_key: str | None = None):
     script = """
     local n=redis.call("INCR",KEYS[1])
     if n==1 then redis.call("EXPIRE",KEYS[1],60) end
     return n
     """
+    bucket = f"estatepilot:limit:{path}:{client_key}" if client_key else "estatepilot:limit:" + path
     try:
-        return client.eval(script, 1, "estatepilot:limit:" + path) <= limits[path]
+        return client.eval(script, 1, bucket) <= limits[path]
     except RedisError:
-        return allowed(path, time.monotonic())
+        return allowed(path, time.monotonic(), client_key)
 
 
 async def guard(request: Request, call_next):
@@ -105,7 +118,8 @@ async def guard(request: Request, call_next):
     key = uuid4().hex
     path = request.url.path.rstrip("/")
     size = request.headers.get("content-length", "0")
-    if path in limits and not await run_in_threadpool(shared_allowed, path, counter()):
+    client_key = _client_key(request) if path in limits else None
+    if path in limits and not await run_in_threadpool(shared_allowed, path, counter(), client_key):
         response = JSONResponse({"detail": "Too many requests. Retry in one minute."}, 429)
     elif (
         not size.isdecimal()
@@ -125,6 +139,15 @@ async def guard(request: Request, call_next):
     response.headers["Cache-Control"] = "no-store"
     response.headers["X-Request-ID"] = key
     response.headers["X-Content-Type-Options"] = "nosniff"
+    response.headers["X-Frame-Options"] = "DENY"
+    response.headers["Referrer-Policy"] = "strict-origin-when-cross-origin"
+    response.headers["Content-Security-Policy"] = (
+        "default-src 'self'; img-src 'self' data:; style-src 'self' 'unsafe-inline'; "
+        "script-src 'self'; connect-src 'self'; frame-ancestors 'none'; "
+        "base-uri 'self'; form-action 'self'"
+    )
+    if Schedule().app_env != "development":
+        response.headers["Strict-Transport-Security"] = "max-age=31536000; includeSubDomains"
     route = request.scope.get("route")
     logging.getLogger("uvicorn.error").info(
         json.dumps(

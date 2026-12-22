@@ -33,7 +33,9 @@ MASTER_SPEC.md sections 4 and 9 define the full scope. Checks below describe spe
 - [x] Review multi-step graph needs in docs/LOCAL_READINESS.md. Two real Beat intervals passed. Checkpoints currently cover individual approvals.
 - [ ] For future authorized Meta work, provision approved templates and consent mapping, verify provider policies, status ordering and webhook challenge on an authorized account. Real delivery is disabled.
 - [x] 16 Daily tasks, follow-up counts, activity history, site visits, pipeline and server-paged lists.
+- [x] 17 Redesigned responsive workspace, global finder, stage shortcuts and mobile sorting/filtering.
 - [x] 18 Dashboard analytics, inventory history, monthly sales reports and admin CSV and Excel exports.
+- [x] 19 Readiness endpoint, per-IP rate limiting, security headers, configurable hosts, minor fixes and doc sync.
 - [ ] Privacy, retention, backup and CI review in docs/LOCAL_READINESS.md. Production retention policy and sustained load tests remain open.
 - [x] Expand ML evaluation beyond the 12 synthetic held-out examples.
 
