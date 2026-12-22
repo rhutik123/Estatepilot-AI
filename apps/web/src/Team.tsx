@@ -4,10 +4,25 @@ import { api, date, type Row } from "./api";
 export default function Team({ refresh }: { refresh: () => void }) {
   const dialog = useRef<HTMLDialogElement>(null);
   const [events, setEvents] = useState<Row[]>();
+  const [auditTotal, setAuditTotal] = useState(0);
+  const [auditOffset, setAuditOffset] = useState(0);
+  const [auditEntity, setAuditEntity] = useState("");
+  const [auditAction, setAuditAction] = useState("");
   const [error, setError] = useState("");
   const [pairs, setPairs] = useState<{ pair: Row[]; matches: string[] }[]>([]);
   const [accounts, setAccounts] = useState<(Row & { active: boolean })[]>([]);
   const [archived, setArchived] = useState<Row[]>([]);
+  async function loadAudit(offset = auditOffset, entity = auditEntity, action = auditAction) {
+    const params = new URLSearchParams({
+      offset: String(offset),
+      limit: "25",
+    });
+    if (entity) params.set("entity", entity);
+    if (action) params.set("action", action);
+    const res = await api<{ total: number; items: Row[] }>("audit/search?" + params);
+    setAuditTotal(res.total);
+    setEvents(res.items);
+  }
   async function change(path: string) {
     if (
       !confirm(
@@ -41,7 +56,8 @@ export default function Team({ refresh }: { refresh: () => void }) {
             setPairs(await api("duplicates"));
             setAccounts(await api("accounts"));
             setArchived(await api<Row[]>("leads/archived"));
-            setEvents(await api<Row[]>("audit"));
+            setAuditOffset(0);
+            await loadAudit(0, auditEntity, auditAction);
           } catch (e) {
             setError((e as Error).message);
           }
@@ -163,13 +179,89 @@ export default function Team({ refresh }: { refresh: () => void }) {
             </button>
           </p>
         ))}
-        <h3>Latest 100 audit entries</h3>
+        <h3>Audit log</h3>
+        <div className="flex flex-wrap gap-2 my-2">
+          <select
+            aria-label="Audit entity"
+            value={auditEntity}
+            onChange={(e) => {
+              const v = e.target.value;
+              setAuditEntity(v);
+              setAuditOffset(0);
+              void loadAudit(0, v, auditAction);
+            }}
+          >
+            <option value="">All entities</option>
+            {[
+              "users",
+              "leads",
+              "units",
+              "projects",
+              "interactions",
+              "followup_tasks",
+              "sequences",
+              "documents",
+              "agent_runs",
+              "messages",
+            ].map((e) => (
+              <option key={e} value={e}>
+                {e}
+              </option>
+            ))}
+          </select>
+          <select
+            aria-label="Audit action"
+            value={auditAction}
+            onChange={(e) => {
+              const v = e.target.value;
+              setAuditAction(v);
+              setAuditOffset(0);
+              void loadAudit(0, auditEntity, v);
+            }}
+          >
+            <option value="">All actions</option>
+            {["insert", "update", "login", "logout"].map((a) => (
+              <option key={a} value={a}>
+                {a}
+              </option>
+            ))}
+          </select>
+        </div>
         {events?.map((r, i) => (
           <p key={i} className="border-b border-slate-200 py-2 text-sm">
             {date(r.created_at)} · {r.username || "System"} · {r.action} ·{" "}
             {r.entity} <small>{r.record_id?.slice(0, 8)}</small>
           </p>
         ))}
+        <div className="flex items-center justify-between py-2 text-sm">
+          <span>
+            {auditTotal} entries · Page {Math.floor(auditOffset / 25) + 1}
+          </span>
+          <div className="flex gap-1">
+            <button
+              className="quiet"
+              disabled={!auditOffset}
+              onClick={() => {
+                const next = Math.max(0, auditOffset - 25);
+                setAuditOffset(next);
+                void loadAudit(next, auditEntity, auditAction);
+              }}
+            >
+              Previous
+            </button>
+            <button
+              className="quiet"
+              disabled={auditOffset + 25 >= auditTotal}
+              onClick={() => {
+                const next = auditOffset + 25;
+                setAuditOffset(next);
+                void loadAudit(next, auditEntity, auditAction);
+              }}
+            >
+              Next
+            </button>
+          </div>
+        </div>
       </dialog>
     </>
   );

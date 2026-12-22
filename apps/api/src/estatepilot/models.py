@@ -273,3 +273,17 @@ class InventoryChange(Base):
     status: Mapped[str | None]
     delta: Mapped[int]
 
+
+class Notification(Record):
+    """Per-user in-app alerts derived idempotently from CRM activity."""
+
+    __tablename__ = "notifications"
+    user_id: Mapped[UUID] = col(ForeignKey("users.id"), index=True)
+    kind: Mapped[str]
+    title: Mapped[str]
+    detail: Mapped[str] = col(server_default="")
+    link_kind: Mapped[str] = col(server_default="")
+    link_id: Mapped[UUID | None]
+    read_at: Mapped[datetime | None] = col(index=True)
+    dedupe_key: Mapped[str] = col(unique=True)
+

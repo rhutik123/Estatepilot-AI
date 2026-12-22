@@ -1,5 +1,12 @@
 # EstatePilot progress
 
+## Phase 20 workspace UX polish and notifications
+
+- Added `notifications` table (`d02000000001_notifications.py`) and `notifications.py` router with idempotent sync for overdue tasks, pending agent approvals and recent inbound replies, plus per-user mark-read / mark-all-read endpoints.
+- Added `GET /api/v1/audit/search` with entity/action/text filters and pagination; updated `Team.tsx` accordingly while keeping `GET /api/v1/audit` backward-compatible.
+- Added zero-dependency hash routing (`#/overview`, `#/tasks`, `#/pipeline`, `#/leads`, `#/projects`, `#/units`) in `Workspace.tsx` so refresh and browser navigation preserve the active view.
+- Added `Notifications.tsx` bell indicator and dialog in the workspace header.
+
 ## Phase 19 security hardening, readiness and documentation alignment
 
 - Added `GET /api/v1/ready` checking PostgreSQL and Redis connectivity with bounded timeouts.

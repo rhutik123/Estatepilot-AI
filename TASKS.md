@@ -36,6 +36,7 @@ MASTER_SPEC.md sections 4 and 9 define the full scope. Checks below describe spe
 - [x] 17 Redesigned responsive workspace, global finder, stage shortcuts and mobile sorting/filtering.
 - [x] 18 Dashboard analytics, inventory history, monthly sales reports and admin CSV and Excel exports.
 - [x] 19 Readiness endpoint, per-IP rate limiting, security headers, configurable hosts, minor fixes and doc sync.
+- [x] 20 Hash URL routing, paginated/filtered audit log and per-user in-app notifications.
 - [ ] Privacy, retention, backup and CI review in docs/LOCAL_READINESS.md. Production retention policy and sustained load tests remain open.
 - [x] Expand ML evaluation beyond the 12 synthetic held-out examples.
 

@@ -2,6 +2,7 @@ import { useList } from "./useList";
 import { Avatar, Due, Finder, StageShortcuts } from "./Sales";
 import { Activity, Board, Tasks, Pager, Select, type Context } from "./Daily";
 import Team from "./Team";
+import Notifications from "./Notifications";
 import Dashboard from "./Dashboard";
 import { ChartColumn } from "lucide-react";
 import Knowledge from "./Knowledge";
@@ -36,6 +37,26 @@ const columns = {
   units: ["unit", "project", "configuration", "area", "price", "status"],
 };
 type Page = keyof typeof pages;
+type Mode = "list" | "board" | "tasks" | "overview";
+
+function parseHash(): { page: Page; mode: Mode } {
+  const key = window.location.hash.replace(/^#\/?/, "").trim();
+  if (key === "overview") return { page: "leads", mode: "overview" };
+  if (key === "tasks") return { page: "leads", mode: "tasks" };
+  if (key === "pipeline") return { page: "leads", mode: "board" };
+  if (key === "projects" || key === "units" || key === "leads") {
+    return { page: key, mode: "list" };
+  }
+  return { page: "leads", mode: "list" };
+}
+
+function hashFor(page: Page, mode: Mode) {
+  if (mode === "overview") return "#/overview";
+  if (mode === "tasks") return "#/tasks";
+  if (mode === "board") return "#/pipeline";
+  return "#/" + page;
+}
+
 export default function Workspace({
   user,
   exit,
@@ -43,7 +64,8 @@ export default function Workspace({
   user: Profile;
   exit: () => void;
 }) {
-  const [page, setPage] = useState<Page>("leads");
+  const initial = parseHash();
+  const [page, setPage] = useState<Page>(initial.page);
   const [data, setData] = useState<Context>();
   const [error, setError] = useState("");
   const [expanded, setExpanded] = useState(false);
@@ -53,9 +75,7 @@ export default function Workspace({
   const [sort, setSort] = useState("");
   const [edit, setEdit] = useState<{ page: string; row: Row }>();
   const [selected, setSelected] = useState("");
-  const [mode, setMode] = useState<"list" | "board" | "tasks" | "overview">(
-    "list",
-  );
+  const [mode, setMode] = useState<Mode>(initial.mode);
   const [revision, refresh] = useState(0);
   const [project, setProject] = useState("");
   const [owner, setOwner] = useState("");
@@ -78,7 +98,8 @@ export default function Workspace({
   const invalidate = () => refresh((v) => v + 1);
   function navigate(
     next: Page,
-    view: "list" | "board" | "tasks" | "overview" = "list",
+    view: Mode = "list",
+    syncHash = true,
   ) {
     window.scrollTo(0, 0);
     setExpanded(false);
@@ -91,7 +112,19 @@ export default function Workspace({
     setOwner("");
     setPriority("");
     setProject("");
+    if (syncHash) {
+      const target = hashFor(next, view);
+      if (window.location.hash !== target) window.location.hash = target;
+    }
   }
+  useEffect(() => {
+    const onHash = () => {
+      const next = parseHash();
+      navigate(next.page, next.mode, false);
+    };
+    window.addEventListener("hashchange", onHash);
+    return () => window.removeEventListener("hashchange", onHash);
+  }, []);
   const admin = user.role === "admin";
   async function reload() {
     setError("");
@@ -230,6 +263,13 @@ export default function Workspace({
                 setQ((row.building + "-" + row.number).slice(0, 100));
               }
             }}
+          />
+          <Notifications
+            openTarget={(kind) =>
+              kind === "tasks"
+                ? navigate("leads", "tasks")
+                : navigate("leads", "list")
+            }
           />
           {admin && <Team refresh={reload} />}
           <span className="tag">

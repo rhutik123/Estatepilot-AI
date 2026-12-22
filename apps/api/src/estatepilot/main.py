@@ -19,6 +19,7 @@ from estatepilot import (
     inventory,
     knowledge,
     meta,
+    notifications,
     qualification,
     reports,
     sheets,
@@ -91,3 +92,4 @@ app.include_router(analytics.router)
 app.include_router(reports.router)
 app.include_router(workspace.router)
 app.include_router(duplicates.router)
+app.include_router(notifications.router)

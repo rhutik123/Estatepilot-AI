@@ -6,9 +6,9 @@ from uuid import UUID
 
 from argon2 import PasswordHasher
 from argon2.exceptions import VerifyMismatchError
-from fastapi import APIRouter, Depends, HTTPException, Request, Response
+from fastapi import APIRouter, Depends, HTTPException, Query, Request, Response
 from pydantic import BaseModel, Field, SecretStr
-from sqlalchemy import delete, select
+from sqlalchemy import delete, func, or_, select
 from sqlalchemy.orm import Session
 
 from estatepilot.db import Settings, database
@@ -150,6 +150,40 @@ def recent(db: DB, actor: Admin):
         .mappings()
         .all()
     )
+
+
+@router.get("/audit/search")
+def search_audit(
+    db: DB,
+    actor: Admin,
+    entity: str = Query("", max_length=40),
+    action: str = Query("", max_length=40),
+    q: str = Query("", max_length=80),
+    offset: int = Query(0, ge=0),
+    limit: int = Query(25, ge=1, le=100),
+):
+    query = select(
+        Audit.created_at, Audit.entity, Audit.action, Audit.record_id, User.username
+    ).outerjoin(User)
+    if entity:
+        query = query.where(Audit.entity == entity)
+    if action:
+        query = query.where(Audit.action == action)
+    if q:
+        query = query.where(
+            or_(
+                User.username.icontains(q, autoescape=True),
+                Audit.entity.icontains(q, autoescape=True),
+                Audit.action.icontains(q, autoescape=True),
+            )
+        )
+    total = db.scalar(select(func.count()).select_from(query.subquery()))
+    items = (
+        db.execute(query.order_by(Audit.created_at.desc(), Audit.id).offset(offset).limit(limit))
+        .mappings()
+        .all()
+    )
+    return {"total": total or 0, "items": items}
 
 
 @router.get("/accounts")
