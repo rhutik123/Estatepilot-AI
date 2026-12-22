@@ -1,5 +1,15 @@
 # EstatePilot progress
 
+## Visual redesign reset (visually verified at 1920×1080 and 390×844)
+
+- Rebuilt design system tokens in `apps/web/src/redesign.css` with a warm-neutral canvas (`#f8f7f4`), white surfaces, hairline warm borders (`#e6e3dc`), charcoal ink, and restrained deep-emerald accent (`#0b6b58`).
+- Expanded desktop content grid (`max-width: 1560px`) with `align-items: start` on multi-column grids so short panels keep natural height.
+- Fixed legacy `nav` CSS bleed that painted the light sidebar dark and stretched Settings sub-navigation.
+- Redesigned **Home** (`Dashboard.tsx`) with a compact 4-metric bar (`Overdue follow-ups`, `Due today`, `New inquiries`, `Active leads`) and natural-height 2-column queues (`Today’s follow-ups & overdue`, `Upcoming tasks`, `New inquiries`, admin `Team performance`).
+- Redesigned **Properties** (`Properties.tsx`) with a full-width 3-column/2-column/1-column card grid, architectural SVG cover banners, and real backend-derived category, availability, configuration, and starting-price stats (removed repeated per-card `Demo data` badges).
+- Fixed double search-input borders and `LeadDetails.tsx` budget/next-step punctuation.
+- Verified `tsc --noEmit && vite build` (1.26s), isolated Playwright E2E (6/6 passed), and visually inspected rendered `1920x1080` and `390x844` screenshots of Home, Leads, Lead Details, Properties, Project Details, Follow-ups, Vue Reports, and Settings.
+
 ## Salesperson-first UX rework
 
 - Rethought **Home** (`Dashboard.tsx`) as an actionable "Today's work" queue showing real overdue/due-today follow-ups and new inquiries waiting for first contact, with a compact summary strip instead of decorative KPI cards (plus admin-only team table).

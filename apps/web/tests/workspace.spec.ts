@@ -16,10 +16,10 @@ for (const role of ["admin", "sales"]) {
 
     // Lands directly on Home ("Today's work")
     await expect(
-      page.getByRole("heading", { name: `Welcome, ${role}` }),
+      page.getByRole("heading", { name: `Good day, ${role}` }),
     ).toBeVisible();
     await expect(
-      page.getByRole("heading", { name: "Needs your attention today" }),
+      page.getByRole("heading", { name: "Today’s follow-ups & overdue" }),
     ).toBeVisible();
     await expect(
       page.getByRole("heading", { name: "New inquiries" }),
@@ -61,7 +61,7 @@ for (const role of ["admin", "sales"]) {
     }
     await nav.getByRole("button", { name: "Properties", exact: true }).click();
     await page
-      .getByRole("button", { name: "View details & brochures" })
+      .getByRole("button", { name: /View project/ })
       .first()
       .click();
     await expect(

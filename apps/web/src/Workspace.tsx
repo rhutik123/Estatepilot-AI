@@ -424,7 +424,7 @@ export default function Workspace({
                       setQ(e.target.value);
                       setIndex(0);
                     }}
-                    className="border-0 outline-none text-sm bg-transparent p-0 w-full"
+                    className="ep-search-input"
                   />
                 </label>
                 <Select

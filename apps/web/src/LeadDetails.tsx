@@ -169,7 +169,7 @@ export default function LeadDetails({
     wantParts.length
       ? `Looking for ${wantParts.join(" ")}.`
       : current.requirements
-        ? current.requirements
+        ? current.requirements.replace(/\.?$/, ".")
         : "No property preference recorded yet.",
     current.budget_inr ? `Budget up to ${money(current.budget_inr)}.` : "",
     current.next_due
@@ -280,9 +280,13 @@ export default function LeadDetails({
               <div>
                 <dt>Budget</dt>
                 <dd>
-                  {current.min_budget_inr || current.budget_inr
+                  {current.min_budget_inr && current.budget_inr
                     ? `${money(current.min_budget_inr)} – ${money(current.budget_inr)}`
-                    : "Not specified"}
+                    : current.budget_inr
+                      ? `Up to ${money(current.budget_inr)}`
+                      : current.min_budget_inr
+                        ? `From ${money(current.min_budget_inr)}`
+                        : "Not specified"}
                 </dd>
               </div>
               <div>
