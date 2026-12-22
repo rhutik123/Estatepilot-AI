@@ -205,9 +205,10 @@ export function Tasks({
   }, [index, result]);
   return (
     <>
-      <h1>Tasks</h1>
+      <h1>Follow-ups</h1>
       <p className="hint">
-        Manage calls, visits and reminders in local time. WhatsApp is simulated.
+        Manage manual calls, site visits, reminders, and scheduled WhatsApp
+        messages.
       </p>
       <section className="panel taskList">
         <div className="tools">
@@ -290,7 +291,13 @@ export function Tasks({
               <div className="taskrow" key={t.id}>
                 <div>
                   <span className="badge">
-                    {t.channel === "visit" ? "Site visit" : pretty(t.channel)}
+                    {t.channel === "visit"
+                      ? "Site visit"
+                      : t.channel === "call"
+                        ? "Manual call required"
+                        : t.channel === "whatsapp"
+                          ? "Automated message"
+                          : pretty(t.channel)}
                   </span>{" "}
                   {period === "history" ? date(t.due) : <When value={t.due} />}
                   <p className="hint">

@@ -58,7 +58,7 @@ export default function Automation({
       }}
     >
       <summary className="text-teal-800 cursor-pointer font-semibold">
-        Follow-ups · WhatsApp simulator
+        WhatsApp & follow-up automation (simulator)
       </summary>
       {error && <p role="alert">{error}</p>}
       {busy && <p role="status">Updating…</p>}

@@ -53,10 +53,10 @@ export default function Qualification({
       className="my-4 p-3 rounded-lg bg-slate-50"
     >
       <summary className="cursor-pointer text-teal-800 font-semibold">
-        Review inquiry with local AI
+        AI lead summary
       </summary>
       <label>
-        Demo inquiry · English, हिंदी, मराठी or Hinglish
+        Paste customer inquiry · English, हिंदी, मराठी or Hinglish
         <textarea
           className="border rounded-md p-2 w-full"
           maxLength={1200}
