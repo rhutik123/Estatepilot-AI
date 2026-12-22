@@ -1,0 +1,320 @@
+{
+  "model": "qwen2.5:1.5b",
+  "refine": true,
+  "total": {
+    "cases": 24,
+    "intent_correct": 18,
+    "macro_f1": 0.7202380952380952,
+    "classes": {
+      "property_inquiry": {
+        "precision": 0.6666666666666666,
+        "recall": 1.0,
+        "f1": 0.8
+      },
+      "pricing_inquiry": {
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0
+      },
+      "site_visit_request": {
+        "precision": 0.6666666666666666,
+        "recall": 1.0,
+        "f1": 0.8
+      },
+      "complaint": {
+        "precision": 0.75,
+        "recall": 0.75,
+        "f1": 0.75
+      },
+      "follow_up_request": {
+        "precision": 0.6666666666666666,
+        "recall": 0.5,
+        "f1": 0.5714285714285714
+      },
+      "other": {
+        "precision": 1.0,
+        "recall": 0.25,
+        "f1": 0.4
+      }
+    },
+    "slots": {},
+    "errors": 0,
+    "median_ms": 3336.0
+  },
+  "model_only": {
+    "cases": 24,
+    "intent_correct": 6,
+    "macro_f1": 0.22275132275132276,
+    "classes": {
+      "property_inquiry": {
+        "precision": 0.3333333333333333,
+        "recall": 0.25,
+        "f1": 0.2857142857142857
+      },
+      "pricing_inquiry": {
+        "precision": 1.0,
+        "recall": 0.25,
+        "f1": 0.4
+      },
+      "site_visit_request": {
+        "precision": 0.2,
+        "recall": 0.25,
+        "f1": 0.2222222222222222
+      },
+      "complaint": {
+        "precision": 0.3,
+        "recall": 0.75,
+        "f1": 0.42857142857142855
+      },
+      "follow_up_request": {
+        "precision": 0.0,
+        "recall": 0.0,
+        "f1": 0.0
+      },
+      "other": {
+        "precision": 0.0,
+        "recall": 0.0,
+        "f1": 0.0
+      }
+    },
+    "slots": {},
+    "errors": 0,
+    "median_ms": 3336.0
+  },
+  "languages": {
+    "en": {
+      "cases": 6,
+      "intent_correct": 6,
+      "macro_f1": 1.0,
+      "classes": {
+        "property_inquiry": {
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0
+        },
+        "pricing_inquiry": {
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0
+        },
+        "site_visit_request": {
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0
+        },
+        "complaint": {
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0
+        },
+        "follow_up_request": {
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0
+        },
+        "other": {
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0
+        }
+      },
+      "slots": {},
+      "errors": 0,
+      "median_ms": 3281.0
+    },
+    "hi": {
+      "cases": 6,
+      "intent_correct": 4,
+      "macro_f1": 0.6111111111111112,
+      "classes": {
+        "property_inquiry": {
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0
+        },
+        "pricing_inquiry": {
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0
+        },
+        "site_visit_request": {
+          "precision": 0.5,
+          "recall": 1.0,
+          "f1": 0.6666666666666666
+        },
+        "complaint": {
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0
+        },
+        "follow_up_request": {
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0
+        },
+        "other": {
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0
+        }
+      },
+      "slots": {},
+      "errors": 0,
+      "median_ms": 3234.5
+    },
+    "hinglish": {
+      "cases": 6,
+      "intent_correct": 5,
+      "macro_f1": 0.7777777777777778,
+      "classes": {
+        "property_inquiry": {
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0
+        },
+        "pricing_inquiry": {
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0
+        },
+        "site_visit_request": {
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0
+        },
+        "complaint": {
+          "precision": 0.5,
+          "recall": 1.0,
+          "f1": 0.6666666666666666
+        },
+        "follow_up_request": {
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0
+        },
+        "other": {
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0
+        }
+      },
+      "slots": {},
+      "errors": 0,
+      "median_ms": 3476.5
+    },
+    "mr": {
+      "cases": 6,
+      "intent_correct": 3,
+      "macro_f1": 0.3611111111111111,
+      "classes": {
+        "property_inquiry": {
+          "precision": 0.3333333333333333,
+          "recall": 1.0,
+          "f1": 0.5
+        },
+        "pricing_inquiry": {
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0
+        },
+        "site_visit_request": {
+          "precision": 0.5,
+          "recall": 1.0,
+          "f1": 0.6666666666666666
+        },
+        "complaint": {
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0
+        },
+        "follow_up_request": {
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0
+        },
+        "other": {
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0
+        }
+      },
+      "slots": {},
+      "errors": 0,
+      "median_ms": 3554.5
+    }
+  },
+  "predictions": [
+    {
+      "intent": "property_inquiry"
+    },
+    {
+      "intent": "pricing_inquiry"
+    },
+    {
+      "intent": "site_visit_request"
+    },
+    {
+      "intent": "complaint"
+    },
+    {
+      "intent": "follow_up_request"
+    },
+    {
+      "intent": "other"
+    },
+    {
+      "intent": "property_inquiry"
+    },
+    {
+      "intent": "pricing_inquiry"
+    },
+    {
+      "intent": "site_visit_request"
+    },
+    {
+      "intent": "complaint"
+    },
+    {
+      "intent": "site_visit_request"
+    },
+    {
+      "intent": "follow_up_request"
+    },
+    {
+      "intent": "property_inquiry"
+    },
+    {
+      "intent": "pricing_inquiry"
+    },
+    {
+      "intent": "site_visit_request"
+    },
+    {
+      "intent": "property_inquiry"
+    },
+    {
+      "intent": "site_visit_request"
+    },
+    {
+      "intent": "property_inquiry"
+    },
+    {
+      "intent": "property_inquiry"
+    },
+    {
+      "intent": "pricing_inquiry"
+    },
+    {
+      "intent": "site_visit_request"
+    },
+    {
+      "intent": "complaint"
+    },
+    {
+      "intent": "follow_up_request"
+    },
+    {
+      "intent": "complaint"
+    }
+  ]
+}

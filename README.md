@@ -76,3 +76,6 @@ Use python verify.py --beat --restore to include a synthetic backup and restore 
 
 ## Multilingual demo
 Review inquiry accepts English, Hindi, Marathi and Hinglish. The UI identifies whether a rule or the model selected the intent. Review possible refusals manually and update consent through the existing controls. Qualification does not change consent. Brochure lookup recognizes a limited set of amenity terms across these languages. Results quote the original passage in its source language. Unsupported questions can return no passage even when a related section exists.
+
+## Qualification model selection
+This PC uses qwen2.5:1.5b for qualification. For a new local install, run `docker compose exec ollama ollama pull qwen2.5:1.5b`, set `OLLAMA_QUALIFICATION_MODEL=qwen2.5:1.5b` in the ignored .env and restart the API. Leave it empty for single-pass extraction using OLLAMA_CHAT_MODEL. A configured override adds an intent-only call for ambiguous messages. Other tools and RAG keep using the chat model. Both paths require manual review. See [synthetic benchmarks](experiments/PHASE13.md).

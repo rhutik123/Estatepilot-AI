@@ -13,7 +13,7 @@ from sqlalchemy import select
 
 from estatepilot.auth import DB, Actor
 from estatepilot.crm import find, scope
-from estatepilot.inference import InferenceError, provider
+from estatepilot.inference import InferenceError, provider, qualification_provider
 from estatepilot.knowledge import Question, ask
 from estatepilot.models import AgentRun, Lead, Project, Task, Unit
 from estatepilot.qualification import qualify
@@ -84,7 +84,12 @@ def read(data, db, actor, lead):
                 stmt = stmt.where(Unit.configuration.icontains(data.text, autoescape=True))
             return {"demo_matches": [dict(r) for r in db.execute(stmt.limit(10)).mappings()]}
         case "qualify_lead":
-            return qualify(data.text or lead.requirements, provider())
+            model = qualification_provider()
+            return qualify(
+                data.text or lead.requirements,
+                model,
+                refine=bool(model.config.ollama_qualification_model),
+            )
         case "generate_message":
             draft = provider().generate(
                 "Select a polite greeting and follow-up topic for this stage: " + lead.stage, Draft

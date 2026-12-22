@@ -10,7 +10,9 @@ from sqlalchemy import select
 from estatepilot.auth import DB, Actor
 from estatepilot.automation import Schedule
 from estatepilot.crm import find
-from estatepilot.inference import InferenceError, LLMProvider, provider
+from estatepilot.inference import InferenceError, LLMProvider
+from estatepilot.inference import qualification_provider as provider
+from estatepilot.intent import classify
 from estatepilot.language import clean_text, resolve
 from estatepilot.models import Review
 
@@ -39,7 +41,7 @@ class Facts(BaseModel):
     ]
 
 
-def qualify(message: str, llm: LLMProvider):
+def qualify(message: str, llm: LLMProvider, *, refine=False):
     clean = clean_text(message)
     result = llm.generate(
         "Classify a real estate inquiry in English, Hindi, Marathi or Hinglish. "
@@ -50,6 +52,9 @@ def qualify(message: str, llm: LLMProvider):
         Facts,
     )
     facts, source = resolve(clean, result.model_dump())
+    if refine and source == "model":
+        # Reapply safeguards even when the second pass predicts a visit.
+        facts, source = resolve(clean, {**facts, "intent": classify(llm, clean)})
     reasons = []
     if source == "stop":
         return {
@@ -62,7 +67,7 @@ def qualify(message: str, llm: LLMProvider):
         reasons.append("Budget stated")
     if facts["timeline"]:
         reasons.append("Timeline stated")
-    if facts["intent"] == "site_visit_request":
+    if facts["intent"] == "site_visit_request" and source == "rule":
         reasons.append("Visit requested")
     return {
         "facts": facts,
@@ -83,7 +88,7 @@ def review(data: Inquiry, actor: Actor, db: DB, lead_id: UUID | None = None):
         db.commit()
     try:
         model = provider()
-        result = qualify(data.message, model)
+        result = qualify(data.message, model, refine=bool(model.config.ollama_qualification_model))
         if lead_id:
             key = uuid4()
             evidence = {**result, "model": model.config.ollama_chat_model}

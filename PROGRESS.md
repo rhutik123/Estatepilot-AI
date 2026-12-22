@@ -1,2 +1,2 @@
 # Phase 13 — multilingual local AI
-fe6b899 parent. 3 dataset tests passed. Qwen 1.5B got 48/48 regression but 7/24 transfer, dedicated prompt 19/24. Next — verify a guarded classifier fallback.
+dcaebde parent. Qwen 1.5B scored 18/24 vs 11/24 for 0.5B. Simulator full verification passed 63 Python, 2 Node, build and 3 browser tests. Final priority guard rerun passed 62 with optional Beat skipped. Next — freeze independent multilingual cases.

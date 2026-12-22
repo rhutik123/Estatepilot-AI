@@ -82,7 +82,15 @@ def verify():
         run(sys.executable, "-m", "alembic", "upgrade", "head")
         run(sys.executable, "-m", "alembic", "check")
         run(sys.executable, "-m", "estatepilot.seed")
-        run(sys.executable, "-m", "pytest", "-q", "--tb=short")
+        run(
+            sys.executable,
+            "-m",
+            "pytest",
+            "apps/api/tests",
+            "experiments/test_phase13.py",
+            "-q",
+            "--tb=short",
+        )
         # Round-trip only synthetic fixtures in this disposable container.
         if "--restore" in sys.argv:
             pg = ("docker", "exec", container)

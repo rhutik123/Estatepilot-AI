@@ -17,6 +17,7 @@ class ModelSettings(Settings):
     ollama_chat_model: str = ""
     ollama_embedding_model: str = ""
     ollama_timeout: int = 90
+    ollama_qualification_model: str = ""
     ollama_context: int = 2048
 
 
@@ -97,6 +98,13 @@ class Ollama:
             return vectors
         except ValueError as exc:
             raise InferenceError("Invalid embedding response") from exc
+
+
+def qualification_provider():
+    config = ModelSettings()
+    if config.ollama_qualification_model:
+        config.ollama_chat_model = config.ollama_qualification_model
+    return Ollama(config)
 
 
 def provider():

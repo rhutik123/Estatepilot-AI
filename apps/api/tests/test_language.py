@@ -56,3 +56,38 @@ def test_unfamiliar_location_keeps_grounded_model_evidence():
     assert source == "model"
     assert resolved["location"] == "Alibag"
     assert resolve("AlibagWest", facts)[0]["location"] is None
+
+
+def test_second_pass_respects_safeguards():
+    from estatepilot.intent import Choice
+
+    class TourStub(LocalStub):
+        calls = 0
+
+        def generate(self, prompt, schema):
+            if schema is Choice:
+                self.calls += 1
+                assert "example.invalid" not in prompt
+                return Choice(category="tour")
+            return super().generate(prompt, schema)
+
+    model = TourStub()
+    suggestion = qualify("Walk me through it test@example.invalid", model, refine=True)
+    assert suggestion["facts"]["intent"] == "site_visit_request"
+    assert suggestion["priority"] == "normal"
+    assert suggestion["reasons"] == []
+    assert qualify("No visit", model, refine=True)["facts"]["intent"] == "other"
+    assert model.calls == 2
+    assert qualify("Stop contacting me", model, refine=True)["intent_source"] == "stop"
+    assert model.calls == 2
+
+
+def test_qualification_override_is_isolated(monkeypatch):
+    from estatepilot.inference import provider, qualification_provider
+
+    monkeypatch.setenv("OLLAMA_CHAT_MODEL", "chat")
+    monkeypatch.setenv("OLLAMA_QUALIFICATION_MODEL", "")
+    assert qualification_provider().config.ollama_chat_model == "chat"
+    monkeypatch.setenv("OLLAMA_QUALIFICATION_MODEL", "larger")
+    assert qualification_provider().config.ollama_chat_model == "larger"
+    assert provider().config.ollama_chat_model == "chat"

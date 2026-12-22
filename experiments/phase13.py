@@ -7,7 +7,7 @@ import time
 from pathlib import Path
 
 from estatepilot.inference import InferenceError, ModelSettings, Ollama
-from estatepilot.qualification import qualify
+from estatepilot.qualification import Facts, qualify
 
 ROOT = Path(__file__).parent
 LABELS = [
@@ -76,8 +76,10 @@ class Observed(Ollama):
     raw = None
 
     def generate(self, prompt, schema):
-        self.raw = super().generate(prompt, schema)
-        return self.raw
+        result = super().generate(prompt, schema)
+        if schema is Facts:
+            self.raw = result
+        return result
 
 
 def transfer_cases():
@@ -87,14 +89,14 @@ def transfer_cases():
             yield lang, message, {"intent": label}
 
 
-def benchmark(tag, dest, transfer=False):
+def benchmark(tag, dest, transfer=False, refine=False):
     llm = Observed(ModelSettings(ollama_chat_model=tag))
     rows = []
     for lang, message, expected in transfer_cases() if transfer else cases():
         llm.raw = None
         start = time.monotonic()
         try:
-            result = qualify(message, llm)["facts"]
+            result = qualify(message, llm, refine=refine)["facts"]
             prediction = {k: result[k] for k in expected}
         except InferenceError:
             prediction = {}
@@ -111,6 +113,7 @@ def benchmark(tag, dest, transfer=False):
             print(tag, lang, len(rows), flush=True)
     report = {
         "model": tag,
+        "refine": refine,
         "total": score(rows),
         "model_only": score([{**r, "predicted": r["raw"]} for r in rows]),
         "languages": {
@@ -127,5 +130,6 @@ if __name__ == "__main__":
     parser.add_argument("model")
     parser.add_argument("report")
     parser.add_argument("--transfer", action="store_true")
+    parser.add_argument("--refine", action="store_true")
     args = parser.parse_args()
-    benchmark(args.model, args.report, args.transfer)
+    benchmark(args.model, args.report, args.transfer, args.refine)
