@@ -14,7 +14,7 @@ from sqlalchemy.exc import IntegrityError
 from estatepilot.auth import DB, Actor, Admin
 from estatepilot.inference import InferenceError, provider
 from estatepilot.models import Chunk, Document, Project
-from estatepilot.retrieval import INSTRUCTION, SENSITIVE, supported, terms
+from estatepilot.retrieval import INSTRUCTION, SENSITIVE, search_text, supported, terms
 
 router = APIRouter(prefix="/api/v1/knowledge")
 
@@ -75,7 +75,7 @@ def index(db, doc):
         model = provider()
         vectors = []
         for i in range(0, len(parts), 12):
-            vectors.extend(model.embed([part for _, part in parts[i : i + 12]]))
+            vectors.extend(model.embed([search_text(part) for _, part in parts[i : i + 12]]))
         if any(len(v) != 384 for v in vectors):
             raise InferenceError
     except InferenceError as exc:
@@ -205,7 +205,7 @@ def ask(project_id: UUID, data: Question, db: DB, actor: Actor):
         payload = json.dumps(
             {
                 "question": query_text,
-                "passages": {i + 1: r.content for i, r in enumerate(matches)},
+                "passages": {i + 1: search_text(r.content) for i, r in enumerate(matches)},
             }
         )
         choice = model.generate(

@@ -38,3 +38,10 @@ The API and LangGraph qualification tool share qualification_provider. A nonempt
 language.py prioritizes explicit contact refusals, then possible declines, then ordered intent cues. Both refusal outcomes bypass the optional second classification call and suppress priority points. They remain distinct in the review response and UI. The primary extraction call still requires working local inference. No WhatsApp routing or consent data changes are involved.
 
 OCR stays in the existing bounded RapidOCR child process. Mixed searchable and raster pages retain their PDF page numbers. Retrieval maps library vocabulary to English and requires an adjacent numeric quantity for how-many evidence. This conservative check may miss spelled-out quantities or complex wording. No new model, package, migration or external service is required.
+
+## Phase 15
+The qualification layer keeps source-language date spans and recognized place names. A previously unknown model location needs a location cue or standalone input. Conflicting recognized places and multiple matching timelines return null. Relative dates remain text. The system never schedules an action from these fields.
+
+The optional Tesseract pass loads local Marathi, Hindi and English packs inside the existing time-limited OCR subprocess. For detected Devanagari it accepts pages with mean recognition confidence of at least 75. Lower scores trigger the existing insufficient-text review path. Other pages continue through RapidOCR. If the configured packs are missing or incomplete, extraction fails for review. Tesseract confidence is a heuristic.
+
+For Devanagari passages the retriever normalizes selected terms for local embedding and passage selection. Original text remains in PostgreSQL for evidence checks and verbatim citation. Existing vectors are unchanged until re-indexing. This is a vocabulary mapping with limited coverage.

@@ -84,3 +84,14 @@ This PC uses qwen2.5:1.5b for qualification. For a new local install, run `docke
 A possible decline and a request to stop contact both keep priority normal. Only a contact refusal displays the opt-out warning. These flags guide human review and never update consent. Use the consent and automation controls independently. Qualification is fallible even on synthetic messages.
 
 Run the [Phase 14 evaluation](experiments/PHASE14.md) from the repository root. Run `python verify.py --backend` for local OCR, multilingual retrieval and database tests. Run model evaluation separately on memory-constrained machines.
+
+## Optional Marathi and Hindi OCR on Windows
+In the project root, activate the API virtual environment. The extra Tesseract binding supplies offline Devanagari recognition. Setup downloads three checksum-verified language packs to the ignored virtual environment. Run this before starting the ingestion worker or the verification suite in that shell.
+
+```powershell
+python -m pip install --only-binary=:all: -r indic-ocr.lock
+./experiments/setup_ocr.ps1
+python verify.py --backend
+```
+
+For persistence set ESTATEPILOT_TESSDATA in the ignored .env to the absolute path of .venv/tessdata and restart the worker. Leave it unset to use the original RapidOCR path. Existing brochures require re-indexing for the new retrieval vocabulary. Review the original pages before relying on extracted content. See [Phase 15 results](experiments/PHASE15.md).

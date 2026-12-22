@@ -13,7 +13,21 @@ pytestmark = pytest.mark.skipif(os.getenv("DB_TESTS") != "1", reason="requires s
 
 
 @pytest.fixture
-def client():
+def client(monkeypatch):
+    # Keep the real Redis limit and expiry, with a separate login window per test.
+    from collections import deque
+
+    from estatepilot import guard
+
+    login = "/api/v1/login"
+    key = f"{login}:{uuid4().hex}"
+    shared = guard.shared_allowed
+    monkeypatch.setitem(guard.limits, key, guard.limits[login])
+    monkeypatch.setitem(guard.windows, key, deque())
+    monkeypatch.setattr(
+        guard, "shared_allowed", lambda path, cache: shared(key if path == login else path, cache)
+    )
+
     with engine().connect() as conn:
         transaction = conn.begin()
         with Session(conn, join_transaction_mode="create_savepoint") as db:
@@ -32,6 +46,14 @@ def signin(c, name):
     assert result.status_code == 200
     assert "password_hash" not in result.json()
     return result.json()
+
+
+def test_login_window(client):
+    from estatepilot.guard import limits
+
+    for _ in range(limits["/api/v1/login"]):
+        assert client.post("/api/v1/login", json={}).status_code == 422
+    assert client.post("/api/v1/login", json={}).status_code == 429
 
 
 def test_permissions(client):
@@ -216,6 +238,35 @@ def test_scanned_knowledge(client):
         assert "reading room" in answer["answer"].lower()
     for question in ("Library hours?", "वाचनालय वेळ काय?", "Library booking charges?"):
         assert not client.post(path + "/ask", json={"question": question}).json()["sources"]
+
+
+@pytest.mark.skipif(not os.getenv("ESTATEPILOT_TESSDATA"), reason="optional local Indic OCR packs")
+@pytest.mark.parametrize(
+    ("lang", "question", "quote", "unsupported"),
+    [
+        ("mr", "वाचनालय कुठे आहे?", "मुख्य प्रवेशद्वाराजवळ", "वाचनालय वेळ काय?"),
+        ("hi", "पुस्तकालय कहाँ है?", "मुख्य प्रवेश द्वार के पास", "पुस्तकालय का समय क्या है?"),
+    ],
+)
+def test_native_scanned_retrieval(client, lang, question, quote, unsupported):
+    from estatepilot.ingest import consume
+    from pdf_fixture import native_pdf
+
+    signin(client, "admin")
+    projects = client.get("/api/v1/projects").json()
+    path = "/api/v1/knowledge/" + projects[0]["id"]
+    filename = f"{lang}.pdf"
+    response = client.post(path + "/documents", files={"file": (filename, native_pdf(lang))})
+    assert response.status_code == 200, response.text
+    assert consume(app.dependency_overrides[database]()) == "ready"
+    signin(client, "sales")
+    for query in [question, "Library?"]:
+        answer = client.post(path + "/ask", json={"question": query}).json()
+        assert answer["sources"] == [{"filename": filename, "version": 1, "page": 2}], answer
+        assert quote in answer["answer"]
+    assert not client.post(path + "/ask", json={"question": unsupported}).json()["sources"]
+    other = "/api/v1/knowledge/" + projects[1]["id"]
+    assert not client.post(other + "/ask", json={"question": question}).json()["sources"]
 
 
 def test_agent(client):

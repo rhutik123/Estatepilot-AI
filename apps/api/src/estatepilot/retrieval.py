@@ -16,6 +16,9 @@ INSTRUCTION = re.compile(
 
 # Query vocabulary for common amenities in an English-language index.
 TERMS = [
+    (r"मुख्य प्रवेशद्वाराजवळ|मुख्य प्रवेश द्वार के पास", "near main entrance"),
+    (r"इमारतीच्या मागे|इमारत के पीछे", "behind building"),
+    (r"नमुना प्रकल्प|नमूना परियोजना", "demo project"),
     (r"वाचनालय|ग्रंथालय|पुस्तकालय", "library"),
     (r"वाचन कक्ष|वाचनकक्ष|पठन कक्ष", "reading room"),
     (r"तरण तलाव|जलतरण तलाव|स्विमिंग पूल|स्विमिंग पुल|\bswimming pool\b", "pool"),
@@ -134,6 +137,13 @@ def terms(text):
         for t in re.findall(r"[a-z0-9]+|[\u0900-\u097f]+", value.replace("।", " "))
         if t not in FILLER and t not in NATIVE_FILLER
     )
+
+
+def search_text(passage: str) -> str:
+    """Project known Indic terms into the embedding vocabulary. Keep source text for citations."""
+    if re.search(r"[\u0900-\u097f]", passage):
+        return terms(passage) or passage
+    return passage
 
 
 def supported(question, passage):

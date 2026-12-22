@@ -29,6 +29,9 @@ def verify():
         AUTOMATION_ENABLED="false",
     )
 
+    if packs := dotenv_values().get("ESTATEPILOT_TESSDATA"):
+        env.setdefault("ESTATEPILOT_TESSDATA", packs)
+
     if "--beat" in sys.argv:
         env["SUSTAINED_BEAT"] = "1"
 

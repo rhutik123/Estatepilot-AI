@@ -59,3 +59,4 @@ A small local model can mislabel fields. A single low-text page can block indexi
 - [x] feat(ai): ground additional places and multilingual timeline spans
 - [x] feat(ocr): add optional local Marathi and Hindi recognition with pinned packs
 - [x] test(ai): freeze separate post-change location and timeline cases
+- [x] feat(rag): retrieve Indic scans with original citations and isolate test login windows
