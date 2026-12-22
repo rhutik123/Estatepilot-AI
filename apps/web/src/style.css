@@ -1,5 +1,6 @@
 @import "tailwindcss";
 @import "./daily.css";
+@import "./redesign.css";
 :root {
   --ink: #182c3c;
   --muted: #607286;
