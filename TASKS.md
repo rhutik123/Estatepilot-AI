@@ -40,3 +40,4 @@ A small local model can mislabel fields. A single low-text page can block indexi
 - [x] test(automation): verify sustained Beat dispatch and shared offline delivery contract
 - [x] test(recovery): verify pgvector restore and enforce follow-up stop rules
 - [x] test(ai): establish multilingual synthetic data and qualification baseline
+- [x] feat(ai): ground multilingual qualification and flag contact refusals

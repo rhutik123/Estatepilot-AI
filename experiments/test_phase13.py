@@ -20,3 +20,12 @@ def test_metrics():
     rows[0]["predicted"] = {}
     assert score(rows)["errors"] == 1
     assert score(rows)["intent_correct"] == 47
+
+
+def test_transfer_split():
+    from phase13 import transfer_cases
+
+    messages = {text for _, text, _ in transfer_cases()}
+    assert len(messages) == 24
+    assert messages.isdisjoint(text for _, text, _ in cases())
+    assert messages.isdisjoint(r["text"] for r in examples())

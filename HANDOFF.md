@@ -47,3 +47,4 @@ The initial wall-clock test inherited another test's document queue. Explicit qu
 3. Keep Meta disconnected. Real verification needs separate authorization, business credentials, approved templates, consent mapping, policy checks and reconciliation. No real messaging in this development environment.
 4. Update tracking files and commit each tested milestone locally.
 194ce80 parent. Generated 1152 synthetic queries. Two dataset and scoring tests passed. Baseline Ollama 0.5B got 9/48 intent correct. No sends. Next — improve multilingual grounding and compare models.
+0a9f578 parent. language.py, qualification API and UI, tests and benchmark. 14 language and scoring checks and production build passed. Small Qwen with rules scored 46/48 including two inference failures, versus model-only 10/48. Development cases were visible. Next — complete model comparison and RAG checks.

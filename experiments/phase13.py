@@ -47,6 +47,8 @@ def score(rows):
         }
     fields = {}
     for field in FIELDS:
+        if field not in rows[0]["expected"]:
+            continue
         present = [r for r in rows if r["expected"][field]]
         fields[field] = {
             "present": len(present),
@@ -70,10 +72,26 @@ def score(rows):
     }
 
 
-def benchmark(tag, dest):
-    llm = Ollama(ModelSettings(ollama_chat_model=tag))
+class Observed(Ollama):
+    raw = None
+
+    def generate(self, prompt, schema):
+        self.raw = super().generate(prompt, schema)
+        return self.raw
+
+
+def transfer_cases():
+    groups = json.loads((ROOT / "phase13_transfer.json").read_text(encoding="utf8"))
+    for lang, rows in groups.items():
+        for message, label in zip(rows, LABELS, strict=True):
+            yield lang, message, {"intent": label}
+
+
+def benchmark(tag, dest, transfer=False):
+    llm = Observed(ModelSettings(ollama_chat_model=tag))
     rows = []
-    for lang, message, expected in cases():
+    for lang, message, expected in transfer_cases() if transfer else cases():
+        llm.raw = None
         start = time.monotonic()
         try:
             result = qualify(message, llm)["facts"]
@@ -83,6 +101,7 @@ def benchmark(tag, dest):
         rows.append(
             {
                 "lang": lang,
+                "raw": {k: getattr(llm.raw, k) for k in expected} if llm.raw else {},
                 "expected": expected,
                 "predicted": prediction,
                 "ms": round(1000 * (time.monotonic() - start)),
@@ -93,6 +112,7 @@ def benchmark(tag, dest):
     report = {
         "model": tag,
         "total": score(rows),
+        "model_only": score([{**r, "predicted": r["raw"]} for r in rows]),
         "languages": {
             l: score([r for r in rows if r["lang"] == l]) for l in sorted({r["lang"] for r in rows})
         },
@@ -106,5 +126,6 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser()
     parser.add_argument("model")
     parser.add_argument("report")
+    parser.add_argument("--transfer", action="store_true")
     args = parser.parse_args()
-    benchmark(args.model, args.report)
+    benchmark(args.model, args.report, args.transfer)

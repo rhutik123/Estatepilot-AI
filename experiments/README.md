@@ -34,3 +34,5 @@ Run python experiments/synthetic13.py for 1,152 deterministic demo development r
 phase13_holdout.json contains 12 manually authored cases in each of English, Hindi, Marathi and Hinglish. Each language has two consecutive examples per label in phase13.LABELS order. The other columns are exact source spans for location, budget, configuration and timeline. Null denotes absent. Contact refusals use other. The cases are disjoint from generated messages, but visible during development. They are a regression benchmark.
 
 On the original implementation at 194ce80, python experiments/phase13.py qwen2.5:0.5b baseline13.json measured 9/48 intents and macro F1 0.085 on CPU. Model a8b0c5157701. Test with python -m pytest experiments/test_phase13.py. Use a different output filename for subsequent runs.
+
+The development benchmark now records model-only and assisted scores from the same inference. Errors are included in the denominator. The additional phase13_transfer.json contains one paraphrase per intent per language in label order, written after the first rule pass. Use --transfer to evaluate intent only. No tuning on that file was used in the first comparison.

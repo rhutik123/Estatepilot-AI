@@ -27,3 +27,6 @@ Assignment history records every ORM ownership change, including imports. Migrat
 
 Duplicate review is admin-only. PostgreSQL joins nonarchived records with case-insensitive, trimmed equal identifiers. Reviewed pairs are stored by ID, actor and time. Review never merges records.
 Both transports implement Provider.send with a Delivery envelope. The scheduler only constructs simulator deliveries, which omit recipient and template. The disconnected Meta adapter rejects incomplete envelopes and requires an approved template and recipient. Only mock transport is permitted in development.
+
+## Phase 13 qualification
+language.py applies Unicode normalization, contact masking, intent precedence and exact source spans to local model output. Multiple conflicting recognized candidates for a single slot leave it unset. Common place names have explicit matching and other locations can come from model spans. Refusal flags are advisory. The UI displays the decision source. Saving evidence never changes consent or automatically updates the lead.

@@ -2,6 +2,7 @@ import { useState } from "react";
 import { api, pretty, type Row } from "./api";
 type Result = {
   draft?: string;
+  intent_source: "model" | "rule" | "stop";
   facts: Row;
   priority: string;
   reasons: string[];
@@ -55,7 +56,7 @@ export default function Qualification({
         Review inquiry with local AI
       </summary>
       <label>
-        Demo inquiry only
+        Demo inquiry · English, हिंदी, मराठी or Hinglish
         <textarea
           className="border rounded-md p-2 w-full"
           maxLength={1200}
@@ -95,6 +96,19 @@ export default function Qualification({
             {pretty(result.priority)} priority · Review before use
           </strong>
           <p>{result.reasons.join(" · ")}</p>
+          <p>
+            Intent source ·{" "}
+            {result.intent_source === "model"
+              ? "Local model"
+              : result.intent_source === "stop"
+                ? "Contact refusal rule"
+                : "Language rules"}
+          </p>
+          {result.intent_source === "stop" && (
+            <p role="alert">
+              No consent setting was changed. Review this lead’s opt-out status.
+            </p>
+          )}
           {Object.entries(result.facts).map(([k, v]) => (
             <p key={k}>
               {pretty(k)} · {v || "Unknown"}
