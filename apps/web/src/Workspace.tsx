@@ -7,7 +7,7 @@ import Dashboard from "./Dashboard";
 import { ChartColumn } from "lucide-react";
 import Knowledge from "./Knowledge";
 import Transfer from "./Transfer";
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 import {
   Users,
   SlidersHorizontal,
@@ -96,6 +96,7 @@ export default function Workspace({
   );
   const rows = result?.items ?? [];
   const invalidate = () => refresh((v) => v + 1);
+  const lastHash = useRef(hashFor(initial.page, initial.mode));
   function navigate(
     next: Page,
     view: Mode = "list",
@@ -112,13 +113,15 @@ export default function Workspace({
     setOwner("");
     setPriority("");
     setProject("");
-    if (syncHash) {
-      const target = hashFor(next, view);
-      if (window.location.hash !== target) window.location.hash = target;
+    const target = hashFor(next, view);
+    lastHash.current = target;
+    if (syncHash && window.location.hash !== target) {
+      window.location.hash = target;
     }
   }
   useEffect(() => {
     const onHash = () => {
+      if (window.location.hash === lastHash.current) return;
       const next = parseHash();
       navigate(next.page, next.mode, false);
     };
