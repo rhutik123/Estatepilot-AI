@@ -91,3 +91,51 @@ def test_qualification_override_is_isolated(monkeypatch):
     monkeypatch.setenv("OLLAMA_QUALIFICATION_MODEL", "larger")
     assert qualification_provider().config.ollama_chat_model == "larger"
     assert provider().config.ollama_chat_model == "chat"
+
+
+@pytest.mark.parametrize(
+    "message",
+    [
+        "मला पुन्हा मेसेज पाठवू नका",
+        "माझे नाव यादीतून वगळा",
+        "संपर्क करू नये",
+        "मुझे कॉल न करें",
+        "WhatsApp mat karna",
+        "Take me off your list",
+        "Stop messaging now",
+        "Don't text this number",
+    ],
+)
+def test_stop_beats_hot_signals(message):
+    result = qualify(message + ", tomorrow 90 lakh", LocalStub())
+    assert result["intent_source"] == "stop"
+    assert result["priority"] == "normal"
+    assert result["facts"]["intent"] == "other"
+
+
+@pytest.mark.parametrize(
+    "message", ["मला यात स्वारस्य नाही", "अभी दिलचस्पी नहीं है", "No thanks", "Nahi chahiye"]
+)
+def test_declines_are_not_opt_out(message):
+    result = qualify(message + ", tomorrow 90 lakh", LocalStub())
+    assert result["intent_source"] == "decline"
+    assert result["priority"] == "normal"
+
+
+@pytest.mark.parametrize(
+    ("text", "label"),
+    [
+        ("Is there a bus stop near the flats?", "property_inquiry"),
+        ("भेट रद्द करा, नंतर फोन करा", "follow_up_request"),
+        ("चुकीची माहिती का पाठवली?", "complaint"),
+        ("संध्याकाळी बोलता येईल का?", "follow_up_request"),
+        ("दुकानाला सवलत आहे का?", "pricing_inquiry"),
+        ("कार्यालयाचा आराखडा पाठवा", "property_inquiry"),
+        ("प्रत्यक्ष पाहणी करता येईल का?", "site_visit_request"),
+        ("नंतर परत कळवा", "follow_up_request"),
+    ],
+)
+def test_context(text, label):
+    result = qualify(text, LocalStub())
+    assert result["intent_source"] == "rule"
+    assert result["facts"]["intent"] == label

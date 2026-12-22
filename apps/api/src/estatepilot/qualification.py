@@ -56,11 +56,15 @@ def qualify(message: str, llm: LLMProvider, *, refine=False):
         # Reapply safeguards even when the second pass predicts a visit.
         facts, source = resolve(clean, {**facts, "intent": classify(llm, clean)})
     reasons = []
-    if source == "stop":
+    if source in {"stop", "decline"}:
         return {
             "facts": facts,
             "priority": "normal",
-            "reasons": ["Possible contact refusal. Review before any outreach."],
+            "reasons": [
+                "Possible contact refusal. Review before any outreach."
+                if source == "stop"
+                else "Possible decline. Review whether the customer wants to continue."
+            ],
             "intent_source": source,
         }
     if facts["budget"]:

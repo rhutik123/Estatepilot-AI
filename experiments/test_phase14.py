@@ -1,7 +1,7 @@
 from collections import Counter
 
 from phase13 import FIELDS, LABELS, cases, transfer_cases
-from phase14 import InferenceError, cases14, evaluate, metrics
+from phase14 import DATA, InferenceError, cases14, evaluate, metrics
 from synthetic13 import examples
 
 
@@ -29,3 +29,17 @@ def test_failures_are_misses():
     assert result["errors"] == 56
     assert result["stops"] == 8
     assert result["detected"] == result["intent_correct"] == 0
+
+
+def test_unseen_split():
+    rows = cases14(DATA.with_name("phase14_unseen.json"))
+    texts = {r["text"].casefold() for r in rows}
+    assert len(texts) == len(rows) == 32
+    assert texts.isdisjoint(r["text"].casefold() for r in cases14())
+    assert texts.isdisjoint(t.casefold() for _, t, _ in [*cases(), *transfer_cases()])
+    assert texts.isdisjoint(r["text"].casefold() for r in examples())
+    for lang in ("en", "hi", "mr", "hinglish"):
+        group = [r for r in rows if r["lang"] == lang]
+        assert len(group) == 8
+        assert {r["intent"] for r in group} == set(LABELS)
+        assert sum(r["stop"] for r in group) == 2

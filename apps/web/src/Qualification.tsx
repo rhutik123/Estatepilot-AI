@@ -2,7 +2,7 @@ import { useState } from "react";
 import { api, pretty, type Row } from "./api";
 type Result = {
   draft?: string;
-  intent_source: "model" | "rule" | "stop";
+  intent_source: "model" | "rule" | "stop" | "decline";
   facts: Row;
   priority: string;
   reasons: string[];
@@ -102,7 +102,9 @@ export default function Qualification({
               ? "Local model"
               : result.intent_source === "stop"
                 ? "Contact refusal rule"
-                : "Language rules"}
+                : result.intent_source === "decline"
+                  ? "Declined offer rule"
+                  : "Language rules"}
           </p>
           {result.intent_source === "stop" && (
             <p role="alert">

@@ -34,12 +34,27 @@ SLOTS = {
         re.IGNORECASE,
     ),
 }
+# Advisory signals only. A declined offer does not imply a contact opt-out.
 STOP = re.compile(
-    r"\b(?:do not|don't|never|no more)\s+(?:call|contact|message|text)|\b(?:unsubscribe|stop|opt out)\b|(?:call|phone|message) mat|(?:फोन|कॉल|संपर्क|मैसेज)\s*(?:मत|नको|करू नका)|संपर्क न करें",
+    r"\b(?:unsubscribe|opt[ -]?out)\b|^\s*(?:please\s+)?stop\b|"
+    r"\bstop\s+(?:sending|contacting|texting|calling|messaging|messages|calls|updates)\b"
+    r"|\b(?:do not|don['’]t|never|no more|no further)\s+(?:call|contact|message|text|whatsapp|email|updates)"
+    r"|\b(?:remove|delete|drop|take)\s+(?:me|my (?:number|contact))\s+(?:off|from)\b"
+    r"|\b(?:call|phone|message|msg|contact|whatsapp|sms)\s+(?:mat|nako)\b"
+    r"|\b(?:number|contact|list)\b.{0,24}\b(?:hata|nikaal|nikal|delete|kadha)\b"
+    r"|(?:फोन|कॉल|संपर्क|मैसेज|संदेश|मेसेज|एसएमएस|व्हॉट्सअॅप)\s*"
+    r"(?:(?:करू|कर|करना|पाठवू|भेजना|भेजें|पाठवणे)\s*)?(?:मत|नको|नका|नये|बंद|न\s+(?:कर|भेज))"
+    r"|(?:नंबर|क्रमांक|संपर्क|यादी|सूची).{0,24}(?:हटा|निकाल|काढा|वगळा|हटवा)",
+    re.IGNORECASE,
+)
+DECLINE = re.compile(
+    r"\b(?:not interested|no longer interested|no thanks|i['’]ll pass|no interest|interest nahi|nahi lena|nahi chahiye)\b"
+    r"|(?:रस|गरज|इच्छा|स्वारस्य|रुचि|दिलचस्पी|रुची|जरूरत|ज़रूरत)\s*(?:आता |ही )?(?:नाही|नहीं)"
+    r"|(?:विचार|बेत) (?:सोडला|रद्द)|(?:फिलहाल|अभी) नहीं|(?:घर|फ्लॅट|सदनिका) नको",
     re.IGNORECASE,
 )
 NEGATIVE_VISIT = re.compile(
-    r"(?:no|don't want (?:a )?|cancel (?:the )?)\s*(?:site )?(?:visit|tour|viewing)|visit nahi|भेट नको|साइट नहीं",
+    r"(?:no|skip (?:the )?|don't want (?:a )?|cancel (?:the )?)\s*(?:site )?(?:visit|tour|viewing)|visit (?:nahi|cancel)|भेट (?:नको|रद्द)|साइट नहीं",
     re.IGNORECASE,
 )
 
@@ -47,23 +62,23 @@ NEGATIVE_VISIT = re.compile(
 INTENTS = [
     (
         "complaint",
-        r"\b(?:complain\w*|rude|disappointed|unhappy|ignored|missed|awful|unacceptable|upset|shikayat|kharab|bekaar)\b|khush nahi|गलत|शिकायत|खराब|नाराज़|तक्रार|त्रास|दुर्लक्ष|वाईट|उशीर",
+        r"\b(?:complain\w*|rude|disappointed|unhappy|ignored|missed|awful|unacceptable|upset|shikayat|kharab|bekaar)\b|khush nahi|गलत|शिकायत|खराब|नाराज़|चुकीची माहिती|फसवणूक|दिशाभूल|गैरवर्तन|अपमान|असभ्य|बदतमीजी|खोटे आश्वासन|(?:उत्तर|प्रतिसाद|जवाब).{0,16}(?:नाही|नहीं)|galat|dhokha|jawab nahi|conflicting information|nobody responded|no response|misled|misleading|तक्रार|त्रास|दुर्लक्ष|वाईट|उशीर",
     ),
     (
         "site_visit_request",
-        r"\b(?:visit|tour|viewing|walkthrough|in person|dekhna|dikhao)\b|देखना|दिखा|साइट देख|साइट विजिट|पाहायला|बघाय|भेट ठर|दाखवा",
+        r"\b(?:visit|tour|viewing|walkthrough|in person|dekhna|dikhao)\b|देखना|दिखा|साइट देख|साइट विजिट|पाहायला|बघाय|भेट ठर|दाखवा|प्रत्यक्ष (?:पाहणी|भेट)|दाखवू|पाहणी कर|भेट द्याय|walk around|dekh sakte",
     ),
     (
         "follow_up_request",
-        r"\b(?:call|phone|ring|callback|contact|remind\w*|follow[ -]?up|get back|wapas)\b|फोन|कॉल|संपर्क|याद दिला|आठवण",
+        r"\b(?:call|phone|ring|callback|contact|remind\w*|follow[ -]?up|get back|wapas)\b|फोन|कॉल|संपर्क|याद दिला|आठवण|बोलू|बोलता ये|परत कळवा|बात (?:कर|कीजिए)|baat kar|speak to me|reach out",
     ),
     (
         "pricing_inquiry",
-        r"\b(?:prices?|pricing|costs?|rates?|quote|discounts?|charges?|fees?|how much|kitn\w*|bhav)\b|कीमत|किंमत|किती|कितन|रेट|दर |दाम|भाव",
+        r"\b(?:prices?|pricing|costs?|rates?|quote|discounts?|charges?|fees?|how much|kitn\w*|bhav|rebate|payable|final amount|what would i pay)\b|सवलत|खर्च|छूट|कीमत|किंमत|किती|कितन|रेट|दर |दाम|भाव",
     ),
     (
         "property_inquiry",
-        r"\b(?:details?|amenities|floor plans?|looking for|chahiye|want|need|parking|balcon\w*|flats?|apartments?|offices?|shops?|homes?)\b|जानकारी|नक्शा|चाहिए|माहिती|हवे|तपशील",
+        r"\b(?:details?|amenities|floor plans?|looking for|chahiye|want|need|parking|balcon\w*|flats?|apartments?|offices?|shops?|homes?|layout|bhk)\b|जानकारी|नक्शा|चाहिए|माहिती|हवे|तपशील|आराखडा|सदनिका|शोधतोय",
     ),
     (
         "other",
@@ -102,9 +117,9 @@ def resolve(clean, model_facts):
         facts["location"] = None
     blocked = bool(STOP.search(clean))
     source = "model"
-    if blocked:
+    if blocked or DECLINE.search(clean):
         facts["intent"] = "other"
-        source = "stop"
+        source = "stop" if blocked else "decline"
     else:
         for intent, pattern in INTENTS:
             if intent == "site_visit_request" and NEGATIVE_VISIT.search(clean):

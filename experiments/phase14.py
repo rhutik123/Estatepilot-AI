@@ -11,8 +11,8 @@ from phase13 import FIELDS, InferenceError, ModelSettings, Ollama, qualify, scor
 DATA = Path(__file__).with_suffix(".json")
 
 
-def cases14():
-    return json.loads(DATA.read_text(encoding="utf8"))
+def cases14(dataset=DATA):
+    return json.loads(dataset.read_text(encoding="utf8"))
 
 
 def evaluate(model, cases):
@@ -54,12 +54,14 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser()
     parser.add_argument("output")
     parser.add_argument("--model", default="qwen2.5:1.5b")
+    parser.add_argument("--unseen", action="store_true")
     args = parser.parse_args()
     model = Ollama(ModelSettings(ollama_chat_model=args.model))
-    rows = evaluate(model, cases14())
+    dataset = DATA.with_name("phase14_unseen.json") if args.unseen else DATA
+    rows = evaluate(model, cases14(dataset))
     report = {
         "model": args.model,
-        "sha256": hashlib.sha256(DATA.read_text(encoding="utf8").encode()).hexdigest(),
+        "sha256": hashlib.sha256(dataset.read_text(encoding="utf8").encode()).hexdigest(),
         "total": metrics(rows),
         "languages": {
             lang: metrics([r for r in rows if r["lang"] == lang])
