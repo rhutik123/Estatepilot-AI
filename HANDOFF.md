@@ -1,6 +1,18 @@
 # EstatePilot AI handoff
 
-## Current state
+## Phase 13 synthetic qualification and retrieval
+
+Latest tested implementation 7b19272 on local main. Use git log -1 --oneline for the documentation checkpoint. No push. Supersedes earlier service and process notes. Only Ollama, PostgreSQL and Redis were started persistently for this phase. Follow Resume locally below to run the application. WhatsApp stayed simulated and automation disabled.
+
+Changes span experiments/PHASE13.md and accompanying fixtures, scripts and JSON results, API language, intent, inference, qualification, agent and retrieval modules, API tests, web Qualification.tsx, verify.py and environment documentation. No schema or dependency changes. The ignored local .env selects qwen2.5:1.5b for qualification and retains qwen2.5:0.5b for chat. Installation defaults remain opt-in. No fine-tuning this phase.
+
+The 48 regression examples all matched explicit rules. On the 24 developer-visible paraphrases the extra intent pass improved the 1.5B result from 7 to 18 correct. The 0.5B refined run scored 11. No automated action should rely on the suggestions. Synthetic RAG checks cover source pages, project isolation, rejected claims and multilingual queries over English text.
+
+With the virtual environment active, python verify.py --beat --restore passed migrations, 63 Python tests, disposable restore, two Node tests, Vite build and three browser tests. After limiting visit priority to rule evidence, 21 focused tests and Ruff passed, then python verify.py --backend passed 62 with one optional sustained Beat test skipped.
+
+Next freeze fresh synthetic paraphrases and gold spans before changing rules. Focus on Marathi complaints, declines and callback versus visit confusion. Run both tags with the commands in experiments/PHASE13.md. Broader OCR and authorized document testing remain open. Keep real messages disabled.
+
+## Historical pre-Phase 13 state
 Last verified implementation commit `286eea4310b2310f9483a71f123f7889cc801fb2`. Started from d7d4268. Run `git status --short --branch` and `git log -1 --oneline` for the current documentation checkpoint. Local main only. Read AGENTS.md, MASTER_SPEC.md, docs/ARCHITECTURE.md, docs/PHASE_1.md, ARCHITECTURE.md and TASKS.md. Keep WhatsApp in simulator mode and all data synthetic. No deployment or real sends.
 
 The local PostgreSQL volume was upgraded in place to aeefc821ffc0. The existing 18 demo leads have 18 backfilled ownership records. Docker services, Vite and the refreshed Uvicorn API were running at handoff. Health through http://127.0.0.1:5173/api/v1/health returned ok. API launcher PID 11156 and Vite PID 8508 were observed on this PC. Verify process ownership again before stopping anything. Test workers were temporary. Persistent workers and Beat are not running. AUTOMATION_ENABLED remains false.
