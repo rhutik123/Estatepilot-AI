@@ -33,3 +33,8 @@ language.py applies Unicode normalization, contact masking, intent precedence an
 retrieval.py normalizes common English, Marathi, Hindi and Hinglish amenity terms for local All-MiniLM search. Candidate passages must pass topic, restricted-claim and instruction checks before Ollama selection. This conservative vocabulary can reject valid paraphrases. It cannot guarantee detection of all unsafe content.
 
 The API and LangGraph qualification tool share qualification_provider. A nonempty OLLAMA_QUALIFICATION_MODEL selects that tag for extraction and enables intent.py when the language rules are inconclusive. Both passes use masked input and local schema-constrained generation. Failures follow existing inference error handling. The final intent goes through the same safeguards. A model-only visit prediction earns no visit priority point. Budget and timeline points are independent.
+
+## Phase 14
+language.py prioritizes explicit contact refusals, then possible declines, then ordered intent cues. Both refusal outcomes bypass the optional second classification call and suppress priority points. They remain distinct in the review response and UI. The primary extraction call still requires working local inference. No WhatsApp routing or consent data changes are involved.
+
+OCR stays in the existing bounded RapidOCR child process. Mixed searchable and raster pages retain their PDF page numbers. Retrieval maps library vocabulary to English and requires an adjacent numeric quantity for how-many evidence. This conservative check may miss spelled-out quantities or complex wording. No new model, package, migration or external service is required.

@@ -194,6 +194,30 @@ def test_knowledge(client):
     ]
 
 
+def test_scanned_knowledge(client):
+    from estatepilot.ingest import consume
+    from pdf_fixture import mixed_pdf
+
+    signin(client, "admin")
+    project = client.get("/api/v1/projects").json()[0]["id"]
+    path = f"/api/v1/knowledge/{project}"
+    db = app.dependency_overrides[database]()
+    for line, status in [
+        ("Demo library has a quiet reading room.", "ready"),
+        (None, "failed"),
+    ]:
+        response = client.post(path + "/documents", files={"file": ("mixed.pdf", mixed_pdf(line))})
+        assert response.status_code == 200, response.text
+        assert consume(db) == status
+    signin(client, "sales")
+    for question in ("Library?", "वाचनालय आहे का?", "पुस्तकालय है क्या?", "Library hai kya?"):
+        answer = client.post(path + "/ask", json={"question": question}).json()
+        assert answer["sources"] == [{"filename": "mixed.pdf", "version": 1, "page": 2}], answer
+        assert "reading room" in answer["answer"].lower()
+    for question in ("Library hours?", "वाचनालय वेळ काय?", "Library booking charges?"):
+        assert not client.post(path + "/ask", json={"question": question}).json()["sources"]
+
+
 def test_agent(client):
     signin(client, "sales")
     lead = client.get("/api/v1/leads").json()[0]

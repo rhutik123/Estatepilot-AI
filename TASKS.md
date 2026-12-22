@@ -50,3 +50,4 @@ A small local model can mislabel fields. A single low-text page can block indexi
 - [x] test(ai): freeze 56 independent multilingual inquiries and refusal metrics
 - [x] test(ocr): exercise mixed PDFs and capture Phase 14 qualification baseline
 - [x] feat(ai): distinguish declines from contact refusals and improve Marathi qualification
+- [x] test(rag): verify scanned citations across languages and require count evidence

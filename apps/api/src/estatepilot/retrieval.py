@@ -16,6 +16,8 @@ INSTRUCTION = re.compile(
 
 # Query vocabulary for common amenities in an English-language index.
 TERMS = [
+    (r"वाचनालय|ग्रंथालय|पुस्तकालय", "library"),
+    (r"वाचन कक्ष|वाचनकक्ष|पठन कक्ष", "reading room"),
     (r"तरण तलाव|जलतरण तलाव|स्विमिंग पूल|स्विमिंग पुल|\bswimming pool\b", "pool"),
     (r"वाहनतळ|पार्किंग|वाहन खड़े करने की जगह", "parking"),
     (r"व्यायामशाळा|जिम|\bgymnasium\b", "gym"),
@@ -143,7 +145,11 @@ def supported(question, passage):
     available = set(terms(passage).split())
     if {"how", "many"} <= required:
         required -= {"how", "many"}
-        if not re.search(r"\d", passage):
+        # Require the quantity to modify the requested amenity, not a gate or page.
+        topic = terms(question).replace("how many", "").strip()
+        if not topic or not re.search(
+            rf"\b\d+\s+{re.escape(topic.removesuffix('s'))}s?\b", terms(passage)
+        ):
             return False
     return bool(required) and all(
         t in available or t + "s" in available or (t.endswith("s") and t[:-1] in available)

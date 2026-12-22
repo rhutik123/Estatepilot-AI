@@ -54,3 +54,15 @@ def test_missing_detail():
     assert not supported("Pool hours?", "Demo swimming pool for residents")
     assert not supported("How many lifts?", "Lifts near the lobby")
     assert SENSITIVE.search("Booking charges")
+
+
+def test_number_must_describe_requested_amenity():
+    assert not supported("How many lifts?", "Demo lifts near gate 7.")
+    assert not supported("How many lifts?", "Demo tower has 2 gates and lifts.")
+    assert supported("How many lifts?", "Demo tower has 3 lifts.")
+    assert supported("किती लिफ्ट आहेत?", "Demo tower has 3 lifts.")
+
+
+def test_library_glossary():
+    assert supported("वाचनालय आहे का?", "Demo library near the lobby.")
+    assert not supported("वाचन कक्ष आहे का?", "Demo meeting room near library.")

@@ -66,3 +66,4 @@ dcaebde parent. Qwen 1.5B scored 18/24 vs 11/24 for 0.5B. Simulator full verific
 4ed6061 parent. Phase 14 dataset checks passed 2 tests. No Phase 13 exact overlaps. Next — measure local Qwen before changing application code.
 0c9d86c parent. 8 passed covering mixed scans, manual review and evaluation. Baseline 36/56, Marathi 7/14, stops 0/8. Next improve refusal signals.
 4c8b77b parent. 35 focused tests and build passed. Development intents 56/56, stops 8/8. Fresh 32 inquiries frozen with 3 split tests passed. Next evaluate without tuning.
+9cb22b3 parent. Full simulator suite with Beat and restore passed 95 Python, 2 Node, Vite and 3 browser checks. Next record independent scores.
