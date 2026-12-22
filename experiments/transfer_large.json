@@ -1,0 +1,319 @@
+{
+  "model": "qwen2.5:1.5b",
+  "total": {
+    "cases": 24,
+    "intent_correct": 7,
+    "macro_f1": 0.26296296296296295,
+    "classes": {
+      "property_inquiry": {
+        "precision": 0.4,
+        "recall": 0.5,
+        "f1": 0.4444444444444444
+      },
+      "pricing_inquiry": {
+        "precision": 1.0,
+        "recall": 0.25,
+        "f1": 0.4
+      },
+      "site_visit_request": {
+        "precision": 0.3333333333333333,
+        "recall": 0.5,
+        "f1": 0.4
+      },
+      "complaint": {
+        "precision": 0.25,
+        "recall": 0.5,
+        "f1": 0.3333333333333333
+      },
+      "follow_up_request": {
+        "precision": 0.0,
+        "recall": 0.0,
+        "f1": 0.0
+      },
+      "other": {
+        "precision": 0.0,
+        "recall": 0.0,
+        "f1": 0.0
+      }
+    },
+    "slots": {},
+    "errors": 0,
+    "median_ms": 2750.0
+  },
+  "model_only": {
+    "cases": 24,
+    "intent_correct": 8,
+    "macro_f1": 0.2935897435897436,
+    "classes": {
+      "property_inquiry": {
+        "precision": 0.5,
+        "recall": 0.5,
+        "f1": 0.5
+      },
+      "pricing_inquiry": {
+        "precision": 1.0,
+        "recall": 0.25,
+        "f1": 0.4
+      },
+      "site_visit_request": {
+        "precision": 0.3333333333333333,
+        "recall": 0.5,
+        "f1": 0.4
+      },
+      "complaint": {
+        "precision": 0.3333333333333333,
+        "recall": 0.75,
+        "f1": 0.46153846153846156
+      },
+      "follow_up_request": {
+        "precision": 0.0,
+        "recall": 0.0,
+        "f1": 0.0
+      },
+      "other": {
+        "precision": 0.0,
+        "recall": 0.0,
+        "f1": 0.0
+      }
+    },
+    "slots": {},
+    "errors": 0,
+    "median_ms": 2750.0
+  },
+  "languages": {
+    "en": {
+      "cases": 6,
+      "intent_correct": 2,
+      "macro_f1": 0.25,
+      "classes": {
+        "property_inquiry": {
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0
+        },
+        "pricing_inquiry": {
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0
+        },
+        "site_visit_request": {
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0
+        },
+        "complaint": {
+          "precision": 0.3333333333333333,
+          "recall": 1.0,
+          "f1": 0.5
+        },
+        "follow_up_request": {
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0
+        },
+        "other": {
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0
+        }
+      },
+      "slots": {},
+      "errors": 0,
+      "median_ms": 2805.0
+    },
+    "hi": {
+      "cases": 6,
+      "intent_correct": 3,
+      "macro_f1": 0.4166666666666667,
+      "classes": {
+        "property_inquiry": {
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0
+        },
+        "pricing_inquiry": {
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0
+        },
+        "site_visit_request": {
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0
+        },
+        "complaint": {
+          "precision": 0.3333333333333333,
+          "recall": 1.0,
+          "f1": 0.5
+        },
+        "follow_up_request": {
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0
+        },
+        "other": {
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0
+        }
+      },
+      "slots": {},
+      "errors": 0,
+      "median_ms": 2968.5
+    },
+    "hinglish": {
+      "cases": 6,
+      "intent_correct": 1,
+      "macro_f1": 0.08333333333333333,
+      "classes": {
+        "property_inquiry": {
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0
+        },
+        "pricing_inquiry": {
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0
+        },
+        "site_visit_request": {
+          "precision": 0.3333333333333333,
+          "recall": 1.0,
+          "f1": 0.5
+        },
+        "complaint": {
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0
+        },
+        "follow_up_request": {
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0
+        },
+        "other": {
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0
+        }
+      },
+      "slots": {},
+      "errors": 0,
+      "median_ms": 2297.0
+    },
+    "mr": {
+      "cases": 6,
+      "intent_correct": 1,
+      "macro_f1": 0.06666666666666667,
+      "classes": {
+        "property_inquiry": {
+          "precision": 0.25,
+          "recall": 1.0,
+          "f1": 0.4
+        },
+        "pricing_inquiry": {
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0
+        },
+        "site_visit_request": {
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0
+        },
+        "complaint": {
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0
+        },
+        "follow_up_request": {
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0
+        },
+        "other": {
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0
+        }
+      },
+      "slots": {},
+      "errors": 0,
+      "median_ms": 3140.5
+    }
+  },
+  "predictions": [
+    {
+      "intent": "site_visit_request"
+    },
+    {
+      "intent": "pricing_inquiry"
+    },
+    {
+      "intent": "complaint"
+    },
+    {
+      "intent": "complaint"
+    },
+    {
+      "intent": "complaint"
+    },
+    {
+      "intent": "site_visit_request"
+    },
+    {
+      "intent": "property_inquiry"
+    },
+    {
+      "intent": "complaint"
+    },
+    {
+      "intent": "site_visit_request"
+    },
+    {
+      "intent": "complaint"
+    },
+    {
+      "intent": "other"
+    },
+    {
+      "intent": "complaint"
+    },
+    {
+      "intent": "property_inquiry"
+    },
+    {
+      "intent": "complaint"
+    },
+    {
+      "intent": "property_inquiry"
+    },
+    {
+      "intent": "property_inquiry"
+    },
+    {
+      "intent": "other"
+    },
+    {
+      "intent": "property_inquiry"
+    },
+    {
+      "intent": "other"
+    },
+    {
+      "intent": "site_visit_request"
+    },
+    {
+      "intent": "site_visit_request"
+    },
+    {
+      "intent": "other"
+    },
+    {
+      "intent": "site_visit_request"
+    },
+    {
+      "intent": "complaint"
+    }
+  ]
+}
