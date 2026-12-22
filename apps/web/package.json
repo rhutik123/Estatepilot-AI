@@ -9,8 +9,10 @@
   },
   "dependencies": {
     "lucide-react": "1.94.0",
+    "lucide-vue-next": "1.0.0",
     "react": "19.3.1",
-    "react-dom": "19.3.1"
+    "react-dom": "19.3.1",
+    "vue": "3.5.48"
   },
   "devDependencies": {
     "@playwright/test": "1.66.1",
@@ -18,9 +20,11 @@
     "@types/react": "19.3.4",
     "@types/react-dom": "19.3.0",
     "@vitejs/plugin-react": "6.3.1",
+    "@vitejs/plugin-vue": "6.1.2",
     "prettier": "3.10.3",
     "tailwindcss": "4.3.5",
     "typescript": "7.1.2",
-    "vite": "8.4.5"
+    "vite": "8.4.5",
+    "vue-tsc": "3.4.4"
   }
 }
