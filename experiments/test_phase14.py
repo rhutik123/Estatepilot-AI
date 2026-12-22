@@ -51,3 +51,19 @@ def test_post_evaluation_refusal_regression():
 
     for row in cases14() + cases14(DATA.with_name("phase14_unseen.json")):
         assert bool(STOP.search(clean_text(row["text"]))) == row["stop"]
+
+
+def test_phase15():
+    rows = cases14(DATA.with_name("phase15.json"))
+    prior = cases14() + cases14(DATA.with_name("phase14_unseen.json"))
+    texts = {r["text"].casefold() for r in rows}
+    assert len(rows) == len(texts) == 32
+    assert texts.isdisjoint(r["text"].casefold() for r in prior)
+    assert texts.isdisjoint(t.casefold() for _, t, _ in [*cases(), *transfer_cases()])
+    assert texts.isdisjoint(r["text"].casefold() for r in examples())
+    for row in rows:
+        assert all(row[k] is None or row[k] in row["text"] for k in FIELDS)
+    for lang in ["en", "hi", "mr", "hinglish"]:
+        group = [r for r in rows if r["lang"] == lang]
+        assert len(group) == 8
+        assert {r["intent"] for r in group} == set(LABELS)

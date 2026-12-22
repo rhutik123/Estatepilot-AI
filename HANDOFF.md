@@ -80,3 +80,4 @@ dcaebde parent. Qwen 1.5B scored 18/24 vs 11/24 for 0.5B. Simulator full verific
 4c8b77b parent. 35 focused tests and build passed. Development intents 56/56, stops 8/8. Fresh 32 inquiries frozen with 3 split tests passed. Next evaluate without tuning.
 9cb22b3 parent. Full simulator suite with Beat and restore passed 95 Python, 2 Node, Vite and 3 browser checks. Next record independent scores.
 03cebc8 parent. Independent 28/32 intents and 4/8 stops. Subsequent rule regression 16/16 stops. Backend 103 passed with optional sustained Beat skipped. Next handoff.
+bdeca0c parent. 32 new inquiries across four languages. Five evaluation tests passed. Next baseline and scan fixtures.

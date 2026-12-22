@@ -11,3 +11,4 @@ Development Marathi improved from 7/14 to 14/14. Independent synthetic evaluatio
 python verify.py --beat --restore passed 95 Python tests, two Node tests, the Vite build, three browser tests, migration checks, sustained Beat and disposable restore. After the promotion change python verify.py --backend passed 103 with one optional Beat skip. Ruff passed on changed Python files. Mixed English scans retained page citations for four query languages after a failed replacement. No native Devanagari OCR claim.
 
 Next freeze fresh multilingual cases for indirect refusals, false alarms, ambiguous dates and fabricated locations before tuning. Measure stop recall separately from intent, then benchmark native-script scan quality on synthetic fixtures with manually verified transcriptions. No real customer material or messaging authorized.
+bdeca0c parent. 32 new inquiries across four languages. Five evaluation tests passed. Next baseline and scan fixtures.

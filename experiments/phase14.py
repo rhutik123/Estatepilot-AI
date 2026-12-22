@@ -54,10 +54,14 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser()
     parser.add_argument("output")
     parser.add_argument("--model", default="qwen2.5:1.5b")
-    parser.add_argument("--unseen", action="store_true")
+    split = parser.add_mutually_exclusive_group()
+    split.add_argument("--unseen", action="store_true")
+    split.add_argument("--phase15", action="store_true")
     args = parser.parse_args()
     model = Ollama(ModelSettings(ollama_chat_model=args.model))
     dataset = DATA.with_name("phase14_unseen.json") if args.unseen else DATA
+    if args.phase15:
+        dataset = DATA.with_name("phase15.json")
     rows = evaluate(model, cases14(dataset))
     report = {
         "model": args.model,
