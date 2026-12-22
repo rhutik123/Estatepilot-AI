@@ -1,0 +1,73 @@
+"""Evaluate frozen synthetic inquiries without changing application state."""
+
+import argparse
+import hashlib
+import json
+import time
+from pathlib import Path
+
+from phase13 import FIELDS, InferenceError, ModelSettings, Ollama, qualify, score
+
+DATA = Path(__file__).with_suffix(".json")
+
+
+def cases14():
+    return json.loads(DATA.read_text(encoding="utf8"))
+
+
+def evaluate(model, cases):
+    rows = []
+    for case in cases:
+        started = time.monotonic()
+        expected = {key: case[key] for key in ["intent", *FIELDS]}
+        predicted = {}
+        stopped = False
+        try:
+            result = qualify(case["text"], model, refine=True)
+            predicted = {key: result["facts"][key] for key in expected}
+            stopped = result["intent_source"] == "stop"
+        except InferenceError:
+            pass
+        rows.append(
+            dict(
+                lang=case["lang"],
+                expected=expected,
+                predicted=predicted,
+                stop=case["stop"],
+                flag=stopped,
+                ms=round(1000 * (time.monotonic() - started)),
+            )
+        )
+    return rows
+
+
+def metrics(rows):
+    return {
+        **score(rows),
+        "stops": sum(r["stop"] for r in rows),
+        "detected": sum(r["stop"] and r["flag"] for r in rows),
+        "false_alarms": sum(not r["stop"] and r["flag"] for r in rows),
+    }
+
+
+if __name__ == "__main__":
+    parser = argparse.ArgumentParser()
+    parser.add_argument("output")
+    parser.add_argument("--model", default="qwen2.5:1.5b")
+    args = parser.parse_args()
+    model = Ollama(ModelSettings(ollama_chat_model=args.model))
+    rows = evaluate(model, cases14())
+    report = {
+        "model": args.model,
+        "sha256": hashlib.sha256(DATA.read_text(encoding="utf8").encode()).hexdigest(),
+        "total": metrics(rows),
+        "languages": {
+            lang: metrics([r for r in rows if r["lang"] == lang])
+            for lang in sorted({r["lang"] for r in rows})
+        },
+        "predictions": [[r["predicted"], r["flag"]] for r in rows],
+    }
+    DATA.with_name(args.output).write_text(
+        json.dumps(report, indent=2, ensure_ascii=False), encoding="utf8"
+    )
+    print(report["total"])

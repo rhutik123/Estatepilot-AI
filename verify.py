@@ -88,6 +88,7 @@ def verify():
             "pytest",
             "apps/api/tests",
             "experiments/test_phase13.py",
+            "experiments/test_phase14.py",
             "-q",
             "--tb=short",
         )

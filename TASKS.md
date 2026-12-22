@@ -47,3 +47,4 @@ A small local model can mislabel fields. A single low-text page can block indexi
 - [x] feat(rag): verify multilingual evidence and reject unsupported brochure details
 - [x] test(ai): compare local Qwen sizes and isolate multilingual intent classification
 - [x] feat(ai): refine uncertain multilingual intent with a separate local qualification model
+- [x] test(ai): freeze 56 independent multilingual inquiries and refusal metrics
