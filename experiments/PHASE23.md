@@ -35,3 +35,18 @@ All three real brochures are **image-only print PDFs** between **19.76 MB and 35
    - Real brochures contain booking phone numbers and email addresses. Review policy in `docs/RETENTION_POLICY.md` §4 before exposing raw RAG excerpts to external channels.
 4. **Decorative/low-contrast typography:**
    - Do **not** rely on OCR for legal identifiers such as MahaRERA registration numbers or unit prices — keep structured DB fields as source of truth and verify RERA numbers manually.
+
+## 4. Follow-up fix verified (`ocr.py` Devanagari ratio gate)
+
+Added `_has_meaningful_devanagari(text, min_ratio=0.15)` in `apps/api/src/estatepilot/ocr.py` so stray border glyphs in English brochures fall through to `RapidOCR` while genuine Marathi/Hindi pages continue using Tesseract (`MeanTextConf() >= 75`).
+
+| Brochure / Page | Before (chars / words) | After (chars / words) |
+|---|---:|---:|
+| Sai Saraswati p. 1 | 175 / 21 | **910 / 122** |
+| Sai Saraswati p. 2 | 847 / 143 | **1,347 / 151** |
+| Audumber CHS p. 1 | 229 / 40 | **800 / 109** |
+| Audumber CHS p. 2 | 0 / 0 (dropped) | **1,698 / 243** |
+
+- `apps/api/tests/test_ocr.py`: **9 passed** (including native Marathi & Hindi synthetic scans and stray-artifact gate test).
+- `OLLAMA_QUALIFICATION_MODEL=qwen2.5:1.5b` enabled in local ignored `.env`.
+- Remaining gap: 5 MB upload cap still blocks raw 20–36 MB print PDFs unless compressed or raised.

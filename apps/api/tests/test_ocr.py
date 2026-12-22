@@ -51,3 +51,12 @@ def test_ocr_failure_is_reviewable(monkeypatch, response):
 def test_native_ocr(lang, reference):
     parts = isolated_pages(native_pdf(lang))
     assert parts[1] == [2, reference]
+
+
+def test_devanagari_gate_ignores_stray_artifacts():
+    from estatepilot.ocr import _has_meaningful_devanagari
+
+    assert not _has_meaningful_devanagari("Amenities Vitrified Flooring Kitchen Platform हल र")
+    assert not _has_meaningful_devanagari("Pure English brochure text")
+    assert _has_meaningful_devanagari("वाचनालय मुख्य प्रवेशद्वाराजवळ आहे")
+    assert _has_meaningful_devanagari("Project Info पुस्तकालय मुख्य प्रवेश द्वार")

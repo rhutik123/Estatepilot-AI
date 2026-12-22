@@ -39,7 +39,7 @@ MASTER_SPEC.md sections 4 and 9 define the full scope. Checks below describe spe
 - [x] 20 Hash URL routing, paginated/filtered audit log and per-user in-app notifications.
 - [x] 21 Production Dockerfiles, Compose topology, GitHub Actions CI, backup scripts and deployment runbook.
 - [x] 22 Admin privacy/retention endpoints, archived-lead anonymization, composite scale indexes and 5k-lead synthetic benchmark.
-- [~] 23 Draft retention policy (`docs/RETENTION_POLICY.md`), real-brochure OCR evaluation (`experiments/PHASE23.md`), and `qwen2.5:1.5b` pull. Follow-up OCR gate fix pending approval.
+- [x] 23 Draft retention policy (`docs/RETENTION_POLICY.md`), real-brochure OCR evaluation (`experiments/PHASE23.md`), Devanagari ratio gate fix, and `qwen2.5:1.5b` enabled locally.
 - [ ] Privacy, retention, backup and CI review in docs/LOCAL_READINESS.md. Production retention policy and sustained load tests remain open.
 - [x] Expand ML evaluation beyond the 12 synthetic held-out examples.
 

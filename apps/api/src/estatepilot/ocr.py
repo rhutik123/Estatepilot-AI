@@ -11,6 +11,14 @@ from dotenv import dotenv_values
 from rapidocr_onnxruntime import RapidOCR
 
 
+def _has_meaningful_devanagari(text: str, min_ratio: float = 0.15) -> bool:
+    dev = len(re.findall(r"[\u0900-\u097f]", text))
+    if not dev:
+        return False
+    letters = dev + len(re.findall(r"[A-Za-z]", text))
+    return dev / max(1, letters) >= min_ratio
+
+
 def recognize(raw, numbers):
     packs = os.getenv("ESTATEPILOT_TESSDATA") or dotenv_values().get("ESTATEPILOT_TESSDATA")
     result = {}
@@ -32,7 +40,7 @@ def recognize(raw, numbers):
                 if native:
                     native.SetImage(bitmap.to_pil())
                     text = native.GetUTF8Text()
-                    if re.search(r"[\u0900-\u097f]", text):
+                    if _has_meaningful_devanagari(text):
                         result[str(number)] = text if native.MeanTextConf() >= 75 else ""
                         continue
                 if engine is None:
