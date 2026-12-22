@@ -25,7 +25,11 @@ def client(monkeypatch):
     monkeypatch.setitem(guard.limits, key, guard.limits[login])
     monkeypatch.setitem(guard.windows, key, deque())
     monkeypatch.setattr(
-        guard, "shared_allowed", lambda path, cache: shared(key if path == login else path, cache)
+        guard,
+        "shared_allowed",
+        lambda path, cache, client_key=None: shared(
+            key if path == login else path, cache, client_key
+        ),
     )
 
     with engine().connect() as conn:
