@@ -31,3 +31,7 @@ These development cases were visible when changing the rules. A separate 16-case
 experiments/render15.ps1 draws synthetic Marathi and Hindi pages using Windows Nirmala UI. The committed raster images are placed on the second page of separate PDFs with a searchable first page. No OCR input includes the reference transcription. The OCR tests compare every recognized word against the original text after whitespace normalization. The scanned pages both matched exactly. Retrieval uses the original page content for quotes. Tests check native and English library questions, exact filename, version and page, absent hours and cross-project isolation.
 
 The sample is limited to one clean rendering per language. It does not establish performance on unfamiliar fonts, stamps, columns, skew, blur, compression or handwriting. The optional packs are from [Tesseract fast data 4.1.0](https://github.com/tesseract-ocr/tessdata_fast/tree/4.1.0). Setup verifies the downloaded files by SHA-256.
+
+## Post-change evaluation
+
+transfer15.json records 15/16 correct intents, 6/8 locations and 9/12 timelines, without spurious locations or timelines. All four conflicting date pairs stayed unset. The missing locations were औरंगाबाद and भोपाल. Missing spans were “in a fortnight”, “पुढील महिन्यात” and “Ek mahine baad”. One indirect request to talk was labelled other. No inference failures occurred. Only three intent classes appear here, so the six-class macro F1 includes three absent classes and should not be compared with the development score. No rules were changed after this run.

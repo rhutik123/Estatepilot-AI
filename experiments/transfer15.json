@@ -1,0 +1,488 @@
+{
+  "model": "qwen2.5:1.5b",
+  "sha256": "70fdf653980f72cae5f256d4fc3d6ad22243ca7a61df0855f26dda43c3408baa",
+  "total": {
+    "cases": 16,
+    "intent_correct": 15,
+    "macro_f1": 0.4888888888888889,
+    "classes": {
+      "property_inquiry": {
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0
+      },
+      "pricing_inquiry": {
+        "precision": 0.0,
+        "recall": 0.0,
+        "f1": 0.0
+      },
+      "site_visit_request": {
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0
+      },
+      "complaint": {
+        "precision": 0.0,
+        "recall": 0.0,
+        "f1": 0.0
+      },
+      "follow_up_request": {
+        "precision": 1.0,
+        "recall": 0.875,
+        "f1": 0.9333333333333333
+      },
+      "other": {
+        "precision": 0.0,
+        "recall": 0.0,
+        "f1": 0.0
+      }
+    },
+    "slots": {
+      "location": {
+        "present": 8,
+        "correct_present": 6,
+        "spurious": 0
+      },
+      "budget": {
+        "present": 0,
+        "correct_present": 0,
+        "spurious": 0
+      },
+      "configuration": {
+        "present": 0,
+        "correct_present": 0,
+        "spurious": 0
+      },
+      "timeline": {
+        "present": 12,
+        "correct_present": 9,
+        "spurious": 0
+      }
+    },
+    "errors": 0,
+    "median_ms": 2484.5,
+    "stops": 0,
+    "detected": 0,
+    "false_alarms": 0
+  },
+  "languages": {
+    "en": {
+      "cases": 4,
+      "intent_correct": 3,
+      "macro_f1": 0.4444444444444444,
+      "classes": {
+        "property_inquiry": {
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0
+        },
+        "pricing_inquiry": {
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0
+        },
+        "site_visit_request": {
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0
+        },
+        "complaint": {
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0
+        },
+        "follow_up_request": {
+          "precision": 1.0,
+          "recall": 0.5,
+          "f1": 0.6666666666666666
+        },
+        "other": {
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0
+        }
+      },
+      "slots": {
+        "location": {
+          "present": 2,
+          "correct_present": 2,
+          "spurious": 0
+        },
+        "budget": {
+          "present": 0,
+          "correct_present": 0,
+          "spurious": 0
+        },
+        "configuration": {
+          "present": 0,
+          "correct_present": 0,
+          "spurious": 0
+        },
+        "timeline": {
+          "present": 3,
+          "correct_present": 2,
+          "spurious": 0
+        }
+      },
+      "errors": 0,
+      "median_ms": 2890.5,
+      "stops": 0,
+      "detected": 0,
+      "false_alarms": 0
+    },
+    "hi": {
+      "cases": 4,
+      "intent_correct": 4,
+      "macro_f1": 0.5,
+      "classes": {
+        "property_inquiry": {
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0
+        },
+        "pricing_inquiry": {
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0
+        },
+        "site_visit_request": {
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0
+        },
+        "complaint": {
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0
+        },
+        "follow_up_request": {
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0
+        },
+        "other": {
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0
+        }
+      },
+      "slots": {
+        "location": {
+          "present": 2,
+          "correct_present": 1,
+          "spurious": 0
+        },
+        "budget": {
+          "present": 0,
+          "correct_present": 0,
+          "spurious": 0
+        },
+        "configuration": {
+          "present": 0,
+          "correct_present": 0,
+          "spurious": 0
+        },
+        "timeline": {
+          "present": 3,
+          "correct_present": 3,
+          "spurious": 0
+        }
+      },
+      "errors": 0,
+      "median_ms": 2359.0,
+      "stops": 0,
+      "detected": 0,
+      "false_alarms": 0
+    },
+    "hinglish": {
+      "cases": 4,
+      "intent_correct": 4,
+      "macro_f1": 0.5,
+      "classes": {
+        "property_inquiry": {
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0
+        },
+        "pricing_inquiry": {
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0
+        },
+        "site_visit_request": {
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0
+        },
+        "complaint": {
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0
+        },
+        "follow_up_request": {
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0
+        },
+        "other": {
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0
+        }
+      },
+      "slots": {
+        "location": {
+          "present": 2,
+          "correct_present": 2,
+          "spurious": 0
+        },
+        "budget": {
+          "present": 0,
+          "correct_present": 0,
+          "spurious": 0
+        },
+        "configuration": {
+          "present": 0,
+          "correct_present": 0,
+          "spurious": 0
+        },
+        "timeline": {
+          "present": 3,
+          "correct_present": 2,
+          "spurious": 0
+        }
+      },
+      "errors": 0,
+      "median_ms": 2336.0,
+      "stops": 0,
+      "detected": 0,
+      "false_alarms": 0
+    },
+    "mr": {
+      "cases": 4,
+      "intent_correct": 4,
+      "macro_f1": 0.5,
+      "classes": {
+        "property_inquiry": {
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0
+        },
+        "pricing_inquiry": {
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0
+        },
+        "site_visit_request": {
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0
+        },
+        "complaint": {
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0
+        },
+        "follow_up_request": {
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0
+        },
+        "other": {
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0
+        }
+      },
+      "slots": {
+        "location": {
+          "present": 2,
+          "correct_present": 1,
+          "spurious": 0
+        },
+        "budget": {
+          "present": 0,
+          "correct_present": 0,
+          "spurious": 0
+        },
+        "configuration": {
+          "present": 0,
+          "correct_present": 0,
+          "spurious": 0
+        },
+        "timeline": {
+          "present": 3,
+          "correct_present": 2,
+          "spurious": 0
+        }
+      },
+      "errors": 0,
+      "median_ms": 2640.5,
+      "stops": 0,
+      "detected": 0,
+      "false_alarms": 0
+    }
+  },
+  "predictions": [
+    [
+      {
+        "intent": "property_inquiry",
+        "location": "Powai",
+        "budget": null,
+        "configuration": null,
+        "timeline": "next year"
+      },
+      false
+    ],
+    [
+      {
+        "intent": "site_visit_request",
+        "location": "Surat",
+        "budget": null,
+        "configuration": null,
+        "timeline": "this weekend"
+      },
+      false
+    ],
+    [
+      {
+        "intent": "follow_up_request",
+        "location": null,
+        "budget": null,
+        "configuration": null,
+        "timeline": null
+      },
+      false
+    ],
+    [
+      {
+        "intent": "other",
+        "location": null,
+        "budget": null,
+        "configuration": null,
+        "timeline": null
+      },
+      false
+    ],
+    [
+      {
+        "intent": "property_inquiry",
+        "location": null,
+        "budget": null,
+        "configuration": null,
+        "timeline": "दोन आठवड्यांत"
+      },
+      false
+    ],
+    [
+      {
+        "intent": "site_visit_request",
+        "location": "अंधेरी",
+        "budget": null,
+        "configuration": null,
+        "timeline": "सोमवारी"
+      },
+      false
+    ],
+    [
+      {
+        "intent": "follow_up_request",
+        "location": null,
+        "budget": null,
+        "configuration": null,
+        "timeline": null
+      },
+      false
+    ],
+    [
+      {
+        "intent": "follow_up_request",
+        "location": null,
+        "budget": null,
+        "configuration": null,
+        "timeline": null
+      },
+      false
+    ],
+    [
+      {
+        "intent": "property_inquiry",
+        "location": null,
+        "budget": null,
+        "configuration": null,
+        "timeline": "अगले महीने"
+      },
+      false
+    ],
+    [
+      {
+        "intent": "site_visit_request",
+        "location": "अंधेरी",
+        "budget": null,
+        "configuration": null,
+        "timeline": "बुधवार"
+      },
+      false
+    ],
+    [
+      {
+        "intent": "follow_up_request",
+        "location": null,
+        "budget": null,
+        "configuration": null,
+        "timeline": "दो हफ्ते बाद"
+      },
+      false
+    ],
+    [
+      {
+        "intent": "follow_up_request",
+        "location": null,
+        "budget": null,
+        "configuration": null,
+        "timeline": null
+      },
+      false
+    ],
+    [
+      {
+        "intent": "property_inquiry",
+        "location": "Goregaon",
+        "budget": null,
+        "configuration": null,
+        "timeline": "next week"
+      },
+      false
+    ],
+    [
+      {
+        "intent": "site_visit_request",
+        "location": "Mulund",
+        "budget": null,
+        "configuration": null,
+        "timeline": "this Sunday"
+      },
+      false
+    ],
+    [
+      {
+        "intent": "follow_up_request",
+        "location": null,
+        "budget": null,
+        "configuration": null,
+        "timeline": null
+      },
+      false
+    ],
+    [
+      {
+        "intent": "follow_up_request",
+        "location": null,
+        "budget": null,
+        "configuration": null,
+        "timeline": null
+      },
+      false
+    ]
+  ]
+}

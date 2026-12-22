@@ -1,6 +1,16 @@
 # EstatePilot AI handoff
 
-## Phase 14 synthetic evaluation and scanned retrieval
+## Phase 15 multilingual extraction and scanned retrieval
+
+Latest tested implementation 3aa631a on local main. Use git log -1 --oneline for the current documentation checkpoint. No push. Keep WhatsApp simulated and automation disabled. Use Resume locally in HANDOFF.md and the optional OCR section in README.md. This PC has tesserocr 2.13.0 in the project venv, checksum-verified packs under .venv/tessdata and ESTATEPILOT_TESSDATA in ignored .env. Restart ingestion workers to pick it up. Existing native documents need re-indexing.
+
+Changed API language, OCR, knowledge and retrieval modules, tests and fixtures, experiments/phase14.py and Phase 15 data, setup scripts, verify.py, optional dependency lock and docs. No migrations or training. Exact location and timeline spans improved on 32 development cases. Fresh 16-case transfer at fixed rules got 6/8 locations, 9/12 timelines and 15/16 intents. See experiments/PHASE15.md for commands and caveats.
+
+python verify.py --beat --restore passed 119 Python tests with both native scans, two Node tests, Vite build, three browser tests, sustained Beat and restore. The initial run hit shared login throttling in two CRM tests. Tests now use distinct time windows with an explicit 429 assertion. Production limits are unchanged. Six experiment tests also passed separately including the new split. Ruff, pip check and git diff --check passed.
+
+Next freeze independent cases for unfamiliar locations and written durations before tuning further. Expand OCR fixtures with additional fonts, degraded scans and multi-column layouts. No real brochures or customer data used. OCR accuracy on those inputs is unknown.
+
+## Historical Phase 14 synthetic evaluation and scanned retrieval
 
 Latest tested implementation b683f3b on local main. Use git log -1 --oneline for the documentation checkpoint. No push. Keep WhatsApp simulated, automation disabled and data synthetic. Local Docker services were restarted. See HANDOFF.md under Resume locally for API and web commands. No new model weights, schema changes or dependencies.
 

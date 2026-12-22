@@ -20,8 +20,11 @@ MASTER_SPEC.md sections 4 and 9 define the full scope. Checks below describe spe
 
 - [x] 14 Synthetic evaluation, refusal review, mixed OCR and multilingual scanned page citations
 
+- [x] 15 Multilingual spans, fresh evaluation, native Hindi and Marathi OCR and retrieval
+
 ## Open and partially implemented
-- [ ] Collect a new blind synthetic split after the promotion rule fix. Check location false positives and native-script OCR. See experiments/PHASE14.md.
+- [ ] Expand unseen place and duration coverage and test degraded native scans. See experiments/PHASE15.md.
+- [x] Collect a new blind synthetic split after the promotion rule fix. Check location false positives and native-script OCR. See experiments/PHASE14.md.
 - [x] Freeze new independent multilingual cases for indirect refusals, complaints, callback confusion and ambiguous spans. See experiments/PHASE13.md.
 - [x] Expand assignment history and user lifecycle management. No customer PII authorized.
 - [x] Review duplicate candidates. Authorized lead archive and paused restore implemented.
