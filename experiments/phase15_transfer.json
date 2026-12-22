@@ -1,0 +1,18 @@
+[
+{"lang":"en","text":"Any offices around Powai for next year?","intent":"property_inquiry","stop":false,"location":"Powai","timeline":"next year","budget":null,"configuration":null},
+{"lang":"en","text":"Show me the place in Surat this weekend.","intent":"site_visit_request","stop":false,"location":"Surat","timeline":"this weekend","budget":null,"configuration":null},
+{"lang":"en","text":"Ring me in a fortnight","intent":"follow_up_request","stop":false,"location":null,"timeline":"in a fortnight","budget":null,"configuration":null},
+{"lang":"en","text":"Can we talk Friday or Saturday?","intent":"follow_up_request","stop":false,"location":null,"timeline":null,"budget":null,"configuration":null},
+{"lang":"mr","text":"औरंगाबाद येथे दोन आठवड्यांत घर हवे","intent":"property_inquiry","stop":false,"location":"औरंगाबाद","timeline":"दोन आठवड्यांत","budget":null,"configuration":null},
+{"lang":"mr","text":"सोमवारी अंधेरी येथे प्रत्यक्ष पाहणी करायची आहे","intent":"site_visit_request","stop":false,"location":"अंधेरी","timeline":"सोमवारी","budget":null,"configuration":null},
+{"lang":"mr","text":"पुढील महिन्यात फोन करा","intent":"follow_up_request","stop":false,"location":null,"timeline":"पुढील महिन्यात","budget":null,"configuration":null},
+{"lang":"mr","text":"शनिवारी किंवा रविवारी बोलूया","intent":"follow_up_request","stop":false,"location":null,"timeline":null,"budget":null,"configuration":null},
+{"lang":"hi","text":"भोपाल में अगले महीने दुकान चाहिए","intent":"property_inquiry","stop":false,"location":"भोपाल","timeline":"अगले महीने","budget":null,"configuration":null},
+{"lang":"hi","text":"बुधवार को अंधेरी में घर दिखाओ","intent":"site_visit_request","stop":false,"location":"अंधेरी","timeline":"बुधवार","budget":null,"configuration":null},
+{"lang":"hi","text":"दो हफ्ते बाद संपर्क करें","intent":"follow_up_request","stop":false,"location":null,"timeline":"दो हफ्ते बाद","budget":null,"configuration":null},
+{"lang":"hi","text":"गुरुवार या शुक्रवार को फोन करना","intent":"follow_up_request","stop":false,"location":null,"timeline":null,"budget":null,"configuration":null},
+{"lang":"hinglish","text":"Goregaon mein office chahiye next week","intent":"property_inquiry","stop":false,"location":"Goregaon","timeline":"next week","budget":null,"configuration":null},
+{"lang":"hinglish","text":"Mulund site visit this Sunday","intent":"site_visit_request","stop":false,"location":"Mulund","timeline":"this Sunday","budget":null,"configuration":null},
+{"lang":"hinglish","text":"Ek mahine baad call karna","intent":"follow_up_request","stop":false,"location":null,"timeline":"Ek mahine baad","budget":null,"configuration":null},
+{"lang":"hinglish","text":"Aaj ya kal ring karo","intent":"follow_up_request","stop":false,"location":null,"timeline":null,"budget":null,"configuration":null}
+]

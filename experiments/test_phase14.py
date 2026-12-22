@@ -67,3 +67,16 @@ def test_phase15():
         group = [r for r in rows if r["lang"] == lang]
         assert len(group) == 8
         assert {r["intent"] for r in group} == set(LABELS)
+
+
+def test_phase15_transfer():
+    rows = cases14(DATA.with_name("phase15_transfer.json"))
+    texts = {r["text"].casefold() for r in rows}
+    assert len(rows) == len(texts) == 16
+    for name in ("phase14.json", "phase14_unseen.json", "phase15.json"):
+        assert texts.isdisjoint(r["text"].casefold() for r in cases14(DATA.with_name(name)))
+    assert texts.isdisjoint(t.casefold() for _, t, _ in [*cases(), *transfer_cases()])
+    assert texts.isdisjoint(r["text"].casefold() for r in examples())
+    for row in rows:
+        assert all(row[k] is None or row[k] in row["text"] for k in FIELDS)
+    assert Counter(r["lang"] for r in rows) == dict.fromkeys(["en", "mr", "hi", "hinglish"], 4)

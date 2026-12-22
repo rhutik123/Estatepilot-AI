@@ -57,11 +57,14 @@ if __name__ == "__main__":
     split = parser.add_mutually_exclusive_group()
     split.add_argument("--unseen", action="store_true")
     split.add_argument("--phase15", action="store_true")
+    split.add_argument("--transfer15", action="store_true")
     args = parser.parse_args()
     model = Ollama(ModelSettings(ollama_chat_model=args.model))
     dataset = DATA.with_name("phase14_unseen.json") if args.unseen else DATA
     if args.phase15:
         dataset = DATA.with_name("phase15.json")
+    if args.transfer15:
+        dataset = DATA.with_name("phase15_transfer.json")
     rows = evaluate(model, cases14(dataset))
     report = {
         "model": args.model,
