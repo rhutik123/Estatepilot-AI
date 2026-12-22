@@ -165,3 +165,33 @@ def test_stop_promotions(message):
 )
 def test_promotion_without_contact_refusal(message):
     assert qualify(message, LocalStub())["intent_source"] != "stop"
+
+
+@pytest.mark.parametrize(
+    ("query", "location", "timeline"),
+    [
+        ("Visit Powai this Tuesday", "Powai", "this Tuesday"),
+        ("Andheri or Mulund on 12 June 2027", None, "12 June 2027"),
+        ("अंधेरी येथे चार दिवसांत घर हवे", "अंधेरी", "चार दिवसांत"),
+        ("बुधवारी किंवा गुरुवारी फोन करा", None, None),
+        ("हिंजवडी मध्ये घर दाखवा", "हिंजवडी", None),
+        ("कल्याण में २ हफ्ते बाद मिलें", "कल्याण", "२ हफ्ते बाद"),
+        ("Contact after lunch", None, None),
+        ("Pune mein 3 din baad Pune visit", "Pune", "3 din baad"),
+    ],
+)
+def test_exact_places_and_dates(query, location, timeline):
+    facts = qualify(query, LocalStub())["facts"]
+    assert (facts["location"], facts["timeline"]) == (location, timeline)
+
+
+def test_unknown_place_requires_context():
+    stub = LocalStub().generate("", Facts).model_dump()
+    for text, place, expected in [
+        ("Your brochure is unclear", "brochure", None),
+        ("Looking for homes in Surat", "Surat", "Surat"),
+        ("Call in 2 weeks", "2 weeks", None),
+        ("घर इंदूर येथे हवे", "इंदूर", "इंदूर"),
+    ]:
+        facts, _ = resolve(text, {**stub, "location": place})
+        assert facts["location"] == expected

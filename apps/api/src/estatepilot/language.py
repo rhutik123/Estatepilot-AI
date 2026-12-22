@@ -6,8 +6,8 @@ import unicodedata
 CONTACT = re.compile(r"\S+@\S+|(?<!\d)\+?\d(?:[\s().-]*\d){9,}(?!\d)")
 PLACES = re.compile(
     r"(?<!\w)(?:Navi Mumbai|Mumbai|Pune|Thane|Nashik|Nagpur|Baner|Kharadi|Wakad|Dadar|Vashi|"
-    r"Panvel|Kothrud|Aundh|Kalyan|Pimpri|Delhi|Bengaluru|Hyderabad|Noida|Jaipur|Goa)(?!\w)"
-    r"|नवी मुंबई|मुंबई|पुणे|पुण्यात|ठाणे|नाशिक|नागपूर|बाणेर|खराडी|वाकड|दादर|वाशी|पनवेल|कोथरूड|औंध|कल्याण|पिंपरी|दिल्ली",
+    r"Hinj[ae]wadi|Dombivli|Andheri|Kolhapur|Borivali|Goregaon|Mulund|Powai|Chinchwad|Panvel|Kothrud|Aundh|Kalyan|Pimpri|Delhi|Bengaluru|Hyderabad|Noida|Jaipur|Goa)(?!\w)"
+    r"|नवी मुंबई|कोल्हापूर|अंधेरी|बोरिवली|डोंबिवली|हिंजवडी|नासिक|मुंबई|पुणे|पुण्यात|ठाणे|नाशिक|नागपूर|बाणेर|खराडी|वाकड|दादर|वाशी|पनवेल|कोथरूड|औंध|कल्याण|पिंपरी|दिल्ली",
     re.IGNORECASE,
 )
 AMOUNT = r"\d+(?:[,.]\d+)*"
@@ -22,7 +22,15 @@ SLOTS = {
         re.IGNORECASE,
     ),
     "timeline": re.compile(
-        r"\b(?:next (?:week|month|year)|today|tomorrow|within \d+ (?:days?|weeks?|months?)|kal|aaj|baad mei?n)\b|अगले (?:हफ्ते|महीने)|पुढच्या (?:आठवड्यात|महिन्यात)|उद्या|आज|बाद में|नंतर|(?<!\w)कल(?!\w)",
+        r"\b(?:(?:next |this )?(?:monday|tuesday|wednesday|thursday|friday|saturday|sunday|weekend)"
+        r"|(?:next|this) (?:week|month|year)|today|tomorrow|(?:in|within) \d+ (?:days?|weeks?|months?|years?)"
+        r"|(?:0?[1-9]|[12][0-9]|3[01]) (?:january|february|march|april|may|june|july|august|september|october|november|december)(?: \d{4})?"
+        r"|\d+ (?:din|hafte?|mahine?) (?:ke )?baad|kal|aaj|parso[n]?|baad mei?n)\b"
+        r"|अगले (?:हफ्ते|महीने)|पुढच्या (?:आठवड्यात|महिन्यात)"
+        r"|(?:\d+|एक|दोन|तीन|चार|सहा) (?:दिवस|आठवड|महिन|वर्ष)(?:ांत|्‍यांत|्यांत|्‍यात|्यात|ात|ांनंतर)"
+        r"|(?:\d+|एक|दो|तीन|चार|छह) (?:दिन|हफ्ते|महीने|साल) (?:के )?बाद"
+        r"|(?:सोम|मंगल|मंगळ|बुध|गुरु|गुरू|शुक्र|शनि|रवि)वार(?:ी)?"
+        r"|उद्या|परवा|परसों|बाद में|नंतर|(?<![\w\u0900-\u0963])(?:कल|आज)(?![\w\u0900-\u0963])",
         re.IGNORECASE,
     ),
     "property_type": re.compile(
@@ -111,14 +119,29 @@ def resolve(clean, model_facts):
             if len(matches) == 1
             else (facts[name] if not matches and name == "purpose" else None)
         )
-    places = list(PLACES.finditer(clean))
+    # Keep exact spans. Repeating a place is not an alternative location.
+    places = {m[0].casefold(): m[0] for m in PLACES.finditer(clean)}
     if places:
-        facts["location"] = places[0][0] if len(places) == 1 else None
-    elif facts["location"] and (
-        any(re.search(p, facts["location"]) for p in SLOTS.values())
-        or any(re.search(p, facts["location"], re.IGNORECASE) for _, p in INTENTS)
-    ):
-        facts["location"] = None
+        facts["location"] = next(iter(places.values())) if len(places) == 1 else None
+    elif place := facts["location"]:
+        # Require a locative cue before trusting an unfamiliar model span.
+        anchored = re.search(
+            r"(?:\b(?:in|near|around|at)\s+"
+            + re.escape(place)
+            + r"(?!\w)|"
+            + re.escape(place)
+            + r"\s+(?:mein|me\b|में|येथे|मध्ये|जवळ|परिसरात))",
+            clean,
+            re.IGNORECASE,
+        )
+        if (
+            (not anchored and clean.strip(" ?.!,") != place)
+            or re.search(r"\d", place)
+            or not re.search(r"[a-zA-Z\u0900-\u097f]", place)
+            or any(p.search(place) for p in SLOTS.values())
+            or any(re.search(p, place, re.IGNORECASE) for _, p in INTENTS)
+        ):
+            facts["location"] = None
     blocked = bool(STOP.search(clean))
     source = "model"
     if blocked or DECLINE.search(clean):
