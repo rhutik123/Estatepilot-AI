@@ -12,6 +12,12 @@ export default function Team({ refresh }: { refresh: () => void }) {
   const [pairs, setPairs] = useState<{ pair: Row[]; matches: string[] }[]>([]);
   const [accounts, setAccounts] = useState<(Row & { active: boolean })[]>([]);
   const [archived, setArchived] = useState<Row[]>([]);
+  const [privacy, setPrivacy] = useState<{
+    expired_sessions: number;
+    old_read_notifications: number;
+    anonymizable_leads: number;
+  }>();
+  const [purgeMsg, setPurgeMsg] = useState("");
   async function loadAudit(offset = auditOffset, entity = auditEntity, action = auditAction) {
     const params = new URLSearchParams({
       offset: String(offset),
@@ -56,6 +62,8 @@ export default function Team({ refresh }: { refresh: () => void }) {
             setPairs(await api("duplicates"));
             setAccounts(await api("accounts"));
             setArchived(await api<Row[]>("leads/archived"));
+            setPrivacy(await api("privacy/status"));
+            setPurgeMsg("");
             setAuditOffset(0);
             await loadAudit(0, auditEntity, auditAction);
           } catch (e) {
@@ -168,8 +176,8 @@ export default function Team({ refresh }: { refresh: () => void }) {
         ))}
         <h3>Archived leads</h3>
         {archived.map((a) => (
-          <p key={a.id}>
-            {a.name}
+          <p key={a.id} className="flex items-center gap-2">
+            <span>{a.name}</span>
             <button
               disabled={busy}
               className="quiet"
@@ -177,8 +185,69 @@ export default function Team({ refresh }: { refresh: () => void }) {
             >
               Restore paused
             </button>
+            {!String(a.name).startsWith("Anonymized Lead ") && (
+              <button
+                disabled={busy}
+                className="quiet"
+                onClick={() => {
+                  if (
+                    !confirm(
+                      "Permanently scrub PII for this archived lead? Aggregate analytics remain.",
+                    )
+                  )
+                    return;
+                  void (async () => {
+                    setBusy(true);
+                    try {
+                      await api("privacy/leads/" + a.id + "/anonymize", {});
+                      setArchived(await api<Row[]>("leads/archived"));
+                      setPrivacy(await api("privacy/status"));
+                    } catch (e) {
+                      setError((e as Error).message);
+                    } finally {
+                      setBusy(false);
+                    }
+                  })();
+                }}
+              >
+                Anonymize PII
+              </button>
+            )}
           </p>
         ))}
+        <h3>Privacy & retention</h3>
+        {privacy && (
+          <div className="my-2 text-sm space-y-1">
+            <p>
+              Expired sessions: {privacy.expired_sessions} · Old read
+              notifications (90d+): {privacy.old_read_notifications} ·
+              Anonymizable archived leads: {privacy.anonymizable_leads}
+            </p>
+            <button
+              className="quiet"
+              disabled={busy}
+              onClick={async () => {
+                setBusy(true);
+                try {
+                  const res = await api<{
+                    expired_sessions: number;
+                    old_read_notifications: number;
+                  }>("privacy/purge", { dry_run: true, notification_days: 90 });
+                  setPurgeMsg(
+                    `Dry run: would purge ${res.expired_sessions} expired sessions and ${res.old_read_notifications} old read notifications.`,
+                  );
+                } catch (e) {
+                  setError((e as Error).message);
+                } finally {
+                  setBusy(false);
+                }
+              }}
+            >
+              Preview retention purge
+            </button>
+            {purgeMsg && <p role="status">{purgeMsg}</p>}
+          </div>
+        )}
         <h3>Audit log</h3>
         <div className="flex flex-wrap gap-2 my-2">
           <select

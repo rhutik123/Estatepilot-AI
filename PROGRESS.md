@@ -1,5 +1,12 @@
 # EstatePilot progress
 
+## Phase 22 privacy, retention, anonymization and scale benchmark
+
+- Added admin-only `privacy.py` router (`/api/v1/privacy/status`, `/api/v1/privacy/purge` with `dry_run=true` default, and `/api/v1/privacy/leads/{id}/anonymize` for archived leads only with audit logging).
+- Added composite indexes in `e02200000001_scale_indexes.py` (`leads`, `followup_tasks`, `audit_logs`, `notifications`) and mirrored them in `models.py`. Dev DB backed up before upgrading.
+- Added Privacy & retention controls and archived-lead anonymization button in `Team.tsx`.
+- Added `apps/api/tests/test_privacy.py` and `experiments/scale_bench.py` (observed 5k-lead/10k-task results recorded in `experiments/PHASE22.md`).
+
 ## Phase 21 deployment packaging, CI and recovery runbook
 
 - Added `infra/Dockerfile.api`, `infra/Dockerfile.web`, `infra/nginx.conf` (redacted access logs, security headers, `/api/` proxy), and `docker-compose.prod.yml` (internal-only network for PostgreSQL, Redis and Ollama; single Beat scheduler).

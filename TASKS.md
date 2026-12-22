@@ -38,6 +38,7 @@ MASTER_SPEC.md sections 4 and 9 define the full scope. Checks below describe spe
 - [x] 19 Readiness endpoint, per-IP rate limiting, security headers, configurable hosts, minor fixes and doc sync.
 - [x] 20 Hash URL routing, paginated/filtered audit log and per-user in-app notifications.
 - [x] 21 Production Dockerfiles, Compose topology, GitHub Actions CI, backup scripts and deployment runbook.
+- [x] 22 Admin privacy/retention endpoints, archived-lead anonymization, composite scale indexes and 5k-lead synthetic benchmark.
 - [ ] Privacy, retention, backup and CI review in docs/LOCAL_READINESS.md. Production retention policy and sustained load tests remain open.
 - [x] Expand ML evaluation beyond the 12 synthetic held-out examples.
 

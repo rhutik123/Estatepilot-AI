@@ -109,6 +109,7 @@ class Lead(Record):
         CheckConstraint(
             "stage in ('new','contacted','qualified','site_visit_scheduled','negotiation','won','lost','nurture')"
         ),
+        Index("ix_leads_active_stage_created", "archived", "stage", "created_at"),
     )
 
 
@@ -178,6 +179,7 @@ class Task(Record):
     step_index: Mapped[int] = col(server_default="0")
     __table_args__ = (
         Index("ix_task_sequence_order", "lead_id", "sequence_id", "step_index", "status"),
+        Index("ix_tasks_status_due", "status", "due"),
     )
     __tablename__ = "followup_tasks"
     lead_id: Mapped[UUID] = col(ForeignKey("leads.id"), index=True)
@@ -218,6 +220,7 @@ class Audit(Record):
     action: Mapped[str]
     entity: Mapped[str]
     record_id: Mapped[UUID | None]
+    __table_args__ = (Index("ix_audit_entity_action_created", "entity", "action", "created_at"),)
 
 
 class Assignment(Record):
@@ -286,4 +289,7 @@ class Notification(Record):
     link_id: Mapped[UUID | None]
     read_at: Mapped[datetime | None] = col(index=True)
     dedupe_key: Mapped[str] = col(unique=True)
+    __table_args__ = (
+        Index("ix_notifications_user_read_created", "user_id", "read_at", "created_at"),
+    )
 
