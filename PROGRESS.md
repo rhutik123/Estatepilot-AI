@@ -1,5 +1,11 @@
 # EstatePilot progress
 
+## Phase 23 retention policy draft, real-brochure OCR evaluation and qwen2.5:1.5b
+
+- Drafted `docs/RETENTION_POLICY.md` (pending owner/legal approval; no automatic purge enabled).
+- Pulled `qwen2.5:1.5b` into local Ollama.
+- Evaluated `estatepilot.ocr.recognize()` read-only on three real brochures (19.76–35.95 MB, image-only); raw PDFs and phone numbers excluded from git. Findings and recommended OCR gate fix recorded in `experiments/PHASE23.md`.
+
 ## Phase 22 privacy, retention, anonymization and scale benchmark
 
 - Added admin-only `privacy.py` router (`/api/v1/privacy/status`, `/api/v1/privacy/purge` with `dry_run=true` default, and `/api/v1/privacy/leads/{id}/anonymize` for archived leads only with audit logging).
