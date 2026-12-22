@@ -4,7 +4,7 @@ import {
   Radio,
   RefreshCw,
 } from "lucide-react";
-import Reports from "./Reports";
+import ReportsBridge from "./ReportsBridge";
 import "./reports.css";
 import { dayRange } from "./metrics";
 import { useState, useEffect } from "react";
@@ -135,7 +135,7 @@ export default function Dashboard({
         )}
       </div>
       {tab !== "live" ? (
-        <Reports
+        <ReportsBridge
           admin={admin}
           owner={owner}
           project={project}
