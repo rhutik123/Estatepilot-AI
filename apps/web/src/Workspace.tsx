@@ -1,23 +1,19 @@
 import {
-  ArrowUpDown,
   BarChart3,
   Building2,
   CalendarCheck,
   Columns3,
   Database,
-  History,
-  LayoutDashboard,
+  Home,
   List,
   LogOut,
   Menu,
+  MoreHorizontal,
   PanelLeftClose,
   PanelLeftOpen,
-  Pencil,
-  Phone,
   Plus,
   Search,
   Settings as SettingsIcon,
-  SlidersHorizontal,
   Users,
   X,
 } from "lucide-react";
@@ -25,20 +21,20 @@ import { useEffect, useRef, useState } from "react";
 import { api, money, pretty, type Profile, type Row } from "./api";
 import { Board, Pager, Select, Tasks, type Context } from "./Daily";
 import Dashboard from "./Dashboard";
-import Editor, { stages } from "./Editor";
+import Editor from "./Editor";
 import { Brand } from "./Identity";
 import LeadDetails from "./LeadDetails";
 import Notifications from "./Notifications";
 import Properties from "./Properties";
 import ReportsBridge from "./ReportsBridge";
 import "./reports.css";
-import { Avatar, Due, Finder, StageShortcuts } from "./Sales";
+import { Avatar, Due, Finder } from "./Sales";
 import Settings from "./Settings";
 import Transfer from "./Transfer";
 import { useList } from "./useList";
 
 type Route =
-  | "dashboard"
+  | "home"
   | "leads"
   | "properties"
   | "followups"
@@ -47,13 +43,14 @@ type Route =
 
 function parseHash(): Route {
   const key = window.location.hash.replace(/^#\/?/, "").trim();
-  if (key === "overview" || key === "dashboard") return "dashboard";
+  if (key === "home" || key === "overview" || key === "dashboard") return "home";
   if (key === "tasks" || key === "followups") return "followups";
   if (key === "properties" || key === "projects" || key === "units")
     return "properties";
   if (key === "reports") return "reports";
   if (key === "settings") return "settings";
-  return "leads";
+  if (key === "leads" || key === "pipeline") return "leads";
+  return "home";
 }
 
 function hashFor(route: Route) {
@@ -61,13 +58,22 @@ function hashFor(route: Route) {
 }
 
 const routeTitles: Record<Route, string> = {
-  dashboard: "Dashboard",
+  home: "Home",
   leads: "Leads",
   properties: "Properties",
   followups: "Follow-ups",
   reports: "Reports",
   settings: "Settings",
 };
+
+const leadQueues: { id: string; label: string; stage: string }[] = [
+  { id: "all", label: "All leads", stage: "" },
+  { id: "new", label: "New inquiries", stage: "new" },
+  { id: "interested", label: "Interested", stage: "qualified" },
+  { id: "visits", label: "Site visits", stage: "site_visit_scheduled" },
+  { id: "negotiation", label: "Negotiating", stage: "negotiation" },
+  { id: "won", label: "Converted", stage: "won" },
+];
 
 export default function Workspace({
   user,
@@ -79,7 +85,7 @@ export default function Workspace({
   const admin = user.role === "admin";
   const [route, setRoute] = useState<Route>(() => {
     const initial = parseHash();
-    return initial === "settings" && !admin ? "dashboard" : initial;
+    return initial === "settings" && !admin ? "home" : initial;
   });
   const [collapsed, setCollapsed] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
@@ -94,17 +100,14 @@ export default function Workspace({
   const [stageFilter, setStageFilter] = useState("");
   const [projectFilter, setProjectFilter] = useState("");
   const [ownerFilter, setOwnerFilter] = useState("");
-  const [priorityFilter, setPriorityFilter] = useState("");
-  const [sort, setSort] = useState("");
   const [index, setIndex] = useState(0);
-  const [expanded, setExpanded] = useState(false);
   const [edit, setEdit] = useState<{ page: string; row: Row }>();
 
   const lastHash = useRef(hashFor(route));
   const invalidate = () => refresh((v) => v + 1);
 
   function navigate(next: Route, syncHash = true) {
-    const safeNext = next === "settings" && !admin ? "dashboard" : next;
+    const safeNext = next === "settings" && !admin ? "home" : next;
     window.scrollTo(0, 0);
     setMobileOpen(false);
     setSelectedLead(undefined);
@@ -145,40 +148,27 @@ export default function Workspace({
 
   const filters = {
     q,
-    sort,
     state: stageFilter,
     project: projectFilter || null,
     owner: ownerFilter || null,
-    priority: priorityFilter || null,
   };
   const { result, error: listError } = useList(
     route === "leads" && leadView === "list" && !selectedLead
       ? "work/browse/leads"
       : "",
-    { ...filters, offset: index },
+    { ...filters, offset: index, limit: 12 },
     revision,
   );
   const rows = result?.items ?? [];
-  const narrowed = Boolean(q || projectFilter || ownerFilter || priorityFilter);
-
-  function clearFilters(stage = "") {
-    setStageFilter(stage);
-    setProjectFilter("");
-    setOwnerFilter("");
-    setPriorityFilter("");
-    setQ("");
-    setIndex(0);
-  }
+  const hasFilters = Boolean(q || projectFilter || ownerFilter);
 
   const primaryNav: { id: Route; label: string; icon: typeof Users }[] = [
-    { id: "dashboard", label: "Dashboard", icon: LayoutDashboard },
+    { id: "home", label: "Home", icon: Home },
     { id: "leads", label: "Leads", icon: Users },
     { id: "properties", label: "Properties", icon: Building2 },
     { id: "followups", label: "Follow-ups", icon: CalendarCheck },
     { id: "reports", label: "Reports", icon: BarChart3 },
   ];
-
-  const leadColumns = ["name", "stage", "project", "budget", "next_followup"];
 
   return (
     <div
@@ -232,9 +222,7 @@ export default function Workspace({
 
           {admin && (
             <>
-              <div className="ep-nav-label ep-hide-collapsed">
-                Administration
-              </div>
+              <div className="ep-nav-label ep-hide-collapsed">Admin</div>
               <button
                 className="ep-nav-item"
                 title="Settings"
@@ -320,14 +308,17 @@ export default function Workspace({
           )}
           {!data && !error && <p role="status">Loading workspace…</p>}
 
-          {data && route === "dashboard" && (
+          {data && route === "home" && (
             <Dashboard
               data={data}
               admin={admin}
+              username={user.username}
               workspaceRevision={revision}
-              onNavigate={(target) =>
-                navigate(target === "tasks" ? "followups" : target)
-              }
+              onNavigate={(target) => navigate(target)}
+              onOpenLead={(lead) => {
+                navigate("leads");
+                setSelectedLead(lead);
+              }}
               onAddLead={() => setEdit({ page: "leads", row: {} })}
             />
           )}
@@ -349,34 +340,29 @@ export default function Workspace({
           )}
 
           {data && route === "leads" && !selectedLead && (
-            <div className="flex flex-col gap-5">
+            <div className="flex flex-col gap-4">
               <div className="ep-page-head">
                 <div>
                   <h1>Leads</h1>
                   <p>
-                    Manage customer inquiries, track progress, and schedule
-                    follow-ups.
+                    See who needs a call, understand what they want, and track
+                    their progress.
                   </p>
                 </div>
                 <div className="ep-actions">
-                  <div className="ep-tabs" role="tablist" aria-label="View mode">
-                    <button
-                      role="tab"
-                      aria-selected={leadView === "list"}
-                      onClick={() => setLeadView("list")}
-                    >
-                      <List size={15} /> List
-                    </button>
-                    <button
-                      role="tab"
-                      aria-selected={leadView === "board"}
-                      onClick={() => setLeadView("board")}
-                    >
-                      <Columns3 size={15} /> Board
-                    </button>
-                  </div>
-                  {admin && leadView === "list" && (
-                    <Transfer page="leads" filters={filters} reload={reload} />
+                  {admin && (
+                    <details className="ux-menu">
+                      <summary>
+                        <MoreHorizontal size={15} /> More
+                      </summary>
+                      <div className="ux-menu-panel p-2">
+                        <Transfer
+                          page="leads"
+                          filters={filters}
+                          reload={reload}
+                        />
+                      </div>
+                    </details>
                   )}
                   <button onClick={() => setEdit({ page: "leads", row: {} })}>
                     <Plus size={16} /> Add lead
@@ -384,95 +370,100 @@ export default function Workspace({
                 </div>
               </div>
 
-              {leadView === "list" && (
-                <StageShortcuts
-                  revision={revision}
-                  active={narrowed ? "filtered" : stageFilter}
-                  select={clearFilters}
-                />
-              )}
-
-              <section className="ep-card">
-                <div className="tools" data-expanded={expanded}>
-                  <label>
-                    <Search size={16} />
-                    <input
-                      type="search"
-                      maxLength={100}
-                      aria-label="Search leads"
-                      placeholder="Search name, phone or project"
-                      value={q}
-                      onChange={(e) => {
-                        setQ(e.target.value);
-                        setIndex(0);
-                      }}
-                    />
-                  </label>
+              {/* Simple workflow views */}
+              <div
+                className="ux-tabs"
+                role="tablist"
+                aria-label="Lead views"
+              >
+                {leadQueues.map((tab) => (
                   <button
-                    className="quiet moreFilters"
-                    aria-expanded={expanded}
-                    onClick={() => setExpanded(!expanded)}
-                  >
-                    <SlidersHorizontal size={16} />
-                    Filters
-                    {projectFilter || ownerFilter || priorityFilter ? " •" : ""}
-                  </button>
-                  <div className="extraFilters">
-                    <Select
-                      label="All projects"
-                      options={data.projects}
-                      value={projectFilter}
-                      change={(v) => {
-                        setProjectFilter(v);
-                        setIndex(0);
-                      }}
-                    />
-                    {admin && (
-                      <Select
-                        label="All salespeople"
-                        options={data.owners}
-                        value={ownerFilter}
-                        change={(v) => {
-                          setOwnerFilter(v);
-                          setIndex(0);
-                        }}
-                      />
-                    )}
-                    <Select
-                      label="All priorities"
-                      options={["high", "medium", "normal"]}
-                      value={priorityFilter}
-                      change={(v) => {
-                        setPriorityFilter(v);
-                        setIndex(0);
-                      }}
-                    />
-                  </div>
-                  <select
-                    aria-label="Filter stage"
-                    value={stageFilter}
-                    onChange={(e) => {
-                      setStageFilter(e.target.value);
+                    key={tab.id}
+                    role="tab"
+                    aria-selected={
+                      leadView === "list" && stageFilter === tab.stage
+                    }
+                    onClick={() => {
+                      setLeadView("list");
+                      setStageFilter(tab.stage);
                       setIndex(0);
                     }}
                   >
-                    <option value="">All statuses</option>
-                    {stages.map((s) => (
-                      <option key={s} value={s}>
-                        {pretty(s)}
-                      </option>
-                    ))}
-                  </select>
-                  {(narrowed || stageFilter) && (
-                    <button
-                      className="quiet reset"
-                      onClick={() => clearFilters()}
-                    >
-                      Clear filters
-                    </button>
-                  )}
-                </div>
+                    {tab.label}
+                  </button>
+                ))}
+                <button
+                  role="tab"
+                  className="ml-auto"
+                  aria-selected={leadView === "board"}
+                  onClick={() => setLeadView("board")}
+                >
+                  <Columns3 size={14} className="inline mr-1" /> Board
+                </button>
+                {leadView === "board" && (
+                  <button
+                    className="ux-link-btn subtle"
+                    onClick={() => setLeadView("list")}
+                  >
+                    <List size={14} /> List
+                  </button>
+                )}
+              </div>
 
+              {/* Clean search & narrow filters */}
+              <div className="flex flex-wrap items-center gap-2">
+                <label className="flex items-center gap-2 bg-white border border-slate-200 rounded-lg px-3 py-1.5 flex-1 min-w-[220px] max-w-[360px]">
+                  <Search size={15} className="text-slate-400" />
+                  <input
+                    type="search"
+                    maxLength={100}
+                    aria-label="Search leads"
+                    placeholder="Search customer name or phone"
+                    value={q}
+                    onChange={(e) => {
+                      setQ(e.target.value);
+                      setIndex(0);
+                    }}
+                    className="border-0 outline-none text-sm bg-transparent p-0 w-full"
+                  />
+                </label>
+                <Select
+                  label="All projects"
+                  options={data.projects}
+                  value={projectFilter}
+                  change={(v) => {
+                    setProjectFilter(v);
+                    setIndex(0);
+                  }}
+                />
+                {admin && (
+                  <Select
+                    label="All salespeople"
+                    options={data.owners}
+                    value={ownerFilter}
+                    change={(v) => {
+                      setOwnerFilter(v);
+                      setIndex(0);
+                    }}
+                  />
+                )}
+                {(hasFilters || stageFilter) && (
+                  <button
+                    className="ux-link-btn subtle"
+                    onClick={() => {
+                      setQ("");
+                      setProjectFilter("");
+                      setOwnerFilter("");
+                      setStageFilter("");
+                      setIndex(0);
+                    }}
+                  >
+                    Reset
+                  </button>
+                )}
+              </div>
+
+              <section className="ep-card">
                 {leadView === "board" ? (
                   <Board
                     data={data}
@@ -491,11 +482,11 @@ export default function Workspace({
                   </p>
                 ) : rows.length === 0 ? (
                   <div className="ep-empty">
-                    <h3>No leads found</h3>
+                    <h3>No customers in this view</h3>
                     <p>
-                      {narrowed || stageFilter
-                        ? "Try clearing your search or filters to see more leads."
-                        : "Add your first customer inquiry to start managing your sales pipeline."}
+                      {hasFilters || stageFilter
+                        ? "Try resetting your filters or check another tab."
+                        : "Add your first customer inquiry to get started."}
                     </p>
                     <button onClick={() => setEdit({ page: "leads", row: {} })}>
                       <Plus size={15} /> Add lead
@@ -507,32 +498,11 @@ export default function Workspace({
                       <table aria-label="Leads">
                         <thead>
                           <tr>
-                            {leadColumns.map((k) => (
-                              <th key={k}>
-                                <button
-                                  className="quiet"
-                                  onClick={() => {
-                                    setSort(sort === k ? "-" + k : k);
-                                    setIndex(0);
-                                  }}
-                                >
-                                  {k === "stage"
-                                    ? "Status"
-                                    : k === "next_followup"
-                                      ? "Next follow-up"
-                                      : k === "project"
-                                        ? "Interested property"
-                                        : pretty(k)}
-                                  {sort === k ? (
-                                    " ↑"
-                                  ) : sort === "-" + k ? (
-                                    " ↓"
-                                  ) : (
-                                    <ArrowUpDown size={12} />
-                                  )}
-                                </button>
-                              </th>
-                            ))}
+                            <th>Customer</th>
+                            <th>Interested property</th>
+                            <th>Budget</th>
+                            <th>Stage</th>
+                            <th>Next follow-up</th>
                             <th>Actions</th>
                           </tr>
                         </thead>
@@ -552,48 +522,45 @@ export default function Workspace({
                                 </button>
                               </td>
                               <td>
-                                <span className={"badge " + row.stage}>
-                                  {pretty(row.stage)}
-                                </span>
-                              </td>
-                              <td>
                                 {data.projects.find(
                                   (p) => p.id === row.project_id,
                                 )?.name ?? "—"}
                               </td>
                               <td>{money(row.budget_inr)}</td>
                               <td>
+                                <span className={"badge " + row.stage}>
+                                  {pretty(row.stage)}
+                                </span>
+                              </td>
+                              <td>
                                 <Due value={row.next_due} />
                               </td>
                               <td>
-                                <div className="flex items-center gap-1">
+                                <div className="flex items-center gap-1 whitespace-nowrap">
                                   <button
-                                    className="quiet"
+                                    className="ux-link-btn"
                                     aria-label={"Open " + row.name}
-                                    title="Open lead details"
                                     onClick={() => setSelectedLead(row)}
                                   >
-                                    <History size={15} />
+                                    View lead
                                   </button>
                                   <button
-                                    className="quiet"
-                                    aria-label={"Log call " + row.name}
-                                    title="Add call note"
+                                    className="ux-link-btn subtle"
+                                    aria-label={"Call " + row.name}
                                     onClick={() =>
                                       setEdit({ page: "calls", row })
                                     }
                                   >
-                                    <Phone size={15} />
+                                    Call
                                   </button>
                                   <button
-                                    className="quiet"
+                                    className="ux-link-btn subtle"
                                     aria-label={"Edit " + row.name}
-                                    title="Edit lead"
                                     onClick={() =>
                                       setEdit({ page: "leads", row })
                                     }
                                   >
-                                    <Pencil size={15} />
+                                    Edit
                                   </button>
                                 </div>
                               </td>
@@ -606,6 +573,7 @@ export default function Workspace({
                       total={result.total}
                       index={index}
                       setIndex={setIndex}
+                      size={12}
                     />
                   </>
                 )}
@@ -644,7 +612,7 @@ export default function Workspace({
                 <div>
                   <h1>Reports</h1>
                   <p>
-                    Track lead conversion, follow-up activity, and sales trends
+                    Conversion trends, follow-up activity, and team performance
                     (demo data).
                   </p>
                 </div>

@@ -2,7 +2,6 @@ import {
   ArrowLeft,
   Building2,
   CalendarPlus,
-  History,
   MessageSquare,
   Pencil,
   Phone,
@@ -11,6 +10,7 @@ import {
 import { useEffect, useState } from "react";
 import { api, date, money, pretty, type Row } from "./api";
 import Automation from "./Automation";
+import { stages } from "./Editor";
 import Qualification from "./Qualification";
 import { Avatar } from "./Sales";
 
@@ -42,32 +42,40 @@ export default function LeadDetails({
   onLogCall: (row: Row) => void;
   refresh: () => void;
 }) {
+  const [current, setCurrent] = useState<Row>(lead);
   const [timeline, setTimeline] = useState<Row[]>([]);
   const [calls, setCalls] = useState<Row[]>([]);
   const [matches, setMatches] = useState<Match[]>();
   const [matchError, setMatchError] = useState("");
   const [matchBusy, setMatchBusy] = useState(false);
-  const [channel, setChannel] = useState("visit");
+  const [channel, setChannel] = useState("call");
   const [schedBusy, setSchedBusy] = useState(false);
   const [schedMsg, setSchedMsg] = useState("");
   const [schedErr, setSchedErr] = useState("");
+  const [stageMsg, setStageMsg] = useState("");
+  const [stageErr, setStageErr] = useState("");
+  const [stageBusy, setStageBusy] = useState(false);
   const [rev, setRev] = useState(0);
   const [draftMsg, setDraftMsg] = useState("");
   const [draftBusy, setDraftBusy] = useState(false);
 
+  useEffect(() => {
+    setCurrent(lead);
+  }, [lead]);
+
   const projectName =
-    projects.find((p) => p.id === lead.project_id)?.name ?? "Not selected";
+    projects.find((p) => p.id === current.project_id)?.name ?? "Not selected";
   const ownerName =
-    owners.find((o) => o.id === lead.owner_id)?.username ?? "Assigned to me";
+    owners.find((o) => o.id === current.owner_id)?.username ?? "Assigned to me";
 
   useEffect(() => {
     let stale = false;
-    api<Row[]>("work/" + lead.id + "/timeline?offset=0")
+    api<Row[]>("work/" + current.id + "/timeline?offset=0")
       .then((r) => {
         if (!stale) setTimeline(r);
       })
       .catch(() => {});
-    api<Row[]>("leads/" + lead.id + "/calls")
+    api<Row[]>("leads/" + current.id + "/calls")
       .then((r) => {
         if (!stale) setCalls(r);
       })
@@ -75,15 +83,15 @@ export default function LeadDetails({
     return () => {
       stale = true;
     };
-  }, [lead.id, rev]);
+  }, [current.id, rev]);
 
   async function findMatches() {
     setMatchBusy(true);
     setMatchError("");
     try {
       const res = await api<{ output: { demo_matches: Match[] } }>(
-        "agent/" + lead.id,
-        { tool: "search_properties", text: lead.configuration || "" },
+        "agent/" + current.id,
+        { tool: "search_properties", text: current.configuration || "" },
       );
       setMatches(res.output.demo_matches ?? []);
     } catch (e) {
@@ -98,7 +106,7 @@ export default function LeadDetails({
     setDraftMsg("");
     try {
       const res = await api<{ output: { draft: string } }>(
-        "agent/" + lead.id,
+        "agent/" + current.id,
         { tool: "generate_message" },
       );
       setDraftMsg(res.output.draft);
@@ -109,10 +117,74 @@ export default function LeadDetails({
     }
   }
 
+  async function updateStage(nextStage: string) {
+    if (nextStage === current.stage) return;
+    setStageBusy(true);
+    setStageErr("");
+    setStageMsg("");
+    try {
+      await api(
+        "leads/" + current.id,
+        {
+          name: current.name,
+          source: current.source || "Direct",
+          stage: nextStage,
+          priority: current.priority || "normal",
+          owner_id: current.owner_id,
+          project_id: current.project_id || null,
+          budget_inr: current.budget_inr || null,
+          min_budget_inr: current.min_budget_inr || null,
+          requirements: current.requirements || "",
+          phone: current.phone || "",
+          email: current.email || "",
+          preferred_channel: current.preferred_channel || "call",
+          preferred_location: current.preferred_location || "",
+          property_type: current.property_type || "",
+          configuration: current.configuration || "",
+          purpose: current.purpose || "",
+          timeline: current.timeline || "",
+          notes: current.notes || "",
+          next_followup: current.next_followup || null,
+          version: current.version,
+        },
+        "PUT",
+      );
+      setCurrent({ ...current, stage: nextStage });
+      setStageMsg(`Stage updated to ${pretty(nextStage)}.`);
+      setRev((v) => v + 1);
+      refresh();
+    } catch (err) {
+      setStageErr((err as Error).message);
+    } finally {
+      setStageBusy(false);
+    }
+  }
+
+  // Plain-language summary & next action sentence for the salesperson
+  const wantParts = [
+    current.configuration || "",
+    current.property_type ? pretty(current.property_type).toLowerCase() : "",
+  ].filter(Boolean);
+  const nextSentence = [
+    wantParts.length
+      ? `Looking for ${wantParts.join(" ")}.`
+      : current.requirements
+        ? current.requirements
+        : "No property preference recorded yet.",
+    current.budget_inr ? `Budget up to ${money(current.budget_inr)}.` : "",
+    current.next_due
+      ? new Date(current.next_due).getTime() < Date.now()
+        ? `Follow-up is overdue (${date(current.next_due)}).`
+        : `Next follow-up scheduled for ${date(current.next_due)}.`
+      : "No follow-up scheduled yet.",
+  ]
+    .filter(Boolean)
+    .join(" ");
+
   return (
     <div className="flex flex-col gap-5">
-      {/* Header */}
-      <div className="ep-card ep-card-pad">
+      {/* Customer header */}
+      <div className="ep-card ep-card-pad flex flex-col gap-4">
         <div className="flex flex-wrap items-start justify-between gap-4">
           <div className="flex items-start gap-3">
             <button
@@ -120,138 +192,153 @@ export default function LeadDetails({
               aria-label="Back to leads"
               onClick={onBack}
             >
-              <ArrowLeft size={16} />
-              Back
+              <ArrowLeft size={15} />
+              Back to leads
             </button>
-            <Avatar name={lead.name} />
+            <Avatar name={current.name} />
             <div>
-              <h1 className="text-xl font-semibold m-0">{lead.name}</h1>
-              <div className="flex flex-wrap items-center gap-2 mt-1">
-                <span className={"badge " + lead.stage}>
-                  {pretty(lead.stage)}
-                </span>
-                <span className="ep-chip">{pretty(lead.priority || "normal")} priority</span>
-                <span className="text-xs text-slate-500">
-                  Source: {lead.source || "—"} · Owner: {ownerName}
-                </span>
-              </div>
+              <h1 className="text-xl font-semibold m-0">{current.name}</h1>
+              <p className="text-sm text-slate-600 m-0 mt-0.5">
+                {current.phone || "No phone number"}
+                {current.email ? ` · ${current.email}` : ""} · Owner:{" "}
+                {ownerName}
+              </p>
             </div>
           </div>
 
+          <div className="flex flex-wrap items-center gap-2">
+            <label className="flex items-center gap-2 text-sm text-slate-600">
+              Stage
+              <select
+                aria-label="Lead stage"
+                value={current.stage || "new"}
+                disabled={stageBusy}
+                onChange={(e) => void updateStage(e.target.value)}
+              >
+                {stages.map((s) => (
+                  <option key={s} value={s}>
+                    {pretty(s)}
+                  </option>
+                ))}
+              </select>
+            </label>
+            <button
+              className="ep-btn-secondary"
+              onClick={() => onEdit(current)}
+            >
+              <Pencil size={14} /> Edit details
+            </button>
+          </div>
+        </div>
+
+        {stageMsg && <p role="status" className="m-0 text-sm">{stageMsg}</p>}
+        {stageErr && <p role="alert" className="m-0 text-sm">{stageErr}</p>}
+
+        {/* Obvious next-step bar */}
+        <div className="ux-next-step">
+          <p>
+            <strong>Next step:</strong> {nextSentence}
+          </p>
           <div className="ep-actions">
-            <button className="ep-btn-secondary" onClick={() => onLogCall(lead)}>
-              <Phone size={15} />
-              Add call note
+            <button onClick={() => onLogCall(current)}>
+              <Phone size={15} /> Call / add note
             </button>
             <button
               className="ep-btn-secondary"
-              onClick={() => void draftReply()}
               disabled={draftBusy}
+              onClick={() => void draftReply()}
             >
               <MessageSquare size={15} />
-              {draftBusy ? "Drafting…" : "Draft WhatsApp reply"}
-            </button>
-            <button onClick={() => onEdit(lead)}>
-              <Pencil size={15} />
-              Edit lead
+              {draftBusy ? "Drafting…" : "Draft WhatsApp message"}
             </button>
           </div>
         </div>
 
         {draftMsg && (
-          <div className="mt-4 p-3 rounded-lg bg-teal-50 border border-teal-200 text-sm">
-            <div className="flex items-center gap-2 font-medium text-teal-900 mb-1">
-              <Sparkles size={14} /> AI-generated draft (review before sending — never sent automatically)
+          <div className="p-3 rounded-lg bg-slate-50 border border-slate-200 text-sm">
+            <div className="flex items-center gap-2 font-medium text-slate-800 mb-1">
+              <Sparkles size={14} className="text-teal-700" />
+              Suggested reply (review before sending — never sent automatically)
             </div>
-            <p className="m-0 text-slate-800">{draftMsg}</p>
+            <p className="m-0 text-slate-700">{draftMsg}</p>
           </div>
         )}
       </div>
 
-      {/* Main 2-column content */}
+      {/* Customer workspace 2-column layout */}
       <div className="ep-grid-detail">
         <div className="flex flex-col gap-4">
-          {/* Customer Info & Requirements */}
           <section className="ep-card ep-card-pad">
             <div className="ep-card-head">
-              <h2>Customer & property requirements</h2>
+              <h2>What the customer is looking for</h2>
             </div>
             <dl className="ep-dl">
-              <div>
-                <dt>Phone</dt>
-                <dd>{lead.phone || "—"}</dd>
-              </div>
-              <div>
-                <dt>Email</dt>
-                <dd>{lead.email || "—"}</dd>
-              </div>
               <div>
                 <dt>Interested project</dt>
                 <dd>{projectName}</dd>
               </div>
               <div>
-                <dt>Budget range</dt>
+                <dt>Budget</dt>
                 <dd>
-                  {lead.min_budget_inr || lead.budget_inr
-                    ? `${money(lead.min_budget_inr)} – ${money(lead.budget_inr)}`
+                  {current.min_budget_inr || current.budget_inr
+                    ? `${money(current.min_budget_inr)} – ${money(current.budget_inr)}`
                     : "Not specified"}
                 </dd>
               </div>
               <div>
                 <dt>Property type</dt>
-                <dd>{lead.property_type ? pretty(lead.property_type) : "—"}</dd>
+                <dd>
+                  {current.property_type ? pretty(current.property_type) : "—"}
+                </dd>
               </div>
               <div>
                 <dt>Configuration</dt>
-                <dd>{lead.configuration || "—"}</dd>
+                <dd>{current.configuration || "—"}</dd>
               </div>
               <div>
                 <dt>Preferred location</dt>
-                <dd>{lead.preferred_location || "—"}</dd>
+                <dd>{current.preferred_location || "—"}</dd>
               </div>
               <div>
                 <dt>Timeline</dt>
-                <dd>{lead.timeline || "—"}</dd>
+                <dd>{current.timeline || "—"}</dd>
               </div>
               <div className="col-span-full">
-                <dt>Requirements</dt>
-                <dd>{lead.requirements || "No requirements recorded yet."}</dd>
+                <dt>Requirements & notes</dt>
+                <dd>
+                  {[current.requirements, current.notes]
+                    .filter(Boolean)
+                    .join(" — ") || "No notes recorded yet."}
+                </dd>
               </div>
-              {lead.notes && (
-                <div className="col-span-full">
-                  <dt>Notes</dt>
-                  <dd>{lead.notes}</dd>
-                </div>
-              )}
             </dl>
           </section>
 
-          {/* Suggested matching properties */}
           <section className="ep-card ep-card-pad">
             <div className="ep-card-head">
               <h2>
                 <Building2 size={16} className="inline mr-1" />
-                Suggested matching properties
+                Matching properties
               </h2>
               <button
                 className="ep-btn-secondary"
                 disabled={matchBusy}
                 onClick={() => void findMatches()}
               >
-                {matchBusy ? "Searching…" : "Find matching properties"}
+                {matchBusy ? "Checking…" : "Find matching properties"}
               </button>
             </div>
             {matchError && <p role="alert">{matchError}</p>}
             {!matches && !matchError && (
-              <p className="text-sm text-slate-500 m-0">
-                Click “Find matching properties” to check available demo units
-                that match this customer’s budget and preferences.
+              <p className="text-sm text-slate-600 m-0">
+                Check available demo units that match this customer’s budget and
+                configuration.
               </p>
             )}
             {matches?.length === 0 && (
-              <p className="text-sm text-slate-500 m-0">
-                No matching available units found. Try widening the budget or
-                configuration.
+              <p className="text-sm text-slate-600 m-0">
+                No available units match right now. Try adjusting the customer’s
+                budget or configuration.
               </p>
             )}
             {matches && matches.length > 0 && (
@@ -259,7 +346,7 @@ export default function LeadDetails({
                 {matches.map((m, i) => (
                   <div
                     key={i}
-                    className="flex flex-wrap items-center justify-between gap-2 p-3 rounded-lg border border-slate-200 bg-slate-50 text-sm"
+                    className="flex flex-wrap items-center justify-between gap-2 p-3 rounded-lg border border-slate-200 text-sm"
                   >
                     <div>
                       <strong>
@@ -276,28 +363,23 @@ export default function LeadDetails({
             )}
           </section>
 
-          {/* AI Lead Summary */}
           <section className="ep-card ep-card-pad">
             <div className="ep-card-head">
-              <h2>
-                AI lead summary{" "}
-                <span className="ep-chip ai ml-1">AI-assisted</span>
-              </h2>
-            </div>
-            <Qualification id={lead.id} admin={admin} refresh={refresh} />
-          </section>
-
-          {/* WhatsApp conversation & follow-up automation */}
-          <section className="ep-card ep-card-pad">
-            <div className="ep-card-head">
-              <h2>WhatsApp & follow-up automation</h2>
+              <h2>WhatsApp conversation & follow-up automation</h2>
               <span className="ep-chip demo">Simulator mode</span>
             </div>
-            <Automation id={lead.id} admin={admin} />
+            <Automation id={current.id} admin={admin} />
+          </section>
+
+          <section className="ep-card ep-card-pad">
+            <div className="ep-card-head">
+              <h2>AI lead summary</h2>
+            </div>
+            <Qualification id={current.id} admin={admin} refresh={refresh} />
           </section>
         </div>
 
-        {/* Right column: Schedule, Calls, Activity */}
+        {/* Right column: Schedule, Calls, History */}
         <div className="flex flex-col gap-4">
           <section className="ep-card ep-card-pad">
             <div className="ep-card-head">
@@ -316,14 +398,14 @@ export default function LeadDetails({
                 setSchedErr("");
                 setSchedMsg("");
                 try {
-                  await api("work/" + lead.id + "/schedule", {
+                  await api("work/" + current.id + "/schedule", {
                     channel,
                     body: fields.get("body"),
                     due: new Date(String(fields.get("due"))).toISOString(),
                     project_id: fields.get("project") || null,
                   });
                   form.reset();
-                  setSchedMsg("Scheduled. You can manage this in Follow-ups.");
+                  setSchedMsg("Scheduled. Manage this in Follow-ups.");
                   setRev((v) => v + 1);
                   refresh();
                 } catch (err) {
@@ -339,8 +421,8 @@ export default function LeadDetails({
                   value={channel}
                   onChange={(e) => setChannel(e.target.value)}
                 >
-                  <option value="visit">Site visit</option>
                   <option value="call">Phone call</option>
+                  <option value="visit">Site visit</option>
                 </select>
               </label>
               {channel === "visit" && (
@@ -349,7 +431,7 @@ export default function LeadDetails({
                   <select
                     name="project"
                     required
-                    defaultValue={lead.project_id ?? ""}
+                    defaultValue={current.project_id ?? ""}
                   >
                     <option value="">Choose project</option>
                     {projects.map((p) => (
@@ -385,16 +467,14 @@ export default function LeadDetails({
             <div className="ep-card-head">
               <h2>Phone call notes</h2>
               <button
-                className="quiet text-sm"
-                onClick={() => onLogCall(lead)}
+                className="ux-link-btn"
+                onClick={() => onLogCall(current)}
               >
-                + Add note
+                + Log call
               </button>
             </div>
             {calls.length === 0 ? (
-              <p className="text-sm text-slate-500 m-0">
-                No calls logged yet.
-              </p>
+              <p className="text-sm text-slate-600 m-0">No calls logged yet.</p>
             ) : (
               <div className="flex flex-col gap-2 text-sm">
                 {calls.slice(0, 5).map((c) => (
@@ -417,13 +497,10 @@ export default function LeadDetails({
 
           <section className="ep-card ep-card-pad">
             <div className="ep-card-head">
-              <h2>
-                <History size={16} className="inline mr-1" />
-                Activity timeline
-              </h2>
+              <h2>Recent activity</h2>
             </div>
             {timeline.length === 0 ? (
-              <p className="text-sm text-slate-500 m-0">No activity yet.</p>
+              <p className="text-sm text-slate-600 m-0">No activity yet.</p>
             ) : (
               <ol className="timeline">
                 {timeline.slice(0, 12).map((item) => (

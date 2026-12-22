@@ -1,5 +1,13 @@
 # EstatePilot progress
 
+## Salesperson-first UX rework
+
+- Rethought **Home** (`Dashboard.tsx`) as an actionable "Today's work" queue showing real overdue/due-today follow-ups and new inquiries waiting for first contact, with a compact summary strip instead of decorative KPI cards (plus admin-only team table).
+- Rethought **Leads** (`Workspace.tsx`) with clean underline workflow views (`All leads`, `New inquiries`, `Interested`, `Site visits`, `Negotiating`, `Converted`, plus `Board` toggle), clear labelled text actions (`View lead`, `Call`, `Edit`), and secondary admin `Import / Export` tucked into a `More` menu.
+- Rebuilt **Lead Details** (`LeadDetails.tsx`) as a customer workspace with inline stage selector, natural-language **Next step** callout, direct `Call / add note` and `Draft WhatsApp message` actions, matching properties, WhatsApp simulator automation, AI lead summary, phone call notes, and schedule/activity timeline.
+- Kept sidebar strictly to **Home**, **Leads**, **Properties**, **Follow-ups**, **Reports** (Vue 3 island), and admin-only **Settings**.
+- Verified `tsc --noEmit && vite build` (1.28s) and isolated Playwright E2E (5/5 passed in 17.5s across admin/sales, inline stage update, call scheduling, Vue Reports + CSV/XLSX export, and `320/390/768/1280` viewports, zero page errors).
+
 ## Complete UI/UX simplification and redesign
 
 - Introduced clean neutral SaaS design system (`apps/web/src/redesign.css`) with restrained deep-teal accent, subtle borders, crisp cards, empty states, and responsive breakpoints.

@@ -570,6 +570,201 @@ body {
   display: none;
 }
 
+/* Workflow underline tabs */
+.ux-tabs {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  border-bottom: 1px solid var(--ep-line);
+  overflow-x: auto;
+}
+
+.ux-tabs button {
+  background: transparent;
+  color: var(--ep-muted);
+  font-size: 13.5px;
+  font-weight: 500;
+  padding: 10px 14px;
+  border-radius: 0;
+  border-bottom: 2px solid transparent;
+  white-space: nowrap;
+}
+
+.ux-tabs button:hover {
+  background: transparent;
+  color: var(--ep-ink);
+}
+
+.ux-tabs button[aria-selected="true"],
+.ux-tabs button[aria-pressed="true"] {
+  color: var(--ep-accent);
+  border-bottom-color: var(--ep-accent);
+  font-weight: 600;
+}
+
+/* Actionable queue row */
+.ux-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  padding: 13px 18px;
+  border-bottom: 1px solid var(--ep-line);
+}
+
+.ux-row:last-child {
+  border-bottom: 0;
+}
+
+.ux-row:hover {
+  background: #fafbfc;
+}
+
+.ux-row-main {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.ux-row-title {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--ep-ink);
+}
+
+.ux-row-sub {
+  font-size: 13px;
+  color: var(--ep-muted);
+}
+
+.ux-row-actions {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-shrink: 0;
+}
+
+/* Clean text button for table & list actions */
+.ux-link-btn {
+  background: transparent;
+  color: var(--ep-accent);
+  font-size: 13px;
+  font-weight: 500;
+  padding: 5px 10px;
+  border-radius: 6px;
+  border: 1px solid transparent;
+}
+
+.ux-link-btn:hover {
+  background: var(--ep-accent-soft);
+  border-color: #ccfbf1;
+}
+
+.ux-link-btn.subtle {
+  color: #475569;
+}
+
+.ux-link-btn.subtle:hover {
+  background: #f1f5f9;
+  border-color: var(--ep-line);
+}
+
+/* Quiet overflow menu */
+.ux-menu {
+  position: relative;
+}
+
+.ux-menu > summary {
+  list-style: none;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 13px;
+  font-weight: 500;
+  color: #475569;
+  padding: 6px 10px;
+  border-radius: 7px;
+  border: 1px solid var(--ep-line-strong);
+  background: var(--ep-surface);
+}
+
+.ux-menu > summary::-webkit-details-marker {
+  display: none;
+}
+
+.ux-menu > summary:hover {
+  background: var(--ep-surface-subtle);
+}
+
+.ux-menu-panel {
+  position: absolute;
+  right: 0;
+  top: calc(100% + 6px);
+  min-width: 190px;
+  background: var(--ep-surface);
+  border: 1px solid var(--ep-line);
+  border-radius: 9px;
+  box-shadow: 0 10px 28px rgba(15, 23, 42, 0.1);
+  padding: 6px;
+  z-index: 40;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.ux-menu-panel button {
+  justify-content: flex-start;
+  width: 100%;
+  background: transparent;
+  color: var(--ep-ink);
+  font-size: 13px;
+  font-weight: 500;
+  padding: 8px 10px;
+  border-radius: 6px;
+}
+
+.ux-menu-panel button:hover {
+  background: #f1f5f9;
+}
+
+/* Inline next-action callout inside Lead Details */
+.ux-next-step {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+  padding: 14px 18px;
+  background: var(--ep-accent-soft);
+  border: 1px solid #ccfbf1;
+  border-radius: var(--ep-radius);
+}
+
+.ux-next-step p {
+  margin: 0;
+  font-size: 14px;
+  color: #134e4a;
+}
+
+.ux-summary-strip {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 18px;
+  font-size: 13px;
+  color: var(--ep-muted);
+  padding: 12px 18px;
+  background: var(--ep-surface);
+  border: 1px solid var(--ep-line);
+  border-radius: var(--ep-radius);
+}
+
+.ux-summary-strip strong {
+  color: var(--ep-ink);
+  font-weight: 600;
+}
+
 /* Responsive */
 @media (max-width: 1024px) {
   .ep-kpi-grid {
