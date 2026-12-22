@@ -61,6 +61,7 @@ class SimulatorWhatsAppProvider:
 
 
 def cancel(db, key):
+    db.get(Lead, key).next_followup = None
     db.execute(
         update(Task)
         .where(Task.lead_id == key, Task.status.in_(["pending", "due"]))
@@ -121,7 +122,10 @@ def state(key: UUID, db: DB, actor: Actor):
         "paused": lead.paused,
         "opted_out": lead.opted_out,
         "tasks": db.scalars(
-            select(Task).where(Task.lead_id == key).order_by(Task.due.desc()).limit(50)
+            select(Task)
+            .where(Task.lead_id == key, Task.channel.in_(["call", "whatsapp"]))
+            .order_by(Task.due.desc())
+            .limit(50)
         ).all(),
         "messages": db.scalars(
             select(Message)
@@ -231,7 +235,10 @@ def dispatch(db, config: Schedule, now: datetime | None, sender: Provider):
         earlier.status == "pending",
     )
     query = select(Task.id, Task.lead_id).where(
-        Task.status == "pending", Task.due <= started, ~blocked
+        Task.channel.in_(["call", "whatsapp"]),
+        Task.status == "pending",
+        Task.due <= started,
+        ~blocked,
     )
     if not open_now(config, started):
         query = query.where(Task.channel == "call")

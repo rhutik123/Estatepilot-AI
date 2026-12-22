@@ -1,3 +1,4 @@
+import { ShieldCheck } from "lucide-react";
 import { useState, useRef } from "react";
 import { api, date, type Row } from "./api";
 export default function Team({ refresh }: { refresh: () => void }) {
@@ -46,6 +47,7 @@ export default function Team({ refresh }: { refresh: () => void }) {
           }
         }}
       >
+        <ShieldCheck size={18} />
         Team & audit
       </button>
       <dialog ref={dialog} aria-label="Team and audit">

@@ -39,11 +39,3 @@ export const date = (s: string) =>
         timeStyle: "short",
       })
     : "—";
-export async function all(path: string) {
-  const rows: Row[] = [];
-  for (let offset = 0; ; offset += 100) {
-    const batch = await api<Row[]>(path + "?limit=100&offset=" + offset);
-    rows.push(...batch);
-    if (batch.length < 100) return rows;
-  }
-}

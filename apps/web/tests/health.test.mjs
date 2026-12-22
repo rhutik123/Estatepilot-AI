@@ -26,3 +26,24 @@ test("day bounds are local midnights across a year boundary", () => {
   assert.equal(params.get("start"), new Date(2030, 11, 31).toISOString());
   assert.equal(params.get("end"), new Date(2031, 0, 1).toISOString());
 });
+
+import { reportRange } from "../src/metrics.ts";
+test("reports use inclusive calendar dates across leap years and month boundaries", () => {
+  const now = new Date(2024, 2, 31, 23, 59);
+  assert.deepEqual(reportRange("last", now), {
+    start: "2024-02-01",
+    through: "2024-02-29",
+  });
+  assert.deepEqual(reportRange("year", now), {
+    start: "2023-04-01",
+    through: "2024-03-31",
+  });
+  assert.deepEqual(reportRange("week", new Date(2025, 0, 2)), {
+    start: "2024-12-27",
+    through: "2025-01-02",
+  });
+  assert.deepEqual(reportRange("last", new Date(2025, 0, 31)), {
+    start: "2024-12-01",
+    through: "2024-12-31",
+  });
+});

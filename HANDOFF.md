@@ -1,5 +1,107 @@
 # EstatePilot AI handoff
 
+## Antigravity handoff after Phase 18
+
+You are taking over EstatePilot AI, an AI-powered real estate sales CRM and WhatsApp automation platform.
+
+Project folder
+
+`C:\Users\swast\OneDrive\Desktop\Estatepilot-AI-main`
+
+**Start with an audit only. Wait for my approval before changing code or starting Phase 19.** Preserve completed work. The earlier handoff below is historical. Check its startup instructions against the current README and scripts.
+
+### 1. Understand the project
+
+Read AGENTS.md, MASTER_SPEC.md, README.md, TASKS.md, docs/ARCHITECTURE.md, docs/PHASE_1.md, docs/LOCAL_READINESS.md and all other phase documentation. Inspect verify.py, migrations, frontend and backend source code and automated tests. Compare the actual implementation with the specification and flag discrepancies in the documentation.
+
+### 2. Preserve the architecture
+
+- React, TypeScript and Vite frontend
+- Python and FastAPI backend
+- PostgreSQL with pgvector and Alembic migrations
+- Redis and Celery for background processing
+- Ollama for local inference and LangGraph for AI orchestration
+- Meta WhatsApp Cloud API adapter and development simulator
+- Pytest, Playwright and frontend unit tests
+- Windows, Docker Desktop and WSL
+
+Dependencies were previously installed. Check the [local frontend](http://127.0.0.1:5173) and [local API](http://127.0.0.1:8000) and their services before restarting anything. Start missing services using the current documented procedure. Keep live messaging and automation disabled.
+
+### 3. Reported progress through Phase 18
+
+Independently verify completeness. Earlier phases covered authentication, role-based access, admin and salesperson workspaces, lead management and assignment, projects and inventory, local AI lead qualification, multilingual inquiries, document ingestion, OCR, retrieval-augmented generation, WhatsApp simulation, automated follow-ups, human approvals, audit history, background jobs and database backup and restore checks.
+
+**Phase 16 — Sales CRM**
+
+- Daily tasks, scheduled calls, call history and follow-up tracking
+- Site visit scheduling and feedback
+- Lead activity timeline and sales pipeline
+- Server-side search, filtering, sorting and pagination
+
+**Phase 17 — Frontend and sales workspace**
+
+- Redesigned interface, sales workspace and responsive navigation
+- Global workspace search and improved lead management
+- Mobile layouts and shortcuts
+
+**Phase 18 — Analytics and reporting**
+
+- Live overview, interactive trends, sales funnel and conversion metrics
+- Lead source, project and salesperson performance
+- Daily calls, first outreach times, visit conversion and follow-up completion
+- Inventory history and WhatsApp simulator engagement
+- Daily and monthly reports with date, project, salesperson and stage filters
+- Admin-only CSV and Excel exports
+
+The latest reported migration is c01800000001_inventory_history.py. Stock history begins at migration time. Keep earlier values unknown.
+
+### 4. Verification baseline
+
+The previous run passed 126 backend tests, 3 frontend unit tests, the production build and a disposable PostgreSQL backup and restore check. Two browser tests exposed a reporting selection reset. After the fix, all 9 browser workflows passed on rerun. Desktop and mobile layouts were also checked.
+
+Revalidate independently. Inspect verify.py before running the comprehensive check from the project root.
+
+~~~powershell
+.\.venv\Scripts\python.exe verify.py --beat --restore
+~~~
+
+### 5. Working rules
+
+- Preserve working features and role boundaries. Avoid rewrites. Get approval before changing the stack or introducing paid APIs.
+- Never reset the development database or delete existing records. Back up the database before migrations.
+- Protect credentials, secrets and customer information. Never commit tokens, phone numbers or customer data.
+- Use the WhatsApp simulator in development. Never send real messages during testing.
+- Keep inference local through the provider interface. Never expose Ollama publicly.
+- Label synthetic property and inventory data as demo data. Never invent real property details.
+- Explain dependencies before installing them and pin compatible versions in the relevant lockfiles.
+- Add tests for new behavior, run regression checks, maintain responsive layouts and update documentation. Report only observed results and identify anything unverified.
+- Work on one approved phase at a time.
+
+### 6. First assignment
+
+Audit the whole project against MASTER_SPEC.md. Check local services, user experience, backend integration, test coverage, technical debt, security and production readiness. Passing tests alone do not establish production readiness.
+
+Deliver a concise report covering
+
+1. Product overview and current architecture
+2. Completed, partial, missing and broken features by phase
+3. Bugs, risks, test gaps and production blockers
+4. Local testing steps and demo usernames, with the location of local credentials. Do not print secrets.
+5. An estimated completion percentage with the criteria and evidence used
+6. A prioritized roadmap from Phase 19 and a detailed proposal for Phase 19
+
+**Stop after the assessment and wait for my approval.**
+
+### 7. Workflow for later phases
+
+For each approved phase, explain the plan, inspect the relevant code, implement the agreed scope and add automated tests. Run regression and browser checks, including both roles where applicable and mobile layouts. Fix regressions, update documentation and report changed files, commands, results and limitations. Wait for approval before starting another phase.
+
+---
+
+## Historical handoff through Phase 15
+
+The following notes describe earlier versions. Their references to the latest implementation, remaining work and local setup may be outdated.
+
 ## Phase 15 multilingual extraction and scanned retrieval
 
 Latest tested implementation 3aa631a on local main. Use git log -1 --oneline for the current documentation checkpoint. No push. Keep WhatsApp simulated and automation disabled. Use Resume locally in HANDOFF.md and the optional OCR section in README.md. This PC has tesserocr 2.13.0 in the project venv, checksum-verified packs under .venv/tessdata and ESTATEPILOT_TESSDATA in ignored .env. Restart ingestion workers to pick it up. Existing native documents need re-indexing.

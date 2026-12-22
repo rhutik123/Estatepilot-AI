@@ -173,6 +173,8 @@ class Sequence(Record):
 
 
 class Task(Record):
+    visit_project_id: Mapped[UUID | None] = col(ForeignKey("projects.id"))
+    resolution: Mapped[str] = col(server_default="")
     step_index: Mapped[int] = col(server_default="0")
     __table_args__ = (
         Index("ix_task_sequence_order", "lead_id", "sequence_id", "step_index", "status"),
@@ -250,3 +252,24 @@ class DistinctPair(Record):
     second: Mapped[UUID] = col(ForeignKey("leads.id"))
     actor_id: Mapped[UUID] = col(ForeignKey("users.id"))
     __table_args__ = (UniqueConstraint("first", "second"),)
+
+
+class Activity(Record):
+    """Immutable transitions, including bulk cancellations and worker updates."""
+
+    __tablename__ = "lead_activity"
+    lead_id: Mapped[UUID] = col(ForeignKey("leads.id"), index=True)
+    title: Mapped[str]
+    detail: Mapped[str]
+    due: Mapped[datetime | None]
+
+
+class InventoryChange(Base):
+    """Signed status counts. A null project marks the start of observation."""
+    __tablename__ = "inventory_changes"
+    id: Mapped[int] = col(primary_key=True)
+    recorded_at: Mapped[datetime] = col(server_default=func.now(), index=True)
+    project_id: Mapped[UUID | None] = col(index=True)
+    status: Mapped[str | None]
+    delta: Mapped[int]
+

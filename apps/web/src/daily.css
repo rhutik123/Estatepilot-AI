@@ -1,0 +1,126 @@
+.hint,
+.lane,
+.taskrow,
+.timeline {
+  font-size: 14px;
+  color: #425c74;
+  overflow-wrap: anywhere;
+}
+.pipeline {
+  display: flex;
+  gap: 14px;
+  overflow-x: auto;
+  padding: 18px;
+  background: #edf3f7;
+  scroll-snap-type: x proximity;
+  scroll-padding-inline: 18px;
+}
+.lane {
+  width: min(254px, 81vw);
+  flex: none;
+  scroll-snap-align: start;
+  padding-top: 10px;
+  border-top: 3px solid #259886;
+}
+.lane:nth-child(5n + 2) {
+  border-color: #6685cc;
+}
+.lane:nth-child(5n + 3) {
+  border-color: #a58ac8;
+}
+.lane:nth-child(5n + 4) {
+  border-color: #dc9e49;
+}
+.lane footer {
+  padding: 8px 0;
+}
+.deal {
+  margin-top: 12px;
+  padding: 14px;
+  background: white;
+  border: 1px solid #dae4ed;
+  border-radius: 12px;
+  line-height: 1.8;
+}
+.deal b,
+.taskrow b,
+.timeline b {
+  color: #162e48;
+}
+.deal button.quiet,
+.taskrow div button.quiet {
+  color: #08695d;
+  padding: 4px 0;
+  text-align: left;
+}
+.deal button:first-child {
+  font-size: 16px;
+}
+.taskrow {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 16px;
+  padding: 16px 20px;
+  border-top: 1px solid #e2e9ef;
+}
+.taskrow .hint {
+  margin-top: 7px;
+  font-size: 13px;
+}
+.taskrow .badge {
+  display: inline-block;
+  margin-right: 6px;
+}
+.late {
+  color: #ad441c;
+  font-weight: 600;
+}
+.tools > input[type="search"] {
+  width: min(260px, 100%);
+  padding-left: 12px;
+}
+.tools select {
+  max-width: 100%;
+}
+dialog textarea {
+  border: 1px solid #ccd6df;
+  padding: 10px;
+  border-radius: 8px;
+}
+.activity {
+  width: min(94%, 570px);
+}
+.activity summary {
+  cursor: pointer;
+  color: #096652;
+  font-weight: 600;
+  margin-top: 18px;
+}
+.timeline {
+  border-left: 2px solid #cee4e1;
+  margin: 15px 5px;
+}
+.timeline li {
+  padding: 0 0 18px 18px;
+  position: relative;
+}
+.timeline li:before {
+  content: "";
+  position: absolute;
+  left: -6px;
+  top: 6px;
+  background: #128470;
+  border-radius: 50%;
+  height: 10px;
+  width: 10px;
+}
+@media (max-width: 800px) {
+  .taskrow {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 6px;
+  }
+  .taskrow > button {
+    justify-self: start;
+  }
+}

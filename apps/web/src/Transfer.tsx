@@ -1,5 +1,6 @@
+import { Upload, Download } from "lucide-react";
 import { useState, useRef } from "react";
-import { pretty, type Row } from "./api";
+import { api, pretty, type Row } from "./api";
 type Preview = {
   accepted: number;
   fields: string[];
@@ -9,11 +10,11 @@ type Preview = {
 };
 export default function Transfer({
   page,
-  rows,
+  filters,
   reload,
 }: {
   page: string;
-  rows: Row[];
+  filters: object;
   reload: () => void;
 }) {
   const dialog = useRef<HTMLDialogElement>(null);
@@ -59,6 +60,17 @@ export default function Transfer({
   }
   function download(format: string) {
     void run(async () => {
+      const rows: Row[] = [];
+      for (let offset = 0; ; offset += 100) {
+        const batch = await api<{ total: number; items: Row[] }>(
+          "work/browse/" + page,
+          { ...filters, offset, limit: 100 },
+        );
+        if (batch.total > 10000)
+          throw Error("Narrow the export to 10,000 records.");
+        rows.push(...batch.items);
+        if (rows.length >= batch.total || !batch.items.length) break;
+      }
       const res = await fetch(base + "export?format=" + format, {
         method: "POST",
         headers: { "X-EstatePilot": "1", "Content-Type": "application/json" },
@@ -73,7 +85,7 @@ export default function Transfer({
     });
   }
   return (
-    <div className="tools">
+    <div className="transfer">
       <button
         className="quiet"
         onClick={() => {
@@ -81,6 +93,7 @@ export default function Transfer({
           dialog.current?.showModal();
         }}
       >
+        <Upload size={15} />
         Import
       </button>
       {["xlsx", "csv"].map((f) => (
@@ -90,6 +103,7 @@ export default function Transfer({
           className="quiet"
           onClick={() => download(f)}
         >
+          <Download size={15} />
           Export {f.toUpperCase()}
         </button>
       ))}

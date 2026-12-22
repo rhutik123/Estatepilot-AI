@@ -116,7 +116,8 @@ def verify():
                     (SELECT count(*) FROM leads),(SELECT count(*) FROM followup_tasks),
                     (SELECT count(*) FROM messages),(SELECT count(*) FROM document_chunks),
                     (SELECT sum(vector_dims(embedding)) FROM document_chunks),
-                    (SELECT count(*) FROM lead_assignments)"""
+                    (SELECT count(*) FROM lead_assignments),
+                    (SELECT count(*) FROM inventory_changes)"""
                 return output(*pg, "psql", "-U", "postgres", "-d", name, "-Atc", sql)
 
             source = snapshot("postgres")

@@ -621,3 +621,378 @@ def test_duplicate_review(client):
     assert client.post(path).status_code == 200
     assert client.post(path).status_code == 409
     assert len(client.get("/api/v1/leads?q=demo%20candidate").json()) == 2
+
+
+def test_daily_work(client):
+    from datetime import UTC, datetime, timedelta
+
+    owner = signin(client, "sales")
+    now = datetime.now(UTC)
+    due = (now - timedelta(hours=1)).isoformat()
+    later = (now + timedelta(hours=2)).isoformat()
+    day = {
+        "start": (now - timedelta(hours=3)).isoformat(),
+        "end": (now + timedelta(hours=20)).isoformat(),
+    }
+    project = client.get("/api/v1/projects").json()[0]["id"]
+    lead = client.post(
+        "/api/v1/leads",
+        json={
+            "name": "Demo phase16",
+            "source": "Walk-in",
+            "next_followup": due,
+            "priority": "high",
+            "project_id": project,
+        },
+    ).json()
+    key = lead["id"]
+    work = "/api/v1/work/"
+    url = work + key + "/"
+
+    def tasks(**kwargs):
+        res = client.post(work + "tasks", json={**day, "lead": key, **kwargs})
+        assert res.status_code == 200
+        return res.json()["items"]
+
+    def totals():
+        return client.get("/api/v1/overview", params=day).json()["totals"]
+
+    initial = totals()
+    (reminder,) = tasks(period="overdue")
+    assert reminder["channel"] == "reminder"
+    assert tasks(period="upcoming") == []
+
+    def act(row, action, **fields):
+        return client.post(
+            url + "tasks/" + row["id"], json={"action": action, "expected": row["due"], **fields}
+        )
+
+    assert act(reminder, "complete").status_code == 200
+    assert act(reminder, "complete").status_code == 409
+    assert totals()["Overdue"] == initial["Overdue"] - 1
+    assert not tasks()
+    assert not client.get("/api/v1/leads?q=phase16").json()[0]["next_followup"]
+    visit = {"channel": "visit", "due": later, "body": "Demo tour"}
+    assert client.post(url + "schedule", json=visit).status_code == 422
+    visit["project_id"] = project
+    assert client.post(url + "schedule", json=visit).status_code == 201
+    assert client.post(url + "schedule", json=visit).status_code == 409
+    assert totals()["Due today"] == initial["Due today"]
+    (row,) = tasks(period="today", channel="visit", owner=owner["id"])
+    assert act(row, "reschedule", due=due).status_code == 422
+    assert act(row, "reschedule", due=(now + timedelta(hours=3)).isoformat()).is_success
+    assert act(row, "complete").status_code == 409
+    (updated,) = tasks()
+    assert act(updated, "complete", notes="Demo feedback").is_success
+    assert len(tasks(period="history")) == 2
+    assert totals()["Due today"] == initial["Due today"] - 1
+    assert client.post(
+        url + "schedule", json={"channel": "call", "due": later, "body": "Demo call"}
+    ).is_success
+    assert client.post("/api/v1/automation/" + key + "/action", json={"action": "pause"}).is_success
+    assert not tasks()
+    assert client.post(url + "schedule", json=visit).status_code == 409
+    history = client.get(url + "timeline").json()
+    assert any("Demo feedback" in event["detail"] for event in history)
+    assert any("rescheduled" in event["title"] for event in history)
+    assert any("cancelled" in event["title"] for event in history)
+    assert any(event["title"] == "Assigned to" for event in history)
+
+
+def test_workspace_scope_and_pages(client):
+    signin(client, "sales")
+    db = app.dependency_overrides[database]()
+    from estatepilot.models import Lead
+
+    other = User(role="salesperson", username=uuid4().hex, password_hash="disabled")
+    db.add(other)
+    db.flush()
+    lead = Lead(name="Invisible demo", source="demo", requirements="", owner_id=other.id)
+    db.add(lead)
+    db.commit()
+    path = "/api/v1/work/"
+    assert client.get(path + str(lead.id) + "/timeline").status_code == 404
+    assert (
+        client.post(
+            path + str(lead.id) + "/schedule",
+            json={"channel": "call", "body": "demo", "due": "2035-01-01T12:00:00Z"},
+        ).status_code
+        == 404
+    )
+
+    def browse(kind="leads", **kw):
+        return client.post(path + "browse/" + kind, json=kw).json()
+
+    assert browse(owner=str(other.id))["total"] == 0
+    for kind in ("leads", "projects", "units"):
+        first = browse(kind, limit=1)
+        second = browse(kind, limit=1, offset=1)
+        assert first["total"] == second["total"] > 1
+        assert first["items"][0]["id"] != second["items"][0]["id"]
+    assert browse(q="buyer 02", state="contacted", sort="-budget")["total"] == 1
+    assert browse(q="%")["total"] == 0
+    assert browse("units", state="available", sort="price")["total"] > 0
+    signin(client, "admin")
+    assert browse(owner=str(other.id))["total"] == 1
+
+
+def test_independent_call_and_reminder(client):
+    from datetime import UTC, datetime, timedelta
+
+    signin(client, "sales")
+    now = datetime.now(UTC)
+    due = (now + timedelta(hours=1)).isoformat()
+    manual = (now + timedelta(hours=2)).isoformat()
+    lead = client.post(
+        "/api/v1/leads",
+        json={"name": "Demo independent", "source": "Test", "next_followup": manual},
+    ).json()
+    key = lead["id"]
+    path = "/api/v1/work/"
+    dates = {
+        "start": (now - timedelta(hours=1)).isoformat(),
+        "end": (now + timedelta(hours=5)).isoformat(),
+    }
+
+    def queue():
+        return client.post(path + "tasks", json={**dates, "lead": key}).json()["items"]
+
+    def entry():
+        return client.post(path + "browse/leads", json={"q": "Demo independent"}).json()["items"][0]
+
+    actor = "/api/v1/agent/"
+    proposal = client.post(actor + key, json={"tool": "create_followup", "due": due}).json()
+    assert client.post(actor + proposal["id"] + "/approve").is_success
+    call, reminder = queue()
+    assert call["channel"] == "call" and reminder["channel"] == "reminder"
+    assert entry()["next_due"] == call["due"]
+    details = client.post(actor + key, json={"tool": "get_lead_details"}).json()["output"]
+    assert details["next_followup"] == call["due"]
+    url = path + key + "/tasks/"
+    assert client.post(
+        url + call["id"],
+        json={
+            "action": "complete",
+            "expected": due,
+            "outcome": "connected",
+            "notes": "Demo call feedback",
+        },
+    ).is_success
+    assert client.get("/api/v1/leads/" + key + "/calls").json()[0]["outcome"] == "connected"
+    old = entry()
+    assert old["next_due"] == reminder["due"]
+    assert client.post(
+        url + reminder["id"], json={"action": "reschedule", "due": due, "expected": manual}
+    ).is_success
+    assert len(queue()) == 1
+    assert entry()["next_followup"] == queue()[0]["due"]
+    assert client.post(url + reminder["id"], json={"action": "cancel", "expected": due}).is_success
+    assert not queue()
+    assert entry()["next_due"] is None
+
+    visit = {
+        "channel": "visit",
+        "body": "Demo visit",
+        "due": due,
+        "project_id": client.get("/api/v1/projects").json()[0]["id"],
+    }
+    assert client.post(path + key + "/schedule", json=visit).is_success
+    assert (
+        client.post(
+            path + "tasks", json={**dates, "project": visit["project_id"], "lead": key}
+        ).json()["total"]
+        == 1
+    )
+
+    def count():
+        return client.get(
+            "/api/v1/overview", params={**dates, "project": visit["project_id"]}
+        ).json()["totals"]["Due today"]
+
+    before = count()
+    assert client.post(
+        url + queue()[0]["id"], json={"action": "no_show", "expected": due}
+    ).is_success
+    assert count() == before - 1
+    assert not queue()
+
+
+def test_sales_report(client):
+    import csv
+    from datetime import UTC, datetime, timedelta
+    from io import BytesIO, StringIO
+    from uuid import UUID
+
+    from estatepilot.models import Interaction, Lead, Message, Task
+    from openpyxl import load_workbook
+
+    url = "/api/v1/reports/sales"
+    dates = {"start": "2024-01-31", "through": "2024-02-01", "zone": "Asia/Kolkata"}
+    assert client.post(url, json=dates).status_code == 401
+    owner = UUID(signin(client, "sales")["id"])
+    db = app.dependency_overrides[database]()
+    other = User(role="salesperson", username=uuid4().hex, password_hash="unused")
+    db.add(other)
+    db.flush()
+    start = datetime(2024, 1, 30, 18, 30, tzinfo=UTC)
+
+    def lead(hours, who=owner, **kw):
+        row = Lead(
+            name="Private demo name",
+            source="=Demo",
+            requirements="",
+            owner_id=who,
+            created_at=start + timedelta(hours=hours),
+            **kw,
+        )
+        db.add(row)
+        db.flush()
+        return row.id
+
+    key = lead(0, stage="won")
+    lead(24)
+    lead(48)
+    lead(-1)
+    lead(0, archived=True)
+    hidden = lead(1, who=other.id)
+    for who in [key, hidden]:
+        db.add(
+            Interaction(
+                lead_id=who,
+                actor_id=owner,
+                notes="private notes",
+                outcome="connected",
+                created_at=start + timedelta(minutes=45),
+            )
+        )
+        for minutes, direction in [
+            (1, "inbound"),
+            (30, "outbound"),
+            (35, "outbound"),
+            (40, "inbound"),
+        ]:
+            db.add(
+                Message(
+                    lead_id=who,
+                    direction=direction,
+                    body="private body",
+                    provider_id=uuid4().hex,
+                    created_at=start + timedelta(minutes=minutes),
+                    status="simulated_received"
+                    if direction == "inbound"
+                    else "simulated_delivered",
+                )
+            )
+        for channel, status in [
+            ("visit", "done"),
+            ("visit", "done"),
+            ("visit", "no_show"),
+            ("call", "done"),
+            ("call", "cancelled"),
+            ("whatsapp", "failed"),
+        ]:
+            db.add(
+                Task(
+                    lead_id=who,
+                    channel=channel,
+                    status=status,
+                    body="private task",
+                    due=start + timedelta(hours=25),
+                    dedupe=uuid4().hex,
+                )
+            )
+    db.commit()
+    response = client.post(url, json=dates)
+    assert response.status_code == 200
+    assert "private" not in response.text.lower()
+    r = response.json()
+    t = r["totals"]
+    assert client.post(url, json={**dates, "zone": "Asia/Calcutta"}).json()["daily"] == r["daily"]
+    assert t["leads"] == 2 and t["conversion"] == 50
+    assert t["calls"] == 1 and t["response_minutes"] == 30
+    assert t["reply_rate"] == 100 and t["recipients"] == 1 and t["received"] == 2
+    assert t["visitors"] == 1 and t["attended"] == 2 and t["missed"] == 1
+    assert t["visit_conversion"] == 100 and t["completion"] == 50 and t["failed"] == 1
+    assert list(r["funnel"].values()) == [2, 1, 1, 1]
+    assert [d["leads"] for d in r["daily"]] == [1, 1]
+    assert [m["month"] for m in r["monthly"]] == ["2024-01", "2024-02"]
+    assert r["inventory"]["counts"] is None
+    assert client.post(url, json={**dates, "owner": str(other.id)}).status_code == 403
+    assert client.post(url + "/export?format=csv", json=dates).status_code == 403
+    assert client.post(url, json={**dates, "stage": "lost"}).json()["totals"]["conversion"] is None
+    for invalid in [
+        {"start": "2024-02-02"},
+        {"zone": "Invalid/Demo"},
+        {"start": "2020-01-01"},
+        {"stage": "missing"},
+    ]:
+        assert client.post(url, json={**dates, **invalid}).status_code == 422
+    signin(client, "admin")
+    assert client.post(url, json=dates).json()["totals"]["leads"] == 3
+    params = {**dates, "owner": str(owner)}
+    res = client.post(url + "/export?format=csv", json=params)
+    assert "private" not in res.text.lower()
+    rows = list(csv.reader(StringIO(res.content.decode("utf-8-sig"))))
+    assert ["'=Demo", "2", "1", "50.0"] in rows
+    book = load_workbook(BytesIO(client.post(url + "/export?format=xlsx", json=params).content))
+    assert book["Sources"]["A2"].value == "'=Demo" and book["Sources"]["A2"].data_type == "s"
+    assert book["Daily"]["B2"].value == 1 and book["Monthly"]["B3"].value == 1
+
+
+def test_inventory_report(client):
+    from datetime import UTC, datetime
+
+    from estatepilot.models import Unit
+    from sqlalchemy import select
+
+    signin(client, "admin")
+    db = app.dependency_overrides[database]()
+    unit = db.scalar(select(Unit).where(Unit.status == "available"))
+    today = datetime.now(UTC).date().isoformat()
+
+    def stock(project):
+        return client.post(
+            "/api/v1/reports/sales",
+            json={"start": today, "through": today, "zone": "UTC", "project": str(project)},
+        ).json()["inventory"]["counts"]
+
+    origin = unit.project_id
+    destination = db.scalar(select(Unit.project_id).where(Unit.project_id != origin))
+    before = stock(origin)
+    unit.status = "sold"
+    db.commit()
+    assert stock(origin)["available"] == before["available"] - 1
+    assert stock(origin)["sold"] == before["sold"] + 1
+    other = stock(destination)
+    unit.number = "Demo transfer"
+    unit.project_id = destination
+    db.commit()
+    assert stock(origin)["sold"] == before["sold"]
+    assert stock(destination)["sold"] == other["sold"] + 1
+
+
+def test_sales_report_dst(client):
+    from datetime import UTC, datetime
+    from uuid import UUID
+
+    from estatepilot.models import Lead
+
+    owner = UUID(signin(client, "sales")["id"])
+    db = app.dependency_overrides[database]()
+    # New York jumps from UTC-5 to UTC-4 on March 10, 2024.
+    for day, hour in [(10, 4), (10, 5), (11, 3), (11, 4), (12, 4)]:
+        db.add(
+            Lead(
+                name="Demo calendar",
+                source="Test",
+                owner_id=owner,
+                requirements="",
+                created_at=datetime(2024, 3, day, hour, tzinfo=UTC),
+            )
+        )
+    db.commit()
+    rows = client.post(
+        "/api/v1/reports/sales",
+        json={"zone": "America/New_York", "start": "2024-03-10", "through": "2024-03-11"},
+    ).json()["daily"]
+    assert [d["leads"] for d in rows] == [2, 1]

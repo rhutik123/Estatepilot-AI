@@ -1,3 +1,6 @@
+import { useList } from "./useList";
+import { Avatar, Due, Finder, StageShortcuts } from "./Sales";
+import { Activity, Board, Tasks, Pager, Select, type Context } from "./Daily";
 import Team from "./Team";
 import Dashboard from "./Dashboard";
 import { ChartColumn } from "lucide-react";
@@ -6,6 +9,11 @@ import Transfer from "./Transfer";
 import { useState, useEffect } from "react";
 import {
   Users,
+  SlidersHorizontal,
+  ArrowUpDown,
+  ChevronRight,
+  Database,
+  Building2,
   Building,
   DoorOpen,
   LogOut,
@@ -13,11 +21,12 @@ import {
   Phone,
   Pencil,
   Search,
-  ChevronLeft,
-  ChevronRight,
+  History,
+  ListChecks,
+  Columns3,
 } from "lucide-react";
-import { api, all, pretty, date, money, type Profile, type Row } from "./api";
-import { Brand } from "./main";
+import { api, pretty, date, money, type Profile, type Row } from "./api";
+import { Brand } from "./Identity";
 import Editor, { stages, statuses } from "./Editor";
 
 const pages = { leads: Users, projects: Building, units: DoorOpen };
@@ -35,27 +44,64 @@ export default function Workspace({
   exit: () => void;
 }) {
   const [page, setPage] = useState<Page>("leads");
-  const [data, setData] = useState<Record<string, Row[]>>();
+  const [data, setData] = useState<Context>();
   const [error, setError] = useState("");
+  const [expanded, setExpanded] = useState(false);
   const [filter, setFilter] = useState("");
   const [q, setQ] = useState("");
   const [index, setIndex] = useState(0);
   const [sort, setSort] = useState("");
   const [edit, setEdit] = useState<{ page: string; row: Row }>();
   const [selected, setSelected] = useState("");
-  const [overview, setOverview] = useState(false);
+  const [mode, setMode] = useState<"list" | "board" | "tasks" | "overview">(
+    "list",
+  );
+  const [revision, refresh] = useState(0);
+  const [project, setProject] = useState("");
+  const [owner, setOwner] = useState("");
+  const [priority, setPriority] = useState("");
+  const [activity, setActivity] = useState<Row>();
+  const filters = {
+    q,
+    sort,
+    state: filter,
+    project: project || null,
+    owner: owner || null,
+    priority: priority || null,
+  };
+  const { result, error: listError } = useList(
+    mode === "list" ? "work/browse/" + page : "",
+    { ...filters, offset: index },
+    revision,
+  );
+  const rows = result?.items ?? [];
+  const invalidate = () => refresh((v) => v + 1);
+  function navigate(
+    next: Page,
+    view: "list" | "board" | "tasks" | "overview" = "list",
+  ) {
+    window.scrollTo(0, 0);
+    setExpanded(false);
+    setMode(view);
+    setPage(next);
+    setIndex(0);
+    setFilter("");
+    setQ("");
+    setSort("");
+    setOwner("");
+    setPriority("");
+    setProject("");
+  }
   const admin = user.role === "admin";
   async function reload() {
     setError("");
-    setData(undefined);
+    invalidate();
     try {
-      const [leads, projects, units, owners] = await Promise.all([
-        all("leads"),
-        api<Row[]>("projects"),
-        all("units"),
+      const [projects, owners] = await Promise.all([
+        api<Row[]>("work/projects"),
         admin ? api<Row[]>("users") : [],
       ]);
-      setData({ leads, projects, units, owners });
+      setData({ projects, owners });
     } catch (err) {
       setError((err as Error).message);
     }
@@ -76,7 +122,7 @@ export default function Workspace({
       case "area":
         return row.area_sqft + " sq ft";
       case "next_followup":
-        return date(row.next_followup);
+        return date(row.next_due);
       case "status":
       case "stage":
         return pretty(row[key]);
@@ -84,64 +130,75 @@ export default function Workspace({
         return row[key] || "—";
     }
   }
-  const rows = (data?.[page] ?? []).filter(
-    (r) =>
-      (!filter || filter === (r.stage || r.status)) &&
-      columns[page].some((k) =>
-        cell(r, k).toLowerCase().includes(q.trim().toLowerCase()),
-      ),
-  );
-  if (sort) {
-    const key = sort.replace("-", "");
-    const raw = (r: Row) =>
-      String(
-        r[
-          (
-            {
-              price: "price_inr",
-              budget: "budget_inr",
-              area: "area_sqft",
-            } as Record<string, string>
-          )[key] || key
-        ] ?? cell(r, key),
-      );
-    rows.sort(
-      (a, b) =>
-        raw(a).localeCompare(raw(b), "en", { numeric: true }) *
-        (sort.startsWith("-") ? -1 : 1),
-    );
+  const narrowed = Boolean(q || project || owner || priority);
+  function clear(stage = "") {
+    setFilter(stage);
+    setIndex(0);
+    setProject("");
+    setOwner("");
+    setPriority("");
+    setQ("");
   }
+  const title =
+    mode === "board"
+      ? "Pipeline"
+      : mode === "list"
+        ? pretty(page)
+        : pretty(mode);
   const writable = admin || page === "leads";
   return (
     <div className="workspace">
-      <nav>
+      <nav aria-label="Workspace">
         <Brand />
-        <button
-          aria-current={overview ? "page" : undefined}
-          onClick={() => setOverview(true)}
-        >
-          <ChartColumn size={19} />
-          Overview
-        </button>
-        {Object.entries(pages).map(([name, Icon]) => (
+        <small>Workspace</small>
+        <div className="destinations">
           <button
-            key={name}
-            aria-current={!overview && page === name ? "page" : undefined}
-            onClick={() => {
-              setOverview(false);
-              setPage(name as Page);
-              setIndex(0);
-              setFilter("");
-              setQ("");
-              setSort("");
-            }}
+            aria-current={mode === "overview" ? "page" : undefined}
+            onClick={() => navigate("leads", "overview")}
           >
-            <Icon size={19} />
-            {pretty(name)}
+            <ChartColumn size={19} />
+            Overview
           </button>
-        ))}
+          <button
+            aria-current={mode === "tasks" ? "page" : undefined}
+            onClick={() => navigate("leads", "tasks")}
+          >
+            <ListChecks size={19} />
+            Tasks
+          </button>
+          <button
+            aria-current={mode === "board" ? "page" : undefined}
+            onClick={() => navigate("leads", "board")}
+          >
+            <Columns3 size={19} />
+            Pipeline
+          </button>
+          {Object.entries(pages).map(([name, Icon]) => (
+            <button
+              key={name}
+              data-area={name}
+              aria-current={
+                mode === "list" && page === name ? "page" : undefined
+              }
+              onClick={() => {
+                setSelected("");
+                navigate(name as Page);
+              }}
+            >
+              <Icon size={19} />
+              {pretty(name)}
+            </button>
+          ))}
+        </div>
+        <div className="profile">
+          <Avatar name={user.username} />
+          <div>
+            <b>{user.username}</b>
+            <small>{pretty(user.role)}</small>
+          </div>
+        </div>
         <button
-          className="mt-auto"
+          className="logout"
           onClick={async () => {
             try {
               await api("logout", {});
@@ -157,29 +214,89 @@ export default function Workspace({
       </nav>
       <main>
         <header>
+          <div className="crumb">
+            Workspace <ChevronRight size={15} /> <b>{title}</b>
+          </div>
+          <Finder
+            projects={data?.projects ?? []}
+            open={(kind, row) => {
+              navigate(kind);
+              if (kind === "leads") setActivity(row);
+              else if (kind === "projects") {
+                setSelected(row.id);
+                setProject(row.id);
+              } else {
+                setProject(row.project_id);
+                setQ((row.building + "-" + row.number).slice(0, 100));
+              }
+            }}
+          />
           {admin && <Team refresh={reload} />}
-          <span className="tag">Demo data</span>
-          <span>
-            {user.username} · {pretty(user.role)}
+          <span className="tag">
+            <Database size={13} />
+            Demo data
+          </span>
+          <span className="mobileUser" title={user.username}>
+            <Avatar name={user.username} />
           </span>
         </header>
         <article>
-          {overview && data ? (
-            <Dashboard data={data} />
+          {activity && data && (
+            <Activity
+              lead={activity}
+              projects={data.projects}
+              close={() => setActivity(undefined)}
+              refresh={invalidate}
+            />
+          )}
+          {mode === "tasks" && data ? (
+            <Tasks
+              data={data}
+              revision={revision}
+              refresh={invalidate}
+              activity={setActivity}
+            />
+          ) : mode === "overview" && data ? (
+            <Dashboard key={revision} data={data} admin={admin} />
           ) : (
             <>
-              <div className="flex justify-between items-center gap-2">
+              <div className="pageHead">
                 <div>
-                  <p className="eyebrow">SALES WORKSPACE</p>
-                  <h1>{pretty(page)}</h1>
+                  <h1>{mode === "board" ? "Sales pipeline" : pretty(page)}</h1>
+                  <p className="hint">
+                    {mode === "board"
+                      ? "Select a lead to change stage or use the clock to schedule an activity."
+                      : page === "leads"
+                        ? "Track inquiries, manage follow-ups and schedule visits."
+                        : page === "projects"
+                          ? "Browse projects and search their brochures."
+                          : "Check availability, prices and property details."}
+                  </p>
                 </div>
-                {writable && data && (
-                  <button onClick={() => setEdit({ page, row: {} })}>
-                    <Plus size={17} />
-                    Add {page.slice(0, -1)}
-                  </button>
-                )}
+                <div className="pageActions">
+                  {mode === "list" && admin && page !== "projects" && (
+                    <Transfer
+                      key={page}
+                      page={page}
+                      filters={filters}
+                      reload={reload}
+                    />
+                  )}
+                  {writable && data && (
+                    <button onClick={() => setEdit({ page, row: {} })}>
+                      <Plus size={17} />
+                      Add {page.slice(0, -1)}
+                    </button>
+                  )}
+                </div>
               </div>
+              {page === "leads" && mode === "list" && (
+                <StageShortcuts
+                  revision={revision}
+                  active={narrowed ? "filtered" : filter}
+                  select={clear}
+                />
+              )}
               {error && (
                 <p role="alert">
                   {error} <button onClick={reload}>Retry</button>
@@ -187,10 +304,10 @@ export default function Workspace({
               )}
               {!data && !error && <p role="status">Loading…</p>}
               {data && (
-                <section className="panel">
+                <section className="panel records">
                   {page === "projects" && (
                     <>
-                      <label className="block m-5">
+                      <label id="brochurePicker" className="brochurePicker">
                         Brochures{" "}
                         <select
                           value={selected}
@@ -211,19 +328,12 @@ export default function Workspace({
                         ))}
                     </>
                   )}
-                  {admin && page !== "projects" && (
-                    <Transfer
-                      key={page}
-                      page={page}
-                      rows={rows}
-                      reload={reload}
-                    />
-                  )}
-                  <div className="tools">
+                  <div className="tools" data-expanded={expanded}>
                     <label>
                       <Search size={16} />
                       <input
                         type="search"
+                        maxLength={100}
                         aria-label="Search"
                         placeholder={"Search " + page}
                         value={q}
@@ -233,6 +343,51 @@ export default function Workspace({
                         }}
                       />
                     </label>
+                    {page !== "projects" && (
+                      <button
+                        className="quiet moreFilters"
+                        aria-expanded={expanded}
+                        onClick={() => setExpanded(!expanded)}
+                      >
+                        <SlidersHorizontal size={16} />
+                        Filters{project || owner || priority ? " •" : ""}
+                      </button>
+                    )}
+                    <div className="extraFilters">
+                      {(page !== "projects" || project) && (
+                        <Select
+                          label="All projects"
+                          options={data.projects}
+                          value={project}
+                          change={(v) => {
+                            setProject(v);
+                            setIndex(0);
+                          }}
+                        />
+                      )}
+                      {page === "leads" && admin && (
+                        <Select
+                          label="All salespeople"
+                          options={data.owners}
+                          value={owner}
+                          change={(v) => {
+                            setOwner(v);
+                            setIndex(0);
+                          }}
+                        />
+                      )}
+                      {page === "leads" && (
+                        <Select
+                          label="All priorities"
+                          options={["high", "medium", "normal"]}
+                          value={priority}
+                          change={(v) => {
+                            setPriority(v);
+                            setIndex(0);
+                          }}
+                        />
+                      )}
+                    </div>
                     {page !== "projects" && (
                       <select
                         aria-label="Filter"
@@ -252,98 +407,202 @@ export default function Workspace({
                         ))}
                       </select>
                     )}
+                    {(narrowed || filter) && (
+                      <button className="quiet reset" onClick={() => clear()}>
+                        Clear filters
+                      </button>
+                    )}
+                    {mode === "list" && (
+                      <select
+                        className="mobileSort"
+                        aria-label="Sort records"
+                        value={sort}
+                        onChange={(e) => {
+                          setSort(e.target.value);
+                          setIndex(0);
+                        }}
+                      >
+                        <option value="">Sort by</option>
+                        {columns[page].flatMap((k) =>
+                          [k, "-" + k].map((key) => (
+                            <option key={key} value={key}>
+                              {pretty(k)}{" "}
+                              {key.startsWith("-") ? "descending" : "ascending"}
+                            </option>
+                          )),
+                        )}
+                      </select>
+                    )}
                   </div>
-                  <div className="overflow-x-auto">
-                    <table>
-                      <thead>
-                        <tr>
-                          {columns[page].map((k) => (
-                            <th key={k}>
-                              <button
-                                className="quiet"
-                                onClick={() =>
-                                  setSort(sort === k ? "-" + k : k)
-                                }
-                              >
-                                {pretty(k)}
-                                {sort === k
-                                  ? " ↑"
-                                  : sort === "-" + k
-                                    ? " ↓"
-                                    : ""}
-                              </button>
-                            </th>
-                          ))}
-                          {writable && <th>Actions</th>}
-                        </tr>
-                      </thead>
-                      <tbody>
-                        {rows.slice(index, index + 10).map((row) => (
-                          <tr key={row.id}>
-                            {columns[page].map((k) => (
-                              <td key={k}>
-                                {["stage", "status"].includes(k) ? (
-                                  <span className={"badge " + row[k]}>
-                                    {cell(row, k)}
-                                  </span>
-                                ) : (
-                                  cell(row, k)
-                                )}
-                              </td>
-                            ))}
-                            {writable && (
-                              <td>
-                                <div className="flex">
-                                  {page === "leads" && (
-                                    <button
-                                      className="quiet"
-                                      aria-label={"Call history " + row.name}
-                                      onClick={() =>
-                                        setEdit({ page: "calls", row })
-                                      }
-                                    >
-                                      <Phone size={16} />
-                                    </button>
-                                  )}
+                  {mode === "board" ? (
+                    <Board
+                      data={data}
+                      filters={filters}
+                      revision={revision}
+                      edit={(row) => setEdit({ page: "leads", row })}
+                      activity={setActivity}
+                    />
+                  ) : listError ? (
+                    <p role="alert">
+                      {listError}
+                      <button onClick={invalidate}>Retry</button>
+                    </p>
+                  ) : !result ? (
+                    <p role="status" className="p-6">
+                      Loading…
+                    </p>
+                  ) : (
+                    <>
+                      <div className="overflow-x-auto">
+                        <table aria-label={pretty(page)}>
+                          <thead>
+                            <tr>
+                              {columns[page].map((k) => (
+                                <th
+                                  key={k}
+                                  aria-sort={
+                                    sort === k
+                                      ? "ascending"
+                                      : sort === "-" + k
+                                        ? "descending"
+                                        : "none"
+                                  }
+                                >
                                   <button
                                     className="quiet"
-                                    aria-label={
-                                      "Edit " + cell(row, columns[page][0])
-                                    }
-                                    onClick={() => setEdit({ page, row })}
+                                    onClick={() => {
+                                      setSort(sort === k ? "-" + k : k);
+                                      setIndex(0);
+                                    }}
                                   >
-                                    <Pencil size={16} />
+                                    {k === "next_followup"
+                                      ? "Next follow-up"
+                                      : pretty(k)}
+                                    {sort === k ? (
+                                      " ↑"
+                                    ) : sort === "-" + k ? (
+                                      " ↓"
+                                    ) : (
+                                      <ArrowUpDown size={12} />
+                                    )}
                                   </button>
-                                </div>
-                              </td>
-                            )}
-                          </tr>
-                        ))}
-                      </tbody>
-                    </table>
-                  </div>
-                  {!rows.length && (
-                    <p className="p-8 text-center">No matching {page}</p>
+                                </th>
+                              ))}
+                              {writable && <th>Actions</th>}
+                            </tr>
+                          </thead>
+                          <tbody>
+                            {rows.map((row) => (
+                              <tr key={row.id}>
+                                {columns[page].map((k) => (
+                                  <td
+                                    key={k}
+                                    className={"col-" + k}
+                                    data-label={
+                                      k === "next_followup"
+                                        ? "Next follow-up"
+                                        : pretty(k)
+                                    }
+                                  >
+                                    {k === "name" && page === "leads" ? (
+                                      <button
+                                        className="quiet person"
+                                        onClick={() => setActivity(row)}
+                                      >
+                                        <Avatar name={row.name} />
+                                        <span>
+                                          {row.name}
+                                          <small>{row.source}</small>
+                                        </span>
+                                      </button>
+                                    ) : k === "name" && page === "projects" ? (
+                                      <button
+                                        className="quiet propertyLink"
+                                        aria-label={"Brochures for " + row.name}
+                                        onClick={() => {
+                                          setSelected(row.id);
+                                          document
+                                            .getElementById("brochurePicker")
+                                            ?.scrollIntoView({
+                                              block: "start",
+                                            });
+                                        }}
+                                      >
+                                        <Building2 size={17} />
+                                        {row.name}
+                                      </button>
+                                    ) : k === "project" ? (
+                                      <span className="projectName">
+                                        <Building2 size={15} />
+                                        {cell(row, k)}
+                                      </span>
+                                    ) : k === "next_followup" ? (
+                                      <Due value={row.next_due} />
+                                    ) : ["stage", "status"].includes(k) ? (
+                                      <span className={"badge " + row[k]}>
+                                        {cell(row, k)}
+                                      </span>
+                                    ) : (
+                                      cell(row, k)
+                                    )}
+                                  </td>
+                                ))}
+                                {writable && (
+                                  <td className="recordActions">
+                                    <div className="flex">
+                                      {page === "leads" && (
+                                        <button
+                                          className="quiet"
+                                          title="Activity timeline and scheduling"
+                                          aria-label={"Activity " + row.name}
+                                          onClick={() => setActivity(row)}
+                                        >
+                                          <History size={16} />
+                                          <span>Activity</span>
+                                        </button>
+                                      )}
+                                      {page === "leads" && (
+                                        <button
+                                          className="quiet"
+                                          title="Call history"
+                                          aria-label={
+                                            "Call history " + row.name
+                                          }
+                                          onClick={() =>
+                                            setEdit({ page: "calls", row })
+                                          }
+                                        >
+                                          <Phone size={16} />
+                                        </button>
+                                      )}
+                                      <button
+                                        className="quiet"
+                                        title="Edit"
+                                        aria-label={
+                                          "Edit " + cell(row, columns[page][0])
+                                        }
+                                        onClick={() => setEdit({ page, row })}
+                                      >
+                                        <Pencil size={16} />
+                                      </button>
+                                    </div>
+                                  </td>
+                                )}
+                              </tr>
+                            ))}
+                          </tbody>
+                        </table>
+                      </div>
+                      {!rows.length && (
+                        <p className="p-8 text-center">No matching {page}</p>
+                      )}
+                      <Pager
+                        total={result.total}
+                        index={index}
+                        setIndex={setIndex}
+                      />
+                    </>
                   )}
-                  <footer>
-                    {rows.length} results · Page {index / 10 + 1}{" "}
-                    <button
-                      className="quiet"
-                      aria-label="Previous"
-                      disabled={!index}
-                      onClick={() => setIndex(index - 10)}
-                    >
-                      <ChevronLeft size={18} />
-                    </button>
-                    <button
-                      className="quiet"
-                      aria-label="Next"
-                      disabled={index + 10 >= rows.length}
-                      onClick={() => setIndex(index + 10)}
-                    >
-                      <ChevronRight size={18} />
-                    </button>
-                  </footer>
                 </section>
               )}
               {edit && data && (
@@ -351,7 +610,10 @@ export default function Workspace({
                   {...edit}
                   owners={data.owners}
                   projects={data.projects}
-                  close={() => setEdit(undefined)}
+                  close={() => {
+                    setEdit(undefined);
+                    invalidate();
+                  }}
                   saved={() => {
                     setEdit(undefined);
                     setIndex(0);

@@ -1,7 +1,16 @@
+import {
+  ChartNoAxesCombined,
+  FileSpreadsheet,
+  Radio,
+  RefreshCw,
+} from "lucide-react";
+import Reports from "./Reports";
+import "./reports.css";
 import { dayRange } from "./metrics";
 import { useState, useEffect } from "react";
 import { api } from "./api";
 type Report = {
+  today: Record<string, number>;
   totals: Record<string, string | number>;
   projects: Record<string, number>;
   stages: Record<string, number>;
@@ -9,7 +18,15 @@ type Report = {
 };
 import { pretty, type Row } from "./api";
 import { stages } from "./Editor";
-export default function Dashboard({ data }: { data: Record<string, Row[]> }) {
+export default function Dashboard({
+  data,
+  admin,
+}: {
+  data: Record<string, Row[]>;
+  admin: boolean;
+}) {
+  const [tab, setTab] = useState("live");
+  const [revision, refresh] = useState(0);
   const [owner, setOwner] = useState("");
   const [project, setProject] = useState("");
   const [from, setFrom] = useState("");
@@ -17,6 +34,7 @@ export default function Dashboard({ data }: { data: Record<string, Row[]> }) {
   const [report, setReport] = useState<Report>();
   const [error, setError] = useState("");
   useEffect(() => {
+    if (tab !== "live") return;
     let stale = false;
     const params = dayRange(new Date());
     if (owner) params.set("owner", owner);
@@ -35,13 +53,41 @@ export default function Dashboard({ data }: { data: Record<string, Row[]> }) {
     return () => {
       stale = true;
     };
-  }, [owner, project, stage, from]);
+  }, [owner, project, stage, from, tab, revision]);
   const totals = report?.totals ?? {};
   return (
     <>
-      <p className="eyebrow">SALES WORKSPACE</p>
-      <h1>Overview</h1>
-      <div className="flex flex-wrap gap-3 my-5">
+      <div className="pageHead">
+        <div>
+          <h1>Overview</h1>
+          <p className="hint">
+            {admin ? "Team workspace" : "My assigned leads"} · Demo data only
+          </p>
+        </div>
+        <button className="quiet" onClick={() => refresh((n) => n + 1)}>
+          <RefreshCw size={15} />
+          Refresh
+        </button>
+      </div>
+      <div className="reportTabs">
+        {(
+          [
+            ["live", "Live overview", Radio],
+            ["analysis", "Analytics", ChartNoAxesCombined],
+            ["reports", "Reports", FileSpreadsheet],
+          ] as const
+        ).map(([key, title, Icon]) => (
+          <button
+            key={key}
+            aria-pressed={tab === key}
+            onClick={() => setTab(key)}
+          >
+            <Icon size={16} />
+            {title}
+          </button>
+        ))}
+      </div>
+      <div className="reportFilters">
         <select
           aria-label="Project"
           onChange={(e) => setProject(e.target.value)}
@@ -74,12 +120,27 @@ export default function Dashboard({ data }: { data: Record<string, Row[]> }) {
             </option>
           ))}
         </select>
-        <label>
-          Created since{" "}
-          <input type="date" onChange={(e) => setFrom(e.target.value)} />
-        </label>
+        {tab === "live" && (
+          <label>
+            Created since{" "}
+            <input
+              type="date"
+              value={from}
+              onChange={(e) => setFrom(e.target.value)}
+            />
+          </label>
+        )}
       </div>
-      {!report ? (
+      {tab !== "live" ? (
+        <Reports
+          admin={admin}
+          owner={owner}
+          project={project}
+          stage={stage}
+          monthly={tab === "reports"}
+          revision={revision}
+        />
+      ) : !report ? (
         error ? (
           <p role="alert">{error}</p>
         ) : (
@@ -87,7 +148,24 @@ export default function Dashboard({ data }: { data: Record<string, Row[]> }) {
         )
       ) : (
         <>
-          <section className="grid grid-cols-2 lg:grid-cols-4 gap-3">
+          <section className="todayLine" aria-label="Today">
+            <div>
+              <b>Today</b>
+              <small>
+                {new Date().toLocaleDateString("en-GB", {
+                  day: "numeric",
+                  month: "short",
+                })}
+              </small>
+            </div>
+            {Object.entries(report.today).map(([title, value]) => (
+              <div key={title}>
+                <small>{title}</small>
+                <strong>{value}</strong>
+              </div>
+            ))}
+          </section>
+          <section className="reportMetrics">
             {Object.entries(totals).map(([k, v]) => (
               <div
                 className="bg-white border border-slate-200 rounded-xl p-5"
@@ -105,9 +183,10 @@ export default function Dashboard({ data }: { data: Record<string, Row[]> }) {
             ))}
           </section>
           <p className="text-xs mt-3 text-slate-600">
-            Follow-ups use each active lead’s next date in local time. Overdue
-            includes earlier today. Conversion is won leads divided by total
-            leads.
+            Due today and Overdue count open tasks in local time, including site
+            visits and simulator steps. Overdue includes earlier today.
+            Conversion is won leads divided by total leads. Available units
+            follow the project filter only.
           </p>
           <div className="grid gap-4 lg:grid-cols-2">
             <section className="panel p-5">

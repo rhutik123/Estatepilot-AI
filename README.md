@@ -95,3 +95,27 @@ python verify.py --backend
 ```
 
 For persistence set ESTATEPILOT_TESSDATA in the ignored .env to the absolute path of .venv/tessdata and restart the worker. Leave it unset to use the original RapidOCR path. Existing brochures require re-indexing for the new retrieval vocabulary. Review the original pages before relying on extracted content. See [Phase 15 results](experiments/PHASE15.md).
+
+## Phase 16 · Daily work
+
+After upgrading an existing demo, run `python -m alembic upgrade head` before restarting the API and workers. Migration `bfc160000001` carries existing manual follow-up dates into the task list. An existing assistant call with a matching copied date remains a single call.
+
+- In Leads, open Activity to see the timeline or schedule a call or site visit. Choose a project for each visit. The visit and sales stage are independent so a salesperson can record a second visit without losing the current stage.
+- In Tasks, use Today, Overdue, Upcoming or History. Today includes tasks due earlier today. The Overview counts open tasks, so one lead can contribute more than one. Dates use the browser's local day. Visit filters use the visit project.
+- Manage a task to reschedule, cancel or complete it. A completed call with an outcome also appears in Call history. Visits support feedback and no-shows. Use the original Follow-ups panel for sequence controls. Pausing, archiving, closing or opting out cancels outstanding work. Resuming does not recreate it.
+- The manual reminder field controls one reminder. Scheduled calls and visits are independent. The next follow-up in the list and assistant is the earliest open task.
+- Pipeline groups leads by stage. Select a name to edit the stage, or use the clock for activities. Search, filters, sorting and paging run on the server. Admin exports include all matching rows up to the existing export limit.
+- The timeline combines existing calls, assignments, messages, agent runs and qualification decisions with recorded changes. Stage and task transition history begins with this migration. Earlier transitions cannot be reconstructed.
+
+Use synthetic data and the simulator only. Run `python verify.py --beat --restore` for the isolated regression suite.
+
+
+## Phase 18 · Dashboard analytics and reporting
+
+Apply `alembic upgrade head` before starting the API. In **Overview**, open **Analytics** for daily trends and the funnel or **Reports** for monthly totals. Select up to 366 inclusive calendar days in the browser's time zone. Administrators can filter by salesperson and download aggregate CSV or Excel reports. Sales users see their own leads. Inventory follows only the project filter.
+
+- Leads use creation dates, current ownership and current stage. Archived leads are excluded. A direct win counts in the win rate even if it skipped the funnel's outreach or completed visit steps.
+- First outreach measures elapsed time to a logged call attempt or simulated send. WhatsApp reply rates count recipients who replied after a simulated send within the period.
+- Calls and messages use log dates. Visits and follow-ups use scheduled dates and current outcomes, including activity on older leads. Follow-up completion includes simulated steps and excludes visits and cancellations.
+- Inventory history starts at migration c01800000001. A dash before that date means the stock level is unknown. Today's figures reflect changes through the last refresh.
+

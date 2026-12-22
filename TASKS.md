@@ -32,11 +32,13 @@ MASTER_SPEC.md sections 4 and 9 define the full scope. Checks below describe spe
 - [ ] Evaluate authorized brochures and additional OCR languages. Synthetic English and Spanish fixture passed.
 - [x] Review multi-step graph needs in docs/LOCAL_READINESS.md. Two real Beat intervals passed. Checkpoints currently cover individual approvals.
 - [ ] For future authorized Meta work, provision approved templates and consent mapping, verify provider policies, status ordering and webhook challenge on an authorized account. Real delivery is disabled.
-- [ ] Implement server pagination for editable lists at scale. Privacy, retention, backup and CI review in docs/LOCAL_READINESS.md. Production retention policy and sustained load tests remain open.
+- [x] 16 Daily tasks, follow-up counts, activity history, site visits, pipeline and server-paged lists.
+- [x] 18 Dashboard analytics, inventory history, monthly sales reports and admin CSV and Excel exports.
+- [ ] Privacy, retention, backup and CI review in docs/LOCAL_READINESS.md. Production retention policy and sustained load tests remain open.
 - [x] Expand ML evaluation beyond the 12 synthetic held-out examples.
 
 ## Known limitations
-A small local model can mislabel fields. A single low-text page can block indexing. Browser analytics count next dates on leads, not all queued tasks. Re-enabling a paused lead does not recreate cancelled tasks. PostgreSQL port 5432 is occupied on this PC, so EstatePilot uses 55432. Cloud deployment is excluded.
+A small local model can mislabel fields. A single low-text page can block indexing. Re-enabling a paused lead does not recreate cancelled tasks. Match POSTGRES_PORT to DATABASE_URL in the local .env. Cloud deployment is excluded.
 - [x] test(e2e): verify clean migrations and lead-to-follow-up browser workflow
 - [x] feat(crm): capture structured demo requirements and richer unit details
 - [x] feat(admin): create sales accounts and inspect redacted audit history

@@ -1,0 +1,305 @@
+.reportTabs,
+.todayLine,
+.reports .range,
+.scopeNote,
+.reports .exports,
+.stat > div,
+.axis {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.reportTabs {
+  margin-top: 22px;
+  border-bottom: 1px solid var(--line);
+  gap: 24px;
+}
+.reportTabs button {
+  border-radius: 0;
+  background: transparent;
+  color: var(--muted);
+  border-bottom: 3px solid transparent;
+  padding: 12px 2px;
+}
+.reportTabs button[aria-pressed="true"],
+.reportTabs button:hover {
+  background: #e3f3ee;
+  color: var(--accent);
+  border-color: var(--accent);
+}
+.todayLine {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  background: #113b44;
+  color: white;
+  border-radius: 14px;
+  padding: 21px 24px;
+  margin-bottom: 18px;
+}
+.todayLine small,
+.todayLine strong {
+  display: block;
+}
+.todayLine small {
+  font-size: 13px;
+  color: #bee1de;
+}
+.todayLine strong {
+  font-size: 24px;
+  line-height: 1.25;
+  margin-top: 4px;
+}
+.todayLine > div + div {
+  border-left: 1px solid #38616a;
+  padding-left: 20px;
+}
+.reports .range {
+  align-items: end;
+  border-top: 1px solid var(--line);
+  padding-top: 15px;
+}
+.range label {
+  display: grid;
+  gap: 6px;
+  color: #526479;
+  font-size: 12px;
+  font-weight: 600;
+  min-width: 0;
+}
+.exports {
+  margin-left: auto;
+}
+.exports button + button {
+  background: white;
+  color: var(--accent);
+  border: 1px solid var(--line);
+}
+.scopeNote,
+.axis {
+  justify-content: space-between;
+  color: var(--muted);
+  font-size: 12px;
+  margin-top: 14px;
+}
+.reports .reportMetrics {
+  margin: 18px 0 0;
+}
+.reports .stat {
+  padding: 17px 18px;
+  margin: 0;
+}
+.stat > div {
+  gap: 7px;
+  color: #4e6476;
+  font-size: 13px;
+  font-weight: 550;
+}
+.stat svg {
+  color: var(--accent);
+}
+.stat strong {
+  font-size: 26px;
+  letter-spacing: -0.8px;
+  display: block;
+  margin: 5px 0;
+  font-variant-numeric: tabular-nums;
+}
+.stat small,
+.reportBox p,
+.definitions p {
+  font-size: 13px;
+  color: var(--muted);
+}
+.chartPair {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  column-gap: 16px;
+}
+.reportBox {
+  padding: 20px;
+  min-width: 0;
+}
+.reportBox h2 {
+  font-size: 18px;
+  letter-spacing: -0.4px;
+}
+.reportBox p,
+.definitions p {
+  margin-top: 10px;
+}
+.reportBox select {
+  font-size: 13px;
+  max-width: 100%;
+}
+.reportBar {
+  display: grid;
+  grid-template-columns: minmax(100px, 38%) 1fr auto;
+  gap: 14px;
+  align-items: center;
+  font-size: 13px;
+  margin-top: 14px;
+}
+.reportBar div {
+  background: #eef3f4;
+  border-radius: 4px;
+}
+.reportBar i {
+  display: block;
+  border-radius: 4px;
+  background: #138878;
+  height: 10px;
+}
+.reportBar:nth-child(2n) i {
+  background: #436fac;
+}
+.reportScroll {
+  overflow: auto;
+  max-height: 365px;
+  margin-top: 18px;
+}
+.reportScroll th,
+.reportScroll td {
+  padding: 10px;
+  text-align: right;
+}
+.reportScroll tr > :first-child {
+  text-align: left;
+}
+.reportScroll th {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+}
+.reportScroll:not(.ledger) td:first-child {
+  white-space: normal;
+  overflow-wrap: anywhere;
+  min-width: 100px;
+}
+.ledger tr > :first-child {
+  position: sticky;
+  left: 0;
+  background: white;
+  box-shadow: 1px 0 var(--line);
+}
+.ledger thead tr > :first-child {
+  background: #f7f9fb;
+  z-index: 2;
+}
+.reportBox .chartValue {
+  margin: 14px 0 10px;
+  font-size: 14px;
+}
+.chartValue b {
+  margin-left: 6px;
+  color: var(--accent);
+}
+.chartPlot {
+  position: relative;
+  height: 156px;
+}
+.chartPlot svg {
+  width: 100%;
+  height: 100%;
+}
+.chartPlot input {
+  width: 100%;
+  height: 100%;
+  inset: 0;
+  position: absolute;
+  opacity: 0;
+  cursor: crosshair;
+  margin: 0;
+}
+.chartPlot:focus-within {
+  outline: 2px solid var(--accent);
+}
+.definitions {
+  background: #e6f2ef;
+  border-radius: 10px;
+  padding: 13px 16px;
+  margin-top: 18px;
+}
+.definitions summary {
+  color: #0d6255;
+  font-weight: 600;
+  font-size: 13px;
+  cursor: pointer;
+}
+@media (max-width: 1100px) {
+  .chartPair {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .stat > div {
+    align-items: flex-start;
+  }
+  .reports .exports {
+    margin-left: 0;
+  }
+}
+@media (max-width: 720px) {
+  .todayLine {
+    grid-template-columns: repeat(2, 1fr);
+    padding: 15px;
+  }
+  .todayLine > div:first-child {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    grid-column: 1/-1;
+  }
+  .todayLine > div + div {
+    padding: 0;
+    border: 0;
+  }
+  .reportFilters label {
+    display: grid;
+    gap: 5px;
+    flex: 1 1 100%;
+  }
+  .reportTabs {
+    gap: 3px;
+    justify-content: space-between;
+  }
+  .reportTabs button {
+    font-size: 13px;
+    gap: 5px;
+  }
+  .range label {
+    flex: 1 1 42%;
+  }
+  .range label:first-child {
+    flex-basis: 100%;
+  }
+  .reportBox {
+    padding: 15px;
+  }
+  .stat > div {
+    gap: 4px;
+    font-size: 12px;
+  }
+  .reports .stat {
+    padding: 12px;
+  }
+  .stat svg {
+    display: none;
+  }
+  .scopeNote {
+    gap: 4px;
+  }
+  .axis {
+    font-size: 11px;
+    gap: 4px;
+  }
+  .reportBar {
+    gap: 9px;
+  }
+}
+@media (max-width: 390px) {
+  .reportTabs svg {
+    display: none;
+  }
+  .exports button {
+    padding-inline: 10px;
+  }
+}

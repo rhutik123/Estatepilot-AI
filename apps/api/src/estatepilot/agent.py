@@ -12,7 +12,7 @@ from pydantic import AwareDatetime, BaseModel, Field
 from sqlalchemy import select
 
 from estatepilot.auth import DB, Actor
-from estatepilot.crm import find, scope
+from estatepilot.crm import find, next_due, scope
 from estatepilot.inference import InferenceError, provider, qualification_provider
 from estatepilot.knowledge import Question, ask
 from estatepilot.models import AgentRun, Lead, Project, Task, Unit
@@ -59,7 +59,7 @@ def read(data, db, actor, lead):
                 "stage": lead.stage,
                 "requirements": lead.requirements,
                 "budget_inr": lead.budget_inr,
-                "next_followup": lead.next_followup,
+                "next_followup": db.scalar(next_due(lead.id)),
             }
         case "search_properties":
             stmt = (
@@ -211,7 +211,7 @@ def decide(key: UUID, decision: Literal["approve", "reject"], db: DB, actor: Act
                     dedupe=str(record.id),
                 )
             )
-            lead.next_followup = due
+            lead.updated_at = datetime.now(UTC)
         else:
             raise HTTPException(403)
         record.status = "approved"

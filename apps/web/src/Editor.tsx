@@ -16,7 +16,7 @@ export const stages = [
   "nurture",
 ];
 export const statuses = ["available", "on_hold", "booked", "sold", "unlisted"];
-const outcomes = [
+export const outcomes = [
   "connected",
   "no_answer",
   "call_back_requested",
@@ -112,17 +112,24 @@ export default function Editor({
   );
   const next = field(
     "next_followup",
-    "Next follow-up (local time)",
+    "Manual reminder (local time)",
     undefined,
     false,
   );
   return (
-    <dialog ref={ref} onCancel={close} aria-label={pretty(page)}>
+    <dialog
+      className="editor"
+      ref={ref}
+      onCancel={close}
+      aria-label={pretty(page)}
+    >
       <div className="flex justify-between items-center">
         <h2>
           {call
             ? "Log call · " + row.name
-            : (row.id ? "Edit " : "Add ") + page.slice(0, -1)}
+            : row.id
+              ? "Edit " + (row.name || row.number)
+              : "Add " + page.slice(0, -1)}
         </h2>
         <button className="quiet" aria-label="Close" onClick={close}>
           <X size={18} />
@@ -161,6 +168,16 @@ export default function Editor({
           );
           setBusy(true);
           try {
+            if (page === "leads" && row.version) body.version = row.version;
+            const reminder =
+              e.currentTarget.elements.namedItem("next_followup");
+            if (
+              reminder instanceof HTMLInputElement &&
+              reminder.value === reminder.defaultValue &&
+              row.next_followup
+            ) {
+              body.next_followup = row.next_followup;
+            }
             await api(path, body, row.id && !call ? "PUT" : "POST");
             saved();
           } catch (err) {

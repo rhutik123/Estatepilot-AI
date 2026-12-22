@@ -15,7 +15,9 @@ from estatepilot import (
     knowledge,
     meta,
     qualification,
+    reports,
     sheets,
+    workspace,
 )
 from estatepilot.guard import guard, invalid
 
@@ -47,4 +49,6 @@ app.include_router(agent.router)
 app.include_router(automation.router)
 app.include_router(meta.router)
 app.include_router(analytics.router)
+app.include_router(reports.router)
+app.include_router(workspace.router)
 app.include_router(duplicates.router)

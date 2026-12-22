@@ -3,7 +3,7 @@ from uuid import UUID
 
 from fastapi import APIRouter, HTTPException, Query
 from pydantic import AwareDatetime, BaseModel, ConfigDict, Field, model_validator
-from sqlalchemy import select
+from sqlalchemy import func, select
 from sqlalchemy import update as sql_update
 
 from estatepilot.auth import DB, Actor, Admin
@@ -54,23 +54,30 @@ class LeadInput(BaseModel):
     next_followup: AwareDatetime | None = None
 
 
+class LeadEdit(LeadInput):
+    version: AwareDatetime | None = None
+
+
 class LeadView(LeadInput):
     id: UUID
     is_demo: bool
     created_at: AwareDatetime
 
 
+CallOutcome = Literal[
+    "connected",
+    "no_answer",
+    "call_back_requested",
+    "interested",
+    "not_interested",
+    "wrong_number",
+    "site_visit_requested",
+    "other",
+]
+
+
 class Call(BaseModel):
-    outcome: Literal[
-        "connected",
-        "no_answer",
-        "call_back_requested",
-        "interested",
-        "not_interested",
-        "wrong_number",
-        "site_visit_requested",
-        "other",
-    ]
+    outcome: CallOutcome
     notes: str = Field(max_length=2000)
     next_followup: AwareDatetime | None = None
 
@@ -79,6 +86,12 @@ class History(Call):
     id: UUID
     actor_id: UUID
     created_at: AwareDatetime
+
+
+def next_due(lead_id):
+    return select(func.min(Task.due)).where(
+        Task.lead_id == lead_id, Task.status.in_(["pending", "due"])
+    )
 
 
 def scope(actor):
@@ -119,9 +132,9 @@ def save(db, actor, row, data):
         raise HTTPException(422, "Choose a salesperson")
     if data.project_id and not db.get(Project, data.project_id):
         raise HTTPException(422, "Unknown project")
-    for key, value in data.model_dump(exclude={"owner_id"}).items():
+    for key, value in data.model_dump(exclude={"owner_id", "version"}).items():
         setattr(row, key, value)
-    if row.id and row.stage in {"won", "lost"}:
+    if row.stage in {"won", "lost"} or row.paused or row.opted_out:
         db.execute(
             sql_update(Task)
             .where(Task.lead_id == row.id, Task.status.in_(["pending", "due"]))
@@ -140,13 +153,18 @@ def create(data: LeadInput, db: DB, actor: Actor):
 
 
 @router.put("/{key}", response_model=LeadView)
-def update(key: UUID, data: LeadInput, db: DB, actor: Actor):
-    return save(db, actor, find(db, actor, key), data)
+def update(key: UUID, data: LeadEdit, db: DB, actor: Actor):
+    lead = find(db, actor, key)
+    if data.version and lead.updated_at != data.version:
+        raise HTTPException(409, "This lead changed. Close and reopen before saving.")
+    return save(db, actor, lead, data)
 
 
 @router.post("/{key}/calls", response_model=History, status_code=201)
 def log(key: UUID, data: Call, db: DB, actor: Actor):
     row = find(db, actor, key)
+    if data.next_followup and (row.paused or row.opted_out or row.stage in {"won", "lost"}):
+        raise HTTPException(409, "Follow-ups are stopped for this lead")
     row.next_followup = data.next_followup
     call = Interaction(lead_id=key, actor_id=actor.id, **data.model_dump())
     db.add(call)

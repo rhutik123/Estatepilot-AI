@@ -9,7 +9,7 @@ from sqlalchemy import func, select
 
 from estatepilot.auth import DB, Actor
 from estatepilot.crm import scope
-from estatepilot.models import Lead
+from estatepilot.models import Interaction, Lead, Task, Unit
 
 router = APIRouter(prefix="/api/v1")
 
@@ -31,26 +31,66 @@ def overview(
 ):
     if end <= start or (end - start).total_seconds() > 26 * 3600:
         raise HTTPException(422, "Invalid day range")
-    query = scope(actor).with_only_columns(
-        Lead.stage, Lead.owner_id, Lead.project_id, Lead.next_followup
-    )
-    for column, value in [(Lead.owner_id, owner), (Lead.project_id, project), (Lead.stage, stage)]:
+    query = scope(actor).with_only_columns(Lead.id, Lead.stage, Lead.owner_id, Lead.project_id)
+    for column, value in [(Lead.owner_id, owner), (Lead.stage, stage)]:
         if value is not None:
             query = query.where(column == value)
     if since:
         query = query.where(Lead.created_at >= since)
-    rows = query.subquery().c
+    task_leads = query.subquery()
+    if project is not None:
+        query = query.where(Lead.project_id == project)
+    filtered = query.subquery()
+    rows = filtered.c
     active = rows.stage.not_in(["won", "lost"])
     won = func.count().filter(rows.stage == "won")
-    total, opened, closed, due, overdue = db.execute(
+    total, opened, closed = db.execute(
         select(
             func.count(),
             func.count().filter(active),
             won,
-            func.count().filter(active, rows.next_followup >= start, rows.next_followup < end),
-            func.count().filter(active, rows.next_followup < datetime.now(UTC)),
         )
     ).one()
+    task_counts = (
+        select(
+            func.count().filter(Task.due >= start, Task.due < end),
+            func.count().filter(Task.due < datetime.now(UTC)),
+        )
+        .select_from(Task)
+        .join(task_leads, Task.lead_id == task_leads.c.id)
+        .where(task_leads.c.stage.not_in(["won", "lost"]), Task.status.in_(["pending", "due"]))
+    )
+    if project is not None:
+        task_counts = task_counts.where(
+            func.coalesce(Task.visit_project_id, task_leads.c.project_id) == project
+        )
+    due, overdue = db.execute(task_counts).one()
+    calls = db.scalar(
+        select(func.count())
+        .select_from(Interaction)
+        .join(filtered, Interaction.lead_id == rows.id)
+        .where(Interaction.created_at >= start, Interaction.created_at < end)
+    )
+    visits = (
+        select(func.count())
+        .select_from(Task)
+        .join(task_leads, Task.lead_id == task_leads.c.id)
+        .where(
+            Task.channel == "visit", Task.due >= start, Task.due < end, Task.status != "cancelled"
+        )
+    )
+    available = select(func.count()).select_from(Unit).where(Unit.status == "available")
+    if project:
+        visits = visits.where(
+            func.coalesce(Task.visit_project_id, task_leads.c.project_id) == project
+        )
+        available = available.where(Unit.project_id == project)
+    created = db.scalar(
+        select(func.count())
+        .select_from(Lead)
+        .join(filtered, Lead.id == rows.id)
+        .where(Lead.created_at >= start, Lead.created_at < end)
+    )
     stages = dict(db.execute(select(rows.stage, func.count()).group_by(rows.stage)).all())
     projects = {
         str(key or ""): n
@@ -72,6 +112,12 @@ def overview(
             "Overdue": overdue,
             "Won": closed,
             "Conversion": conversion(total, closed),
+        },
+        "today": {
+            "Leads added": created,
+            "Calls logged": calls,
+            "Site visits": db.scalar(visits),
+            "Available units": db.scalar(available),
         },
         "stages": stages,
         "projects": projects,
