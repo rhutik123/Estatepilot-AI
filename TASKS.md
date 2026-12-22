@@ -18,8 +18,11 @@ MASTER_SPEC.md sections 4 and 9 define the full scope. Checks below describe spe
 
 - [x] 13 Synthetic multilingual qualification, local model comparison and RAG reliability fixtures
 
+- [x] 14 Synthetic evaluation, refusal review, mixed OCR and multilingual scanned page citations
+
 ## Open and partially implemented
-- [ ] Freeze new independent multilingual cases for indirect refusals, complaints, callback confusion and ambiguous spans. See experiments/PHASE13.md.
+- [ ] Collect a new blind synthetic split after the promotion rule fix. Check location false positives and native-script OCR. See experiments/PHASE14.md.
+- [x] Freeze new independent multilingual cases for indirect refusals, complaints, callback confusion and ambiguous spans. See experiments/PHASE13.md.
 - [x] Expand assignment history and user lifecycle management. No customer PII authorized.
 - [x] Review duplicate candidates. Authorized lead archive and paused restore implemented.
 - [x] Persist reviewed qualification evidence. Broader extraction measured in experiments/extraction.json.

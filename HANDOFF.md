@@ -1,6 +1,18 @@
 # EstatePilot AI handoff
 
-## Phase 13 synthetic qualification and retrieval
+## Phase 14 synthetic evaluation and scanned retrieval
+
+Latest tested implementation b683f3b on local main. Use git log -1 --oneline for the documentation checkpoint. No push. Keep WhatsApp simulated, automation disabled and data synthetic. Local Docker services were restarted. See HANDOFF.md under Resume locally for API and web commands. No new model weights, schema changes or dependencies.
+
+Changes include experiments/phase14* and test_phase14.py, API language, qualification and retrieval modules, Qualification.tsx, PDF fixtures and language, CRM, retrieval and OCR tests, verify.py and documentation. See experiments/PHASE14.md for commands and interpretation. Explicit contact refusals and declined offers suppress priority points without updating consent.
+
+Development Marathi improved from 7/14 to 14/14. Independent synthetic evaluation at 03cebc8 scored 28/32 overall and 7/8 Marathi but missed 4/8 contact refusals. Follow-up promotion rules pass the deterministic 88-case regression with 16/16 stops. Both sets are now seen. No new blind estimate. Human review remains essential.
+
+python verify.py --beat --restore passed 95 Python tests, two Node tests, the Vite build, three browser tests, migration checks, sustained Beat and disposable restore. After the promotion change python verify.py --backend passed 103 with one optional Beat skip. Ruff passed on changed Python files. Mixed English scans retained page citations for four query languages after a failed replacement. No native Devanagari OCR claim.
+
+Next freeze fresh multilingual cases for indirect refusals, false alarms, ambiguous dates and fabricated locations before tuning. Measure stop recall separately from intent, then benchmark native-script scan quality on synthetic fixtures with manually verified transcriptions. No real customer material or messaging authorized.
+
+## Historical Phase 13 synthetic qualification and retrieval
 
 Latest tested implementation 7b19272 on local main. Use git log -1 --oneline for the documentation checkpoint. No push. Supersedes earlier service and process notes. Only Ollama, PostgreSQL and Redis were started persistently for this phase. Follow Resume locally below to run the application. WhatsApp stayed simulated and automation disabled.
 
