@@ -1,5 +1,12 @@
 # EstatePilot progress
 
+## Vue 3 Reports island integration
+
+- Added pinned `vue@3.5.48`, `lucide-vue-next@1.0.0`, `@vitejs/plugin-vue@6.1.2`, and `vue-tsc@3.4.4` to `apps/web`.
+- Migrated `Reports` into `apps/web/src/vue/Reports.vue` and `apps/web/src/vue/TrendChart.vue` reusing existing FastAPI endpoints, `api.ts`, `metrics.ts`, and `reports.css`.
+- Mounted Vue inside React `Dashboard.tsx` via `apps/web/src/ReportsBridge.tsx` with isolated DOM ownership and reactive in-place prop updates.
+- Verified `npm test` (3/3), `npm run build` (`tsc --noEmit && vite build`), and all 9 isolated Playwright E2E tests (including admin/sales analytics, reports, CSV/XLSX downloads, and mobile viewports). Kept `apps/web/src/Reports.tsx` untouched as reference.
+
 ## Phase 23 retention policy draft, real-brochure OCR evaluation and qwen2.5:1.5b
 
 - Drafted `docs/RETENTION_POLICY.md` (pending owner/legal approval; no automatic purge enabled).

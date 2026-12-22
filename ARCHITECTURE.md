@@ -39,6 +39,11 @@ language.py prioritizes explicit contact refusals, then possible declines, then 
 
 OCR stays in the existing bounded RapidOCR child process. Mixed searchable and raster pages retain their PDF page numbers. Retrieval maps library vocabulary to English and requires an adjacent numeric quantity for how-many evidence. This conservative check may miss spelled-out quantities or complex wording. No new model, package, migration or external service is required.
 
+## Frontend hybrid note (React + Vue 3)
+- `apps/web` remains primarily React 19 + Vite 8 + TypeScript, with `@vitejs/plugin-vue` registered alongside `@vitejs/plugin-react` and `@tailwindcss/vite`.
+- `src/vue/Reports.vue` (and `src/vue/TrendChart.vue`) implement the Analytics & Reports view using the existing FastAPI `/api/v1/reports/sales` and `/api/v1/reports/sales/export` endpoints, `api.ts`, `metrics.ts`, and `reports.css`.
+- `src/ReportsBridge.tsx` mounts the Vue app inside an empty React-free `<div ref={hostRef} data-vue-island="reports" />`, mirrors props into a `reactive()` object for in-place updates, and unmounts cleanly on cleanup.
+
 ## Phase 16–19 updates
 - `workspace.py` serves paginated, filtered, sorted leads, projects, units, tasks (calls, visits, reminders, WhatsApp simulator steps) and combined lead activity timelines. `lead_activity` stores immutable stage and task transitions starting at migration `bfc160000001`.
 - `reports.py` computes aggregate sales reports, funnels, outreach response times, visit conversion, simulator reply rates and `inventory_changes` history starting at migration `c01800000001`. Admin exports produce CSV and XLSX files.
