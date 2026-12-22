@@ -23,3 +23,15 @@ def mixed_pdf(second_line):
     document.add_page()
     document.cell(text="Demo cycle storage is beside reception.")
     return bytes(document.output())
+
+
+def native_pdf(lang):
+    from pathlib import Path
+
+    pdf = FPDF()
+    pdf.add_page()
+    pdf.set_font("Helvetica", size=13)
+    pdf.cell(text="Synthetic project information for evaluation only.")
+    pdf.add_page()
+    pdf.image(str(Path(__file__).with_name(lang + ".png")), x=0, y=0, w=210)
+    return bytes(pdf.output())

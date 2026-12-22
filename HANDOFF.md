@@ -82,3 +82,4 @@ dcaebde parent. Qwen 1.5B scored 18/24 vs 11/24 for 0.5B. Simulator full verific
 03cebc8 parent. Independent 28/32 intents and 4/8 stops. Subsequent rule regression 16/16 stops. Backend 103 passed with optional sustained Beat skipped. Next handoff.
 bdeca0c parent. 32 new inquiries across four languages. Five evaluation tests passed. Next baseline and scan fixtures.
 378a613 parent. 55 focused tests passed. Phase 15 locations 8 to 12 of 12 and timelines 1 to 9 of 9. Next test scanned native pages.
+9351ada parent. 13 OCR and inference tests passed including both exact synthetic native transcriptions. Next verify RAG.

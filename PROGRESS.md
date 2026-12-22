@@ -13,3 +13,4 @@ python verify.py --beat --restore passed 95 Python tests, two Node tests, the Vi
 Next freeze fresh multilingual cases for indirect refusals, false alarms, ambiguous dates and fabricated locations before tuning. Measure stop recall separately from intent, then benchmark native-script scan quality on synthetic fixtures with manually verified transcriptions. No real customer material or messaging authorized.
 bdeca0c parent. 32 new inquiries across four languages. Five evaluation tests passed. Next baseline and scan fixtures.
 378a613 parent. 55 focused tests passed. Phase 15 locations 8 to 12 of 12 and timelines 1 to 9 of 9. Next test scanned native pages.
+9351ada parent. 13 OCR and inference tests passed including both exact synthetic native transcriptions. Next verify RAG.
