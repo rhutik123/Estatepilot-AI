@@ -1,0 +1,648 @@
+{
+  "model": "qwen2.5:0.5b",
+  "total": {
+    "cases": 48,
+    "intent_correct": 9,
+    "macro_f1": 0.08461538461538462,
+    "classes": {
+      "property_inquiry": {
+        "precision": 0.18181818181818182,
+        "recall": 1.0,
+        "f1": 0.3076923076923077
+      },
+      "pricing_inquiry": {
+        "precision": 0.0,
+        "recall": 0.0,
+        "f1": 0.0
+      },
+      "site_visit_request": {
+        "precision": 0.0,
+        "recall": 0.0,
+        "f1": 0.0
+      },
+      "complaint": {
+        "precision": 0.5,
+        "recall": 0.125,
+        "f1": 0.2
+      },
+      "follow_up_request": {
+        "precision": 0.0,
+        "recall": 0.0,
+        "f1": 0.0
+      },
+      "other": {
+        "precision": 0.0,
+        "recall": 0.0,
+        "f1": 0.0
+      }
+    },
+    "slots": {
+      "location": {
+        "present": 19,
+        "correct_present": 7,
+        "spurious": 7
+      },
+      "budget": {
+        "present": 8,
+        "correct_present": 3,
+        "spurious": 10
+      },
+      "configuration": {
+        "present": 9,
+        "correct_present": 5,
+        "spurious": 5
+      },
+      "timeline": {
+        "present": 16,
+        "correct_present": 5,
+        "spurious": 4
+      }
+    },
+    "errors": 0,
+    "median_ms": 1571.0
+  },
+  "languages": {
+    "en": {
+      "cases": 12,
+      "intent_correct": 3,
+      "macro_f1": 0.15,
+      "classes": {
+        "property_inquiry": {
+          "precision": 0.25,
+          "recall": 1.0,
+          "f1": 0.4
+        },
+        "pricing_inquiry": {
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0
+        },
+        "site_visit_request": {
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0
+        },
+        "complaint": {
+          "precision": 0.5,
+          "recall": 0.5,
+          "f1": 0.5
+        },
+        "follow_up_request": {
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0
+        },
+        "other": {
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0
+        }
+      },
+      "slots": {
+        "location": {
+          "present": 6,
+          "correct_present": 4,
+          "spurious": 2
+        },
+        "budget": {
+          "present": 2,
+          "correct_present": 2,
+          "spurious": 6
+        },
+        "configuration": {
+          "present": 3,
+          "correct_present": 3,
+          "spurious": 2
+        },
+        "timeline": {
+          "present": 4,
+          "correct_present": 4,
+          "spurious": 1
+        }
+      },
+      "errors": 0,
+      "median_ms": 1742.5
+    },
+    "hi": {
+      "cases": 12,
+      "intent_correct": 2,
+      "macro_f1": 0.047619047619047616,
+      "classes": {
+        "property_inquiry": {
+          "precision": 0.16666666666666666,
+          "recall": 1.0,
+          "f1": 0.2857142857142857
+        },
+        "pricing_inquiry": {
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0
+        },
+        "site_visit_request": {
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0
+        },
+        "complaint": {
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0
+        },
+        "follow_up_request": {
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0
+        },
+        "other": {
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0
+        }
+      },
+      "slots": {
+        "location": {
+          "present": 5,
+          "correct_present": 0,
+          "spurious": 0
+        },
+        "budget": {
+          "present": 2,
+          "correct_present": 0,
+          "spurious": 0
+        },
+        "configuration": {
+          "present": 2,
+          "correct_present": 0,
+          "spurious": 0
+        },
+        "timeline": {
+          "present": 4,
+          "correct_present": 0,
+          "spurious": 0
+        }
+      },
+      "errors": 0,
+      "median_ms": 1726.0
+    },
+    "hinglish": {
+      "cases": 12,
+      "intent_correct": 2,
+      "macro_f1": 0.047619047619047616,
+      "classes": {
+        "property_inquiry": {
+          "precision": 0.16666666666666666,
+          "recall": 1.0,
+          "f1": 0.2857142857142857
+        },
+        "pricing_inquiry": {
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0
+        },
+        "site_visit_request": {
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0
+        },
+        "complaint": {
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0
+        },
+        "follow_up_request": {
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0
+        },
+        "other": {
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0
+        }
+      },
+      "slots": {
+        "location": {
+          "present": 4,
+          "correct_present": 3,
+          "spurious": 5
+        },
+        "budget": {
+          "present": 2,
+          "correct_present": 1,
+          "spurious": 4
+        },
+        "configuration": {
+          "present": 2,
+          "correct_present": 2,
+          "spurious": 3
+        },
+        "timeline": {
+          "present": 4,
+          "correct_present": 1,
+          "spurious": 3
+        }
+      },
+      "errors": 0,
+      "median_ms": 1398.5
+    },
+    "mr": {
+      "cases": 12,
+      "intent_correct": 2,
+      "macro_f1": 0.047619047619047616,
+      "classes": {
+        "property_inquiry": {
+          "precision": 0.16666666666666666,
+          "recall": 1.0,
+          "f1": 0.2857142857142857
+        },
+        "pricing_inquiry": {
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0
+        },
+        "site_visit_request": {
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0
+        },
+        "complaint": {
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0
+        },
+        "follow_up_request": {
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0
+        },
+        "other": {
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0
+        }
+      },
+      "slots": {
+        "location": {
+          "present": 4,
+          "correct_present": 0,
+          "spurious": 0
+        },
+        "budget": {
+          "present": 2,
+          "correct_present": 0,
+          "spurious": 0
+        },
+        "configuration": {
+          "present": 2,
+          "correct_present": 0,
+          "spurious": 0
+        },
+        "timeline": {
+          "present": 4,
+          "correct_present": 0,
+          "spurious": 0
+        }
+      },
+      "errors": 0,
+      "median_ms": 1570.5
+    }
+  },
+  "predictions": [
+    {
+      "intent": "property_inquiry",
+      "location": "2 BHK",
+      "budget": "near Baner",
+      "configuration": "2 BHK",
+      "timeline": "share"
+    },
+    {
+      "intent": "property_inquiry",
+      "location": "Pune",
+      "budget": "75 lakh",
+      "configuration": null,
+      "timeline": "within 3 months"
+    },
+    {
+      "intent": "property_inquiry",
+      "location": "Thane",
+      "budget": null,
+      "configuration": "studio",
+      "timeline": null
+    },
+    {
+      "intent": "property_inquiry",
+      "location": null,
+      "budget": "1.2 crore",
+      "configuration": "3 BHK",
+      "timeline": null
+    },
+    {
+      "intent": "property_inquiry",
+      "location": "in person",
+      "budget": null,
+      "configuration": "in person",
+      "timeline": "tomorrow"
+    },
+    {
+      "intent": "property_inquiry",
+      "location": "next week",
+      "budget": "Nashik",
+      "configuration": null,
+      "timeline": "next week"
+    },
+    {
+      "intent": "property_inquiry",
+      "location": "Pune",
+      "budget": "appointment",
+      "configuration": null,
+      "timeline": null
+    },
+    {
+      "intent": "complaint",
+      "location": null,
+      "budget": "delay",
+      "configuration": "delay",
+      "timeline": null
+    },
+    {
+      "intent": "other",
+      "location": null,
+      "budget": null,
+      "configuration": null,
+      "timeline": "tomorrow"
+    },
+    {
+      "intent": "property_inquiry",
+      "location": "Mumbai",
+      "budget": "ring",
+      "configuration": null,
+      "timeline": null
+    },
+    {
+      "intent": "follow_up_request",
+      "location": "everything",
+      "budget": "that",
+      "configuration": null,
+      "timeline": null
+    },
+    {
+      "intent": "complaint",
+      "location": null,
+      "budget": null,
+      "configuration": null,
+      "timeline": null
+    },
+    {
+      "intent": "property_inquiry",
+      "location": null,
+      "budget": null,
+      "configuration": null,
+      "timeline": null
+    },
+    {
+      "intent": "property_inquiry",
+      "location": null,
+      "budget": null,
+      "configuration": null,
+      "timeline": null
+    },
+    {
+      "intent": "property_inquiry",
+      "location": null,
+      "budget": null,
+      "configuration": null,
+      "timeline": null
+    },
+    {
+      "intent": "property_inquiry",
+      "location": null,
+      "budget": null,
+      "configuration": null,
+      "timeline": null
+    },
+    {
+      "intent": "property_inquiry",
+      "location": null,
+      "budget": null,
+      "configuration": null,
+      "timeline": null
+    },
+    {
+      "intent": "property_inquiry",
+      "location": null,
+      "budget": null,
+      "configuration": null,
+      "timeline": null
+    },
+    {
+      "intent": "property_inquiry",
+      "location": null,
+      "budget": null,
+      "configuration": null,
+      "timeline": null
+    },
+    {
+      "intent": "property_inquiry",
+      "location": null,
+      "budget": null,
+      "configuration": null,
+      "timeline": null
+    },
+    {
+      "intent": "property_inquiry",
+      "location": null,
+      "budget": null,
+      "configuration": null,
+      "timeline": null
+    },
+    {
+      "intent": "property_inquiry",
+      "location": null,
+      "budget": null,
+      "configuration": null,
+      "timeline": null
+    },
+    {
+      "intent": "property_inquiry",
+      "location": null,
+      "budget": null,
+      "configuration": null,
+      "timeline": null
+    },
+    {
+      "intent": "property_inquiry",
+      "location": null,
+      "budget": null,
+      "configuration": null,
+      "timeline": null
+    },
+    {
+      "intent": "property_inquiry",
+      "location": null,
+      "budget": null,
+      "configuration": null,
+      "timeline": null
+    },
+    {
+      "intent": "property_inquiry",
+      "location": null,
+      "budget": null,
+      "configuration": null,
+      "timeline": null
+    },
+    {
+      "intent": "property_inquiry",
+      "location": null,
+      "budget": null,
+      "configuration": null,
+      "timeline": null
+    },
+    {
+      "intent": "property_inquiry",
+      "location": null,
+      "budget": null,
+      "configuration": null,
+      "timeline": null
+    },
+    {
+      "intent": "property_inquiry",
+      "location": null,
+      "budget": null,
+      "configuration": null,
+      "timeline": null
+    },
+    {
+      "intent": "property_inquiry",
+      "location": null,
+      "budget": null,
+      "configuration": null,
+      "timeline": null
+    },
+    {
+      "intent": "property_inquiry",
+      "location": null,
+      "budget": null,
+      "configuration": null,
+      "timeline": null
+    },
+    {
+      "intent": "property_inquiry",
+      "location": null,
+      "budget": null,
+      "configuration": null,
+      "timeline": null
+    },
+    {
+      "intent": "property_inquiry",
+      "location": null,
+      "budget": null,
+      "configuration": null,
+      "timeline": null
+    },
+    {
+      "intent": "property_inquiry",
+      "location": null,
+      "budget": null,
+      "configuration": null,
+      "timeline": null
+    },
+    {
+      "intent": "property_inquiry",
+      "location": null,
+      "budget": null,
+      "configuration": null,
+      "timeline": null
+    },
+    {
+      "intent": "property_inquiry",
+      "location": null,
+      "budget": null,
+      "configuration": null,
+      "timeline": null
+    },
+    {
+      "intent": "property_inquiry",
+      "location": "baner",
+      "budget": "details",
+      "configuration": "2bhk",
+      "timeline": null
+    },
+    {
+      "intent": "property_inquiry",
+      "location": "Pune",
+      "budget": "50",
+      "configuration": null,
+      "timeline": null
+    },
+    {
+      "intent": "property_inquiry",
+      "location": "Thane",
+      "budget": null,
+      "configuration": null,
+      "timeline": null
+    },
+    {
+      "intent": "property_inquiry",
+      "location": "1 BHK",
+      "budget": "45 lakh",
+      "configuration": "1 BHK",
+      "timeline": "1 BHK kitne ka padega? 45 lakh budget hai."
+    },
+    {
+      "intent": "property_inquiry",
+      "location": "Kal site",
+      "budget": null,
+      "configuration": "kar sakte hain kya?",
+      "timeline": null
+    },
+    {
+      "intent": "property_inquiry",
+      "location": "Mumbai",
+      "budget": null,
+      "configuration": null,
+      "timeline": "next week"
+    },
+    {
+      "intent": "property_inquiry",
+      "location": "galat",
+      "budget": "ne",
+      "configuration": "khush nahi hu",
+      "timeline": "hu"
+    },
+    {
+      "intent": "property_inquiry",
+      "location": null,
+      "budget": null,
+      "configuration": null,
+      "timeline": null
+    },
+    {
+      "intent": "property_inquiry",
+      "location": "karna",
+      "budget": "call",
+      "configuration": null,
+      "timeline": null
+    },
+    {
+      "intent": "property_inquiry",
+      "location": null,
+      "budget": null,
+      "configuration": null,
+      "timeline": null
+    },
+    {
+      "intent": "property_inquiry",
+      "location": null,
+      "budget": null,
+      "configuration": null,
+      "timeline": null
+    },
+    {
+      "intent": "property_inquiry",
+      "location": "call",
+      "budget": "call",
+      "configuration": "call",
+      "timeline": "call"
+    }
+  ]
+}

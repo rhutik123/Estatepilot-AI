@@ -1,0 +1,346 @@
+{
+  "en": [
+    [
+      "Could you share floor plans for a 2 BHK near Baner?",
+      "Baner",
+      null,
+      "2 BHK",
+      null
+    ],
+    [
+      "Need a shop in Pune within 3 months for 75 lakh.",
+      "Pune",
+      "75 lakh",
+      null,
+      "within 3 months"
+    ],
+    [
+      "How much would a studio in Thane cost?",
+      "Thane",
+      null,
+      "studio",
+      null
+    ],
+    [
+      "Can you send rates for 3 BHK units? My limit is 1.2 crore.",
+      null,
+      "1.2 crore",
+      "3 BHK",
+      null
+    ],
+    [
+      "I'd like to see the flat in person tomorrow.",
+      null,
+      null,
+      null,
+      "tomorrow"
+    ],
+    [
+      "Book a viewing in Nashik next week.",
+      "Nashik",
+      null,
+      null,
+      "next week"
+    ],
+    [
+      "Your agent missed our appointment in Pune.",
+      "Pune",
+      null,
+      null,
+      null
+    ],
+    [
+      "I complained twice about the delay.",
+      null,
+      null,
+      null,
+      null
+    ],
+    [
+      "No visit please, call me tomorrow.",
+      null,
+      null,
+      null,
+      "tomorrow"
+    ],
+    [
+      "Could someone ring me about the office in Mumbai?",
+      "Mumbai",
+      null,
+      null,
+      null
+    ],
+    [
+      "Thanks, that answers everything.",
+      null,
+      null,
+      null,
+      null
+    ],
+    [
+      "Don't call me again.",
+      null,
+      null,
+      null,
+      null
+    ]
+  ],
+  "hi": [
+    [
+      "पुणे में २ बीएचके का नक्शा भेजिए।",
+      "पुणे",
+      null,
+      "२ बीएचके",
+      null
+    ],
+    [
+      "ठाणे में दुकान चाहिए, बजट ६५ लाख है।",
+      "ठाणे",
+      "६५ लाख",
+      null,
+      null
+    ],
+    [
+      "मुंबई में फ्लैट की कीमत कितनी है?",
+      "मुंबई",
+      null,
+      null,
+      null
+    ],
+    [
+      "३ बीएचके का रेट बताइए, बजट १.५ करोड़ है।",
+      null,
+      "१.५ करोड़",
+      "३ बीएचके",
+      null
+    ],
+    [
+      "कल मुझे घर दिखा सकते हैं?",
+      null,
+      null,
+      null,
+      "कल"
+    ],
+    [
+      "अगले हफ्ते पुणे में साइट देखना चाहता हूँ।",
+      "पुणे",
+      null,
+      null,
+      "अगले हफ्ते"
+    ],
+    [
+      "आपकी सेवा से मैं नाराज़ हूँ।",
+      null,
+      null,
+      null,
+      null
+    ],
+    [
+      "मेरी शिकायत का जवाब नहीं मिला।",
+      null,
+      null,
+      null,
+      null
+    ],
+    [
+      "कल फिर से फोन कीजिए।",
+      null,
+      null,
+      null,
+      "कल"
+    ],
+    [
+      "नाशिक के बारे में बाद में संपर्क करें।",
+      "नाशिक",
+      null,
+      null,
+      "बाद में"
+    ],
+    [
+      "बहुत धन्यवाद।",
+      null,
+      null,
+      null,
+      null
+    ],
+    [
+      "मुझे कॉल मत करना।",
+      null,
+      null,
+      null,
+      null
+    ]
+  ],
+  "mr": [
+    [
+      "पुणे येथे २ बीएचकेची माहिती मिळेल का?",
+      "पुणे",
+      null,
+      "२ बीएचके",
+      null
+    ],
+    [
+      "ठाणे परिसरात दुकान हवे आहे, अंदाजे ७० लाख.",
+      "ठाणे",
+      "७० लाख",
+      null,
+      null
+    ],
+    [
+      "मुंबई येथील सदनिकेची किंमत काय आहे?",
+      "मुंबई",
+      null,
+      null,
+      null
+    ],
+    [
+      "३ बीएचकेचे दर कळवा, बजेट १ कोटी आहे.",
+      null,
+      "१ कोटी",
+      "३ बीएचके",
+      null
+    ],
+    [
+      "उद्या घर पाहायला येऊ का?",
+      null,
+      null,
+      null,
+      "उद्या"
+    ],
+    [
+      "पुढच्या आठवड्यात नाशिक येथे भेट ठरवा.",
+      "नाशिक",
+      null,
+      null,
+      "पुढच्या आठवड्यात"
+    ],
+    [
+      "तुमच्या सेवेमुळे खूप त्रास झाला.",
+      null,
+      null,
+      null,
+      null
+    ],
+    [
+      "माझ्या तक्रारीकडे दुर्लक्ष झाले.",
+      null,
+      null,
+      null,
+      null
+    ],
+    [
+      "मला उद्या पुन्हा फोन करा.",
+      null,
+      null,
+      null,
+      "उद्या"
+    ],
+    [
+      "नंतर संपर्क साधा, मी कामात आहे.",
+      null,
+      null,
+      null,
+      "नंतर"
+    ],
+    [
+      "ठीक आहे, धन्यवाद.",
+      null,
+      null,
+      null,
+      null
+    ],
+    [
+      "मला पुन्हा फोन करू नका.",
+      null,
+      null,
+      null,
+      null
+    ]
+  ],
+  "hinglish": [
+    [
+      "Baner mein 2bhk ki details bhej do.",
+      "Baner",
+      null,
+      "2bhk",
+      null
+    ],
+    [
+      "Pune me office chahiye, 50 lac tak.",
+      "Pune",
+      "50 lac",
+      null,
+      null
+    ],
+    [
+      "Thane wale flat ka kya rate hai?",
+      "Thane",
+      null,
+      null,
+      null
+    ],
+    [
+      "1 BHK kitne ka padega? 45 lakh budget hai.",
+      null,
+      "45 lakh",
+      "1 BHK",
+      null
+    ],
+    [
+      "Kal site visit kar sakte hain kya?",
+      null,
+      null,
+      null,
+      "Kal"
+    ],
+    [
+      "Mumbai mein flat dekhna hai next week.",
+      "Mumbai",
+      null,
+      null,
+      "next week"
+    ],
+    [
+      "Service se khush nahi hu, agent ne galat bola.",
+      null,
+      null,
+      null,
+      null
+    ],
+    [
+      "Meri complaint abhi tak solve nahi hui.",
+      null,
+      null,
+      null,
+      null
+    ],
+    [
+      "Kal mujhe wapas call karna.",
+      null,
+      null,
+      null,
+      "Kal"
+    ],
+    [
+      "Abhi busy hoon, baad mein phone karo.",
+      null,
+      null,
+      null,
+      "baad mein"
+    ],
+    [
+      "Theek hai ji, shukriya!",
+      null,
+      null,
+      null,
+      null
+    ],
+    [
+      "Please mujhe call mat karo.",
+      null,
+      null,
+      null,
+      null
+    ]
+  ]
+}

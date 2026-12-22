@@ -46,3 +46,4 @@ The initial wall-clock test inherited another test's document queue. Explicit qu
 2. Paginate editable lists at source while preserving filtered export semantics. Profile large datasets and run sustained concurrent workloads before production. See docs/LOCAL_READINESS.md for privacy, retention, CI and recovery decisions.
 3. Keep Meta disconnected. Real verification needs separate authorization, business credentials, approved templates, consent mapping, policy checks and reconciliation. No real messaging in this development environment.
 4. Update tracking files and commit each tested milestone locally.
+194ce80 parent. Generated 1152 synthetic queries. Two dataset and scoring tests passed. Baseline Ollama 0.5B got 9/48 intent correct. No sends. Next — improve multilingual grounding and compare models.

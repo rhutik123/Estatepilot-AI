@@ -15,3 +15,4 @@ build/
 test-results/
 playwright-report/
 celerybeat-schedule*
+/experiments/synthetic13.jsonl
