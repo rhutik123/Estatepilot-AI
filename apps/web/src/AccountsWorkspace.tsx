@@ -96,22 +96,30 @@ export default function AccountsWorkspace({
         </p>
       ) : (
         <div className="flex flex-col gap-5">
-          <div className="ep-metrics">
-            <div className="ep-metric">
-              <span>Pending approvals</span>
-              <strong>{summary.bookings.pending_approval}</strong>
+          <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
+            <div className="ep-card ep-card-pad flex flex-col gap-1">
+              <span className="text-xs text-stone-500">Pending approvals</span>
+              <strong className="text-2xl font-semibold text-stone-900">
+                {summary.bookings.pending_approval}
+              </strong>
             </div>
-            <div className="ep-metric">
-              <span>Approved booking value</span>
-              <strong>{money(String(summary.bookings.approved_value_inr))}</strong>
+            <div className="ep-card ep-card-pad flex flex-col gap-1">
+              <span className="text-xs text-stone-500">Approved booking value</span>
+              <strong className="text-2xl font-semibold text-stone-900">
+                {money(String(summary.bookings.approved_value_inr))}
+              </strong>
             </div>
-            <div className="ep-metric">
-              <span>Active flat holds</span>
-              <strong>{summary.active_holds}</strong>
+            <div className="ep-card ep-card-pad flex flex-col gap-1">
+              <span className="text-xs text-stone-500">Active flat holds</span>
+              <strong className="text-2xl font-semibold text-stone-900">
+                {summary.active_holds}
+              </strong>
             </div>
-            <div className="ep-metric">
-              <span>Active vendor bills</span>
-              <strong>{money(String(summary.bills.active_total_inr))}</strong>
+            <div className="ep-card ep-card-pad flex flex-col gap-1">
+              <span className="text-xs text-stone-500">Active vendor bills</span>
+              <strong className="text-2xl font-semibold text-stone-900">
+                {money(String(summary.bills.active_total_inr))}
+              </strong>
             </div>
           </div>
 

@@ -199,7 +199,7 @@ export default function Payroll({ accounts }: { accounts: (Row & { active: boole
         </div>
         <form
           onSubmit={(e) => void generateRun(e)}
-          className="flex flex-wrap items-end gap-3 mb-4"
+          className="grid grid-cols-1 md:grid-cols-4 gap-3 items-end mb-4"
         >
           <label className="flex flex-col gap-1 text-xs font-medium text-stone-700">
             Month (YYYY-MM)
@@ -215,7 +215,6 @@ export default function Payroll({ accounts }: { accounts: (Row & { active: boole
             Working days
             <input
               type="number"
-              className="w-24"
               min={1}
               max={31}
               value={workingDays}
@@ -223,13 +222,14 @@ export default function Payroll({ accounts }: { accounts: (Row & { active: boole
               required
             />
           </label>
-          <label className="flex items-center gap-2 text-xs text-stone-700 pb-2">
+          <label className="flex items-center gap-2 text-xs text-stone-700 h-[38px]">
             <input
               type="checkbox"
+              className="w-4 h-4 m-0"
               checked={useFullMonth}
               onChange={(e) => setUseFullMonth(e.target.checked)}
             />
-            Use full month (ignore attendance count)
+            <span>Use full month</span>
           </label>
           <button type="submit">Generate draft run</button>
         </form>

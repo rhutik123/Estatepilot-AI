@@ -54,7 +54,7 @@ export default function Bookings({
       api<{ items: Row[] }>("bookings/holds"),
       api<{ items: Row[] }>("bookings"),
       api<{ items: Row[] }>("bookings/loans"),
-      api<{ items: Row[] }>("work/browse/units", { offset: 0, limit: 200 }),
+      api<{ items: Row[] }>("work/browse/units", { offset: 0, limit: 100 }),
     ])
       .then(([c, h, b, l, u]) => {
         if (stale) return;

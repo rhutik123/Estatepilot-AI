@@ -37,7 +37,15 @@ class UnitForm(BaseModel):
     kind: Literal["residential", "commercial"]
     price_inr: int = Field(gt=0, le=2147483647)
     area_sqft: int = Field(gt=0, le=10000000)
-    status: Literal["available", "on_hold", "booked", "sold", "unlisted"]
+    status: Literal[
+        "available",
+        "on_hold",
+        "booking_pending_approval",
+        "booked",
+        "sold",
+        "blocked",
+        "unlisted",
+    ]
 
 
 class UnitView(UnitForm):
