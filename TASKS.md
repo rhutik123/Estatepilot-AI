@@ -45,6 +45,7 @@ MASTER_SPEC.md sections 4 and 9 define the full scope. Checks below describe spe
 - [x] 27 Attendance tracking with live camera selfie validation, GPS capture, personal history, and admin review queue.
 - [x] 28 Admin-only effective-dated salary structures, monthly payroll generation (attendance-prorated or full month), and run finalization.
 - [x] 29 Admin/Accounts-only vendor bill repository with SHA-256 duplicate guard, non-blocking PDF text extraction, and verify/archive workflow.
+- [x] 30 Consolidated Accounts & Admin operations summary (`GET /api/v1/ops/summary`) with least-privilege role separation and dedicated `Accounts` workspace.
 - [ ] Privacy, retention, backup and CI review in docs/LOCAL_READINESS.md. Production retention policy and sustained load tests remain open.
 - [x] Expand ML evaluation beyond the 12 synthetic held-out examples.
 

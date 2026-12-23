@@ -14,6 +14,7 @@ import {
   PanelLeftClose,
   PanelLeftOpen,
   Plus,
+  Receipt,
   Search,
   Settings as SettingsIcon,
   Users,
@@ -21,6 +22,7 @@ import {
 } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { api, money, pretty, type Profile, type Row } from "./api";
+import AccountsWorkspace from "./AccountsWorkspace";
 import Attendance from "./Attendance";
 import Bookings from "./Bookings";
 import { Board, Pager, Select, Tasks, type Context } from "./Daily";
@@ -44,6 +46,7 @@ type Route =
   | "bookings"
   | "followups"
   | "attendance"
+  | "accounts"
   | "reports"
   | "settings";
 
@@ -52,6 +55,7 @@ function parseHash(): Route {
   if (key === "home" || key === "overview" || key === "dashboard") return "home";
   if (key === "tasks" || key === "followups") return "followups";
   if (key === "attendance") return "attendance";
+  if (key === "accounts" || key === "bills") return "accounts";
   if (key === "bookings" || key === "holds" || key === "customers" || key === "loans")
     return "bookings";
   if (key === "properties" || key === "projects" || key === "units")
@@ -73,6 +77,7 @@ const routeTitles: Record<Route, string> = {
   bookings: "Bookings",
   followups: "Follow-ups",
   attendance: "Attendance",
+  accounts: "Accounts",
   reports: "Reports",
   settings: "Settings",
 };
@@ -114,6 +119,8 @@ export default function Workspace({
   const [index, setIndex] = useState(0);
   const [edit, setEdit] = useState<{ page: string; row: Row }>();
   const [mustChangePw, setMustChangePw] = useState(false);
+  const [roles, setRoles] = useState<string[]>([]);
+  const canAccounts = admin || roles.includes("accounts");
   const [pwCurrent, setPwCurrent] = useState("");
   const [pwNew, setPwNew] = useState("");
   const [pwConfirm, setPwConfirm] = useState("");
@@ -161,8 +168,11 @@ export default function Workspace({
 
   useEffect(() => {
     void reload();
-    api<{ must_change_password?: boolean }>("rbac/me")
-      .then((me) => setMustChangePw(Boolean(me.must_change_password)))
+    api<{ must_change_password?: boolean; roles?: string[] }>("rbac/me")
+      .then((me) => {
+        setMustChangePw(Boolean(me.must_change_password));
+        if (Array.isArray(me.roles)) setRoles(me.roles);
+      })
       .catch(() => {});
   }, []);
 
@@ -217,6 +227,7 @@ export default function Workspace({
     { id: "bookings", label: "Bookings", icon: FileCheck2 },
     { id: "followups", label: "Follow-ups", icon: CalendarCheck },
     { id: "attendance", label: "Attendance", icon: Camera },
+    ...(canAccounts ? [{ id: "accounts" as Route, label: "Accounts", icon: Receipt }] : []),
     { id: "reports", label: "Reports", icon: BarChart3 },
   ];
 
@@ -669,6 +680,13 @@ export default function Workspace({
               projects={data.projects}
               admin={admin}
               revision={revision}
+            />
+          )}
+
+          {data && route === "accounts" && canAccounts && (
+            <AccountsWorkspace
+              projects={data.projects}
+              onOpenBookings={() => navigate("bookings")}
             />
           )}
 

@@ -1,5 +1,12 @@
 # EstatePilot progress
 
+## Phase 30 — Accounts Workspace & Consolidated Admin Operations Dashboard
+
+- Added `apps/api/src/estatepilot/ops_summary.py` (`GET /api/v1/ops/summary`) enforcing strict least-privilege separation: `403` for plain salespeople, finance/bookings/holds/loans/bills metrics for `accounts` users, and `admin_only` HR attendance & payroll metrics returned only to `admin`.
+- Added `apps/web/src/AccountsWorkspace.tsx` (operations summary strip, bookings/loans breakdown, bills summary, admin-only private section, and embedded `Bills` tab) and wired the role-gated **Accounts** sidebar link (`#/accounts`) into `Workspace.tsx`.
+- Added `apps/api/tests/test_phase30.py` verifying least-privilege access across salesperson, `accounts`, and `admin` roles.
+- Verified: `ruff check .` passed, Node tests 3/3 passed, `tsc --noEmit && vite build` passed (1.66s), `verify.py --backend --restore` passed (`141 passed, 1 skipped`, disposable restore verified at `f02900000001`), and isolated Playwright E2E passed (`5 passed` in 21.5s).
+
 ## Phase 29 — Bill Document Repository (Non-blocking OCR, Admin/Accounts-only)
 
 - Added `bill_documents` table in `apps/api/src/estatepilot/models.py` and `migrations/versions/f02900000001_bills.py` (dev DB backed up to `pre_phase29_backup.dump`, migrated, `alembic check` clean).

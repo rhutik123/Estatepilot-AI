@@ -24,6 +24,7 @@ from estatepilot import (
     knowledge,
     meta,
     notifications,
+    ops_summary,
     payroll,
     privacy,
     qualification,
@@ -107,3 +108,4 @@ app.include_router(bookings.router)
 app.include_router(attendance.router)
 app.include_router(payroll.router)
 app.include_router(bills.router)
+app.include_router(ops_summary.router)
