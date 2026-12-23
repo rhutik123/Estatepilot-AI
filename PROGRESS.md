@@ -1,5 +1,13 @@
 # EstatePilot progress
 
+## Phase 27 — Attendance (Live Camera + GPS + Admin Review)
+
+- Added `attendance_records` table in `apps/api/src/estatepilot/models.py` and `migrations/versions/f02700000001_attendance.py` (dev DB backed up to `pre_phase27_backup.dump`, migrated, `alembic check` clean).
+- Added `apps/api/src/estatepilot/attendance.py` under `/api/v1/attendance` covering `POST /mark` (JPEG/PNG/WebP magic-byte & 500 KB selfie validation, GPS bounds, 2-minute duplicate guard, audit logging), `GET /my`, admin-only `GET /admin`, owner/admin `GET /{id}/photo`, and admin `POST /{id}/review`.
+- Added `apps/web/src/Attendance.tsx` with live camera capture (`getUserMedia`), GPS capture (`geolocation`), check-in/check-out, personal history with photo preview modal, and admin review tab; wired `#/attendance` into `Workspace.tsx`.
+- Added `apps/api/tests/test_phase27.py`.
+- Verified: `ruff check .` passed, Node tests 3/3 passed, `tsc --noEmit && vite build` passed (2.13s), `verify.py --backend --restore` passed (`138 passed, 1 skipped`, disposable restore verified at `f02700000001`), and isolated Playwright E2E passed (`5 passed` in 27.3s).
+
 ## Phase 26 — Customers, Flat Holds, Bookings & Loans
 
 - Added `customers`, `flat_holds`, `bookings`, and `loan_records` tables in `apps/api/src/estatepilot/models.py` and `migrations/versions/f02600000001_bookings_loans.py` (dev DB backed up to `pre_phase26_backup.dump`, migrated, `alembic check` clean).

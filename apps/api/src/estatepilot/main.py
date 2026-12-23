@@ -12,6 +12,7 @@ from starlette.middleware.trustedhost import TrustedHostMiddleware
 from estatepilot import (
     agent,
     analytics,
+    attendance,
     auth,
     automation,
     bookings,
@@ -101,3 +102,4 @@ app.include_router(privacy.router)
 app.include_router(rbac.router)
 app.include_router(hierarchy.router)
 app.include_router(bookings.router)
+app.include_router(attendance.router)

@@ -2,6 +2,7 @@ import {
   BarChart3,
   Building2,
   CalendarCheck,
+  Camera,
   Columns3,
   Database,
   FileCheck2,
@@ -20,6 +21,7 @@ import {
 } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { api, money, pretty, type Profile, type Row } from "./api";
+import Attendance from "./Attendance";
 import Bookings from "./Bookings";
 import { Board, Pager, Select, Tasks, type Context } from "./Daily";
 import Dashboard from "./Dashboard";
@@ -41,6 +43,7 @@ type Route =
   | "properties"
   | "bookings"
   | "followups"
+  | "attendance"
   | "reports"
   | "settings";
 
@@ -48,6 +51,7 @@ function parseHash(): Route {
   const key = window.location.hash.replace(/^#\/?/, "").trim();
   if (key === "home" || key === "overview" || key === "dashboard") return "home";
   if (key === "tasks" || key === "followups") return "followups";
+  if (key === "attendance") return "attendance";
   if (key === "bookings" || key === "holds" || key === "customers" || key === "loans")
     return "bookings";
   if (key === "properties" || key === "projects" || key === "units")
@@ -68,6 +72,7 @@ const routeTitles: Record<Route, string> = {
   properties: "Properties",
   bookings: "Bookings",
   followups: "Follow-ups",
+  attendance: "Attendance",
   reports: "Reports",
   settings: "Settings",
 };
@@ -211,6 +216,7 @@ export default function Workspace({
     { id: "properties", label: "Properties", icon: Building2 },
     { id: "bookings", label: "Bookings", icon: FileCheck2 },
     { id: "followups", label: "Follow-ups", icon: CalendarCheck },
+    { id: "attendance", label: "Attendance", icon: Camera },
     { id: "reports", label: "Reports", icon: BarChart3 },
   ];
 
@@ -655,6 +661,14 @@ export default function Workspace({
                 navigate("leads");
                 setSelectedLead(lead);
               }}
+            />
+          )}
+
+          {data && route === "attendance" && (
+            <Attendance
+              projects={data.projects}
+              admin={admin}
+              revision={revision}
             />
           )}
 

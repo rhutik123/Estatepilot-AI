@@ -444,3 +444,27 @@ class LoanRecord(Record):
         CheckConstraint("status in ('applied','in_review','sanctioned','disbursed','rejected')"),
     )
 
+
+class AttendanceRecord(Record):
+    """Employee check-in/check-out with optional live camera selfie and GPS."""
+
+    __tablename__ = "attendance_records"
+    user_id: Mapped[UUID] = col(ForeignKey("users.id"), index=True)
+    project_id: Mapped[UUID | None] = col(ForeignKey("projects.id"), index=True)
+    reviewed_by_id: Mapped[UUID | None] = col(ForeignKey("users.id"))
+    action: Mapped[str] = col(index=True)
+    recorded_at: Mapped[datetime] = col(server_default=func.now(), index=True)
+    latitude: Mapped[float | None]
+    longitude: Mapped[float | None]
+    accuracy_m: Mapped[float | None]
+    photo_data: Mapped[bytes | None]
+    photo_mime: Mapped[str] = col(server_default="")
+    status: Mapped[str] = col(server_default="pending", index=True)
+    notes: Mapped[str] = col(server_default="")
+    review_note: Mapped[str] = col(server_default="")
+    reviewed_at: Mapped[datetime | None]
+    __table_args__ = (
+        CheckConstraint("action in ('check_in','check_out')"),
+        CheckConstraint("status in ('pending','approved','flagged','rejected')"),
+    )
+
