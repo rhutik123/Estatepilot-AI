@@ -4,14 +4,17 @@ import {
   MessageSquare,
   ShieldCheck,
   Users,
+  Wallet,
   Workflow,
 } from "lucide-react";
 import { useEffect, useState } from "react";
 import { api, date, type Row } from "./api";
 import Knowledge from "./Knowledge";
+import Payroll from "./Payroll";
 
 type Section =
   | "team"
+  | "payroll"
   | "knowledge"
   | "automation"
   | "whatsapp"
@@ -71,7 +74,8 @@ export default function Settings({
   useEffect(() => {
     setError("");
     setMsg("");
-    if (section === "team") void loadTeam().catch((e) => setError(e.message));
+    if (section === "team" || section === "payroll")
+      void loadTeam().catch((e) => setError(e.message));
     if (section === "privacy")
       void loadPrivacy(0).catch((e) => setError(e.message));
     if (section === "automation")
@@ -84,6 +88,7 @@ export default function Settings({
 
   const items: { id: Section; label: string; icon: typeof Users }[] = [
     { id: "team", label: "Users & salespeople", icon: Users },
+    { id: "payroll", label: "Payroll", icon: Wallet },
     { id: "knowledge", label: "Knowledge base", icon: BookOpen },
     { id: "automation", label: "Follow-up automation", icon: Workflow },
     { id: "whatsapp", label: "WhatsApp settings", icon: MessageSquare },
@@ -126,6 +131,7 @@ export default function Settings({
         </nav>
 
         <div className="flex flex-col gap-4">
+          {section === "payroll" && <Payroll accounts={accounts} />}
           {section === "team" && (
             <>
               <section className="ep-card ep-card-pad">

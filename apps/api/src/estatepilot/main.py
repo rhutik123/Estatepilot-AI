@@ -23,6 +23,7 @@ from estatepilot import (
     knowledge,
     meta,
     notifications,
+    payroll,
     privacy,
     qualification,
     rbac,
@@ -103,3 +104,4 @@ app.include_router(rbac.router)
 app.include_router(hierarchy.router)
 app.include_router(bookings.router)
 app.include_router(attendance.router)
+app.include_router(payroll.router)

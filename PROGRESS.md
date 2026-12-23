@@ -1,5 +1,13 @@
 # EstatePilot progress
 
+## Phase 28 — Effective-dated Payroll (Admin-only)
+
+- Added `salary_structures`, `payroll_runs`, and `payroll_slips` tables in `apps/api/src/estatepilot/models.py` and `migrations/versions/f02800000001_payroll.py` (dev DB backed up to `pre_phase28_backup.dump`, migrated, `alembic check` clean).
+- Added strictly Admin-only `apps/api/src/estatepilot/payroll.py` under `/api/v1/payroll` (`GET/POST /structures`, `GET/POST /runs`, `GET /runs/{id}`, `POST /runs/{id}/finalize`) preserving effective-dated salary history, prorating from approved attendance days (or `use_full_month`), and recording audit entries.
+- Added `apps/web/src/Payroll.tsx` and mounted it as an admin-only **Payroll** tab inside `Settings.tsx`.
+- Added `apps/api/tests/test_phase28.py` covering non-admin `403` blocks, effective-date selection, duplicate month guard, and finalize lock.
+- Verified: `ruff check .` passed, Node tests 3/3 passed, `tsc --noEmit && vite build` passed (2.01s), and `verify.py --backend --restore` passed (`139 passed, 1 skipped`, disposable restore verified at `f02800000001`).
+
 ## Phase 27 — Attendance (Live Camera + GPS + Admin Review)
 
 - Added `attendance_records` table in `apps/api/src/estatepilot/models.py` and `migrations/versions/f02700000001_attendance.py` (dev DB backed up to `pre_phase27_backup.dump`, migrated, `alembic check` clean).

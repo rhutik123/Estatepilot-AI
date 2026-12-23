@@ -43,6 +43,7 @@ MASTER_SPEC.md sections 4 and 9 define the full scope. Checks below describe spe
 - [x] 25 Multi-role RBAC, granular permissions, project scopes, forced password change, structured Project -> Site -> Building -> Floor hierarchy, and before/after audit trail.
 - [x] 26 Customers, time-bound flat holds with row-level locking, booking approval/rejection/cancellation workflow, and home-loan tracking.
 - [x] 27 Attendance tracking with live camera selfie validation, GPS capture, personal history, and admin review queue.
+- [x] 28 Admin-only effective-dated salary structures, monthly payroll generation (attendance-prorated or full month), and run finalization.
 - [ ] Privacy, retention, backup and CI review in docs/LOCAL_READINESS.md. Production retention policy and sustained load tests remain open.
 - [x] Expand ML evaluation beyond the 12 synthetic held-out examples.
 

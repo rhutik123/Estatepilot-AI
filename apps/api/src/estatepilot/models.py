@@ -468,3 +468,52 @@ class AttendanceRecord(Record):
         CheckConstraint("status in ('pending','approved','flagged','rejected')"),
     )
 
+
+class SalaryStructure(Record):
+    """Immutable effective-dated salary structure history per employee."""
+
+    __tablename__ = "salary_structures"
+    user_id: Mapped[UUID] = col(ForeignKey("users.id"), index=True)
+    created_by_id: Mapped[UUID] = col(ForeignKey("users.id"))
+    effective_from: Mapped[datetime] = col(index=True)
+    monthly_base_inr: Mapped[int]
+    allowances_inr: Mapped[int] = col(server_default="0")
+    deductions_inr: Mapped[int] = col(server_default="0")
+    notes: Mapped[str] = col(server_default="")
+    __table_args__ = (
+        CheckConstraint("monthly_base_inr > 0 and allowances_inr >= 0 and deductions_inr >= 0"),
+    )
+
+
+class PayrollRun(Record):
+    """Monthly payroll calculation run (admin-only)."""
+
+    __tablename__ = "payroll_runs"
+    period_month: Mapped[str] = col(unique=True, index=True)
+    working_days: Mapped[int] = col(server_default="26")
+    status: Mapped[str] = col(server_default="draft", index=True)
+    created_by_id: Mapped[UUID] = col(ForeignKey("users.id"))
+    finalized_at: Mapped[datetime | None]
+    __table_args__ = (
+        CheckConstraint("working_days > 0 and working_days <= 31"),
+        CheckConstraint("status in ('draft','finalized')"),
+    )
+
+
+class PayrollSlip(Record):
+    """Individual employee payslip snapshot inside a PayrollRun."""
+
+    __tablename__ = "payroll_slips"
+    run_id: Mapped[UUID] = col(ForeignKey("payroll_runs.id"), index=True)
+    user_id: Mapped[UUID] = col(ForeignKey("users.id"), index=True)
+    structure_id: Mapped[UUID | None] = col(ForeignKey("salary_structures.id"))
+    present_days: Mapped[int] = col(server_default="0")
+    base_inr: Mapped[int]
+    allowances_inr: Mapped[int]
+    deductions_inr: Mapped[int]
+    net_pay_inr: Mapped[int]
+    __table_args__ = (
+        UniqueConstraint("run_id", "user_id"),
+        CheckConstraint("present_days >= 0 and net_pay_inr >= 0"),
+    )
+
