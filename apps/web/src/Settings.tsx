@@ -44,6 +44,14 @@ export default function Settings({
   const [msg, setMsg] = useState("");
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
+  const [editingAccess, setEditingAccess] = useState<{
+    id: string;
+    username: string;
+    roles: string[];
+    permissions: string[];
+    project_ids: string[];
+    must_change_password: boolean;
+  }>();
 
   async function loadTeam() {
     setAccounts(await api("accounts"));
@@ -185,30 +193,170 @@ export default function Settings({
                         {a.active ? "Active" : "Disabled"}
                       </span>
                     </span>
-                    <button
-                      className="ep-btn-secondary"
-                      disabled={busy}
-                      onClick={async () => {
-                        setBusy(true);
-                        try {
-                          await api(
-                            `accounts/${a.id}/${a.active ? "disable" : "enable"}`,
-                            {},
-                          );
-                          await loadTeam();
-                          reload();
-                        } catch (err) {
-                          setError((err as Error).message);
-                        } finally {
-                          setBusy(false);
-                        }
-                      }}
-                    >
-                      {a.active ? "Disable" : "Enable"}
-                    </button>
+                    <div className="flex gap-2">
+                      <button
+                        className="ep-btn-secondary"
+                        disabled={busy}
+                        onClick={async () => {
+                          setError("");
+                          try {
+                            const info = await api<{
+                              id: string;
+                              username: string;
+                              roles: string[];
+                              permissions: string[];
+                              project_ids: string[];
+                              must_change_password: boolean;
+                            }>(`rbac/users/${a.id}`);
+                            setEditingAccess(info);
+                          } catch (err) {
+                            setError((err as Error).message);
+                          }
+                        }}
+                      >
+                        Roles & access
+                      </button>
+                      <button
+                        className="ep-btn-secondary"
+                        disabled={busy}
+                        onClick={async () => {
+                          setBusy(true);
+                          try {
+                            await api(
+                              `accounts/${a.id}/${a.active ? "disable" : "enable"}`,
+                              {},
+                            );
+                            await loadTeam();
+                            reload();
+                          } catch (err) {
+                            setError((err as Error).message);
+                          } finally {
+                            setBusy(false);
+                          }
+                        }}
+                      >
+                        {a.active ? "Disable" : "Enable"}
+                      </button>
+                    </div>
                   </div>
                 ))}
               </section>
+
+              {editingAccess && (
+                <section className="ep-card ep-card-pad">
+                  <div className="ep-card-head">
+                    <h2>Roles & project access · {editingAccess.username}</h2>
+                    <button
+                      className="ep-btn-secondary"
+                      onClick={() => setEditingAccess(undefined)}
+                    >
+                      Close
+                    </button>
+                  </div>
+                  <div className="grid gap-4 sm:grid-cols-3 text-sm">
+                    <div>
+                      <strong className="block mb-2">Roles</strong>
+                      {["admin", "sales", "accounts", "attendance"].map((r) => (
+                        <label key={r} className="flex items-center gap-2 py-1">
+                          <input
+                            type="checkbox"
+                            checked={editingAccess.roles.includes(r)}
+                            onChange={(e) =>
+                              setEditingAccess({
+                                ...editingAccess,
+                                roles: e.target.checked
+                                  ? [...editingAccess.roles, r]
+                                  : editingAccess.roles.filter((x) => x !== r),
+                              })
+                            }
+                          />
+                          {r}
+                        </label>
+                      ))}
+                    </div>
+                    <div>
+                      <strong className="block mb-2">Permissions</strong>
+                      {["view", "create", "edit", "approve", "archive", "export"].map((perm) => (
+                        <label key={perm} className="flex items-center gap-2 py-1">
+                          <input
+                            type="checkbox"
+                            checked={editingAccess.permissions.includes(perm)}
+                            onChange={(e) =>
+                              setEditingAccess({
+                                ...editingAccess,
+                                permissions: e.target.checked
+                                  ? [...editingAccess.permissions, perm]
+                                  : editingAccess.permissions.filter((x) => x !== perm),
+                              })
+                            }
+                          />
+                          {perm}
+                        </label>
+                      ))}
+                    </div>
+                    <div>
+                      <strong className="block mb-2">Project scope</strong>
+                      <p className="text-xs text-stone-500 m-0 mb-1">
+                        Leave all unchecked for unrestricted access.
+                      </p>
+                      {projects.map((p) => (
+                        <label key={p.id} className="flex items-center gap-2 py-1">
+                          <input
+                            type="checkbox"
+                            checked={editingAccess.project_ids.includes(p.id)}
+                            onChange={(e) =>
+                              setEditingAccess({
+                                ...editingAccess,
+                                project_ids: e.target.checked
+                                  ? [...editingAccess.project_ids, p.id]
+                                  : editingAccess.project_ids.filter((x) => x !== p.id),
+                              })
+                            }
+                          />
+                          {p.name}
+                        </label>
+                      ))}
+                    </div>
+                  </div>
+                  <label className="flex items-center gap-2 mt-3 text-sm">
+                    <input
+                      type="checkbox"
+                      checked={editingAccess.must_change_password}
+                      onChange={(e) =>
+                        setEditingAccess({
+                          ...editingAccess,
+                          must_change_password: e.target.checked,
+                        })
+                      }
+                    />
+                    Require password change at next sign-in
+                  </label>
+                  <button
+                    className="mt-4"
+                    disabled={busy || editingAccess.roles.length === 0}
+                    onClick={async () => {
+                      setBusy(true);
+                      setError("");
+                      try {
+                        await api(`rbac/users/${editingAccess.id}`, {
+                          roles: editingAccess.roles,
+                          permissions: editingAccess.permissions,
+                          project_ids: editingAccess.project_ids,
+                          must_change_password: editingAccess.must_change_password,
+                        }, "PUT");
+                        setMsg(`Updated access for ${editingAccess.username}.`);
+                        setEditingAccess(undefined);
+                      } catch (err) {
+                        setError((err as Error).message);
+                      } finally {
+                        setBusy(false);
+                      }
+                    }}
+                  >
+                    Save access settings
+                  </button>
+                </section>
+              )}
 
               <section className="ep-card ep-card-pad">
                 <div className="ep-card-head">

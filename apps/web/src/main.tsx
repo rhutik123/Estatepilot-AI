@@ -13,6 +13,7 @@ function App() {
   const [reveal, setReveal] = useState(false);
   const [busy, setBusy] = useState(false);
   const [online, setOnline] = useState<boolean>();
+  const [portal, setPortal] = useState<"Sales" | "Admin" | "Accounts">("Sales");
   function refresh() {
     setOnline(undefined);
     void checkHealth().then(setOnline);
@@ -46,8 +47,25 @@ function App() {
           <Brand />
           <div>
             <h1>Welcome back</h1>
-            <p>Sign in to your sales workspace.</p>
+            <p>Sign in to your {portal.toLowerCase()} workspace.</p>
           </div>
+          <div className="ep-tabs w-full" role="tablist" aria-label="Sign-in portal">
+            {(["Sales", "Admin", "Accounts"] as const).map((entry) => (
+              <button
+                key={entry}
+                type="button"
+                role="tab"
+                className="flex-1"
+                aria-selected={portal === entry}
+                onClick={() => setPortal(entry)}
+              >
+                {entry}
+              </button>
+            ))}
+          </div>
+          <small className="text-xs text-stone-500 -mt-2">
+            Permissions are enforced by your account, not the selected tab.
+          </small>
           <form
             onSubmit={async (e) => {
               e.preventDefault();

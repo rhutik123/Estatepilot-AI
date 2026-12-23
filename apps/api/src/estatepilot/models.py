@@ -32,11 +32,45 @@ class Record(Base):
 
 class User(Record):
     active: Mapped[bool] = col(server_default="true")
+    must_change_password: Mapped[bool] = col(server_default="false")
     __tablename__ = "users"
     username: Mapped[str] = col(unique=True)
     password_hash: Mapped[str]
     role: Mapped[str]
     __table_args__ = (CheckConstraint("role in ('admin','salesperson')"),)
+
+
+class UserRole(Record):
+    """Multi-role assignments per employee account."""
+
+    __tablename__ = "user_roles"
+    user_id: Mapped[UUID] = col(ForeignKey("users.id"), index=True)
+    role: Mapped[str]
+    __table_args__ = (
+        UniqueConstraint("user_id", "role"),
+        CheckConstraint("role in ('admin','sales','accounts','attendance')"),
+    )
+
+
+class UserPermission(Record):
+    """Granular action permissions (view, create, edit, approve, archive, export)."""
+
+    __tablename__ = "user_permissions"
+    user_id: Mapped[UUID] = col(ForeignKey("users.id"), index=True)
+    permission: Mapped[str]
+    __table_args__ = (
+        UniqueConstraint("user_id", "permission"),
+        CheckConstraint("permission in ('view','create','edit','approve','archive','export')"),
+    )
+
+
+class UserProjectScope(Record):
+    """Explicit project-level data isolation scopes for non-admin accounts."""
+
+    __tablename__ = "user_project_scopes"
+    user_id: Mapped[UUID] = col(ForeignKey("users.id"), index=True)
+    project_id: Mapped[UUID] = col(ForeignKey("projects.id"), index=True)
+    __table_args__ = (UniqueConstraint("user_id", "project_id"),)
 
 
 class Login(Record):
@@ -52,13 +86,47 @@ class Project(Record):
     location: Mapped[str] = col(index=True)
     amenities: Mapped[str]
     description: Mapped[str]
+    status: Mapped[str] = col(server_default="active", index=True)
     is_demo: Mapped[bool] = col(default=True)
+    __table_args__ = (CheckConstraint("status in ('active','inactive','completed','archived')"),)
+
+
+class Site(Record):
+    __tablename__ = "sites"
+    project_id: Mapped[UUID] = col(ForeignKey("projects.id"), index=True)
+    name: Mapped[str]
+    address: Mapped[str] = col(server_default="")
+    status: Mapped[str] = col(server_default="active")
+    __table_args__ = (UniqueConstraint("project_id", "name"),)
+
+
+class Building(Record):
+    __tablename__ = "buildings"
+    project_id: Mapped[UUID] = col(ForeignKey("projects.id"), index=True)
+    site_id: Mapped[UUID] = col(ForeignKey("sites.id"), index=True)
+    name: Mapped[str]
+    status: Mapped[str] = col(server_default="active")
+    __table_args__ = (UniqueConstraint("site_id", "name"),)
+
+
+class Floor(Record):
+    __tablename__ = "floors"
+    building_id: Mapped[UUID] = col(ForeignKey("buildings.id"), index=True)
+    number: Mapped[int]
+    label: Mapped[str] = col(server_default="")
+    __table_args__ = (UniqueConstraint("building_id", "number"),)
 
 
 class Unit(Record):
     floor: Mapped[str] = col(server_default="")
     facing: Mapped[str] = col(server_default="")
     features: Mapped[str] = col(server_default="")
+    base_price_inr: Mapped[int | None]
+    status_reason: Mapped[str] = col(server_default="")
+    hold_expires_at: Mapped[datetime | None]
+    site_id: Mapped[UUID | None] = col(ForeignKey("sites.id"), index=True)
+    building_id: Mapped[UUID | None] = col(ForeignKey("buildings.id"), index=True)
+    floor_id: Mapped[UUID | None] = col(ForeignKey("floors.id"), index=True)
     __tablename__ = "units"
     project_id: Mapped[UUID] = col(ForeignKey("projects.id"), index=True)
     building: Mapped[str]
@@ -74,7 +142,9 @@ class Unit(Record):
         UniqueConstraint("project_id", "building", "number"),
         CheckConstraint("price_inr > 0 and area_sqft > 0"),
         CheckConstraint("kind in ('residential','commercial')"),
-        CheckConstraint("status in ('available','on_hold','booked','sold','unlisted')"),
+        CheckConstraint(
+            "status in ('available','on_hold','booking_pending_approval','booked','sold','blocked','unlisted')"
+        ),
     )
 
 
@@ -220,6 +290,9 @@ class Audit(Record):
     action: Mapped[str]
     entity: Mapped[str]
     record_id: Mapped[UUID | None]
+    before_data: Mapped[dict | None] = col(JSON)
+    after_data: Mapped[dict | None] = col(JSON)
+    reason: Mapped[str] = col(server_default="")
     __table_args__ = (Index("ix_audit_entity_action_created", "entity", "action", "created_at"),)
 
 

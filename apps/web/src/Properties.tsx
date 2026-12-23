@@ -23,6 +23,17 @@ type ProjectSummary = {
   kinds: string[];
 };
 
+type FloorNode = { id: string; number: number; label: string };
+type BuildingNode = { id: string; name: string; status: string; floors: FloorNode[] };
+type SiteNode = {
+  id: string;
+  name: string;
+  address: string;
+  status: string;
+  buildings: BuildingNode[];
+};
+type HierarchyTree = { project_id: string; status: string; sites: SiteNode[] };
+
 const palettes = [
   { bg: "#1c3d38", mid: "#2f655c", light: "#a8d3c9" },
   { bg: "#27374d", mid: "#3f5878", light: "#b9cde4" },
@@ -86,6 +97,103 @@ export default function Properties({
   const [statusFilter, setStatusFilter] = useState("");
   const [index, setIndex] = useState(0);
   const [summaries, setSummaries] = useState<Record<string, ProjectSummary>>({});
+  const [tree, setTree] = useState<HierarchyTree | null>(null);
+  const [treeError, setTreeError] = useState("");
+  const [treeRev, setTreeRev] = useState(0);
+  const [siteName, setSiteName] = useState("");
+  const [siteAddress, setSiteAddress] = useState("");
+  const [buildingName, setBuildingName] = useState("");
+  const [buildingSiteId, setBuildingSiteId] = useState("");
+  const [floorNumber, setFloorNumber] = useState("1");
+  const [floorLabel, setFloorLabel] = useState("");
+  const [floorBuildingId, setFloorBuildingId] = useState("");
+  const [treeMsg, setTreeMsg] = useState("");
+
+  useEffect(() => {
+    if (!selected?.id) {
+      setTree(null);
+      setTreeError("");
+      setTreeMsg("");
+      return;
+    }
+    let stale = false;
+    setTreeError("");
+    api<HierarchyTree>(`hierarchy/projects/${selected.id}`)
+      .then((res) => {
+        if (stale) return;
+        setTree(res);
+        if (res.sites.length > 0 && !buildingSiteId) {
+          setBuildingSiteId(res.sites[0].id);
+        }
+        const firstBuilding = res.sites.flatMap((s) => s.buildings)[0];
+        if (firstBuilding && !floorBuildingId) {
+          setFloorBuildingId(firstBuilding.id);
+        }
+      })
+      .catch((err: Error) => {
+        if (!stale) setTreeError(err.message);
+      });
+    return () => {
+      stale = true;
+    };
+  }, [selected?.id, treeRev]);
+
+  async function addSite(e: React.FormEvent) {
+    e.preventDefault();
+    if (!selected || !siteName.trim()) return;
+    setTreeError("");
+    setTreeMsg("");
+    try {
+      await api("hierarchy/sites", {
+        project_id: selected.id,
+        name: siteName.trim(),
+        address: siteAddress.trim(),
+      });
+      setSiteName("");
+      setSiteAddress("");
+      setTreeMsg("Site added.");
+      setTreeRev((v) => v + 1);
+    } catch (err) {
+      setTreeError((err as Error).message);
+    }
+  }
+
+  async function addBuilding(e: React.FormEvent) {
+    e.preventDefault();
+    if (!buildingSiteId || !buildingName.trim()) return;
+    setTreeError("");
+    setTreeMsg("");
+    try {
+      await api("hierarchy/buildings", {
+        site_id: buildingSiteId,
+        name: buildingName.trim(),
+      });
+      setBuildingName("");
+      setTreeMsg("Building added.");
+      setTreeRev((v) => v + 1);
+    } catch (err) {
+      setTreeError((err as Error).message);
+    }
+  }
+
+  async function addFloor(e: React.FormEvent) {
+    e.preventDefault();
+    if (!floorBuildingId) return;
+    setTreeError("");
+    setTreeMsg("");
+    try {
+      await api("hierarchy/floors", {
+        building_id: floorBuildingId,
+        number: Number(floorNumber),
+        label: floorLabel.trim(),
+      });
+      setFloorLabel("");
+      setTreeMsg("Floor added.");
+      setTreeRev((v) => v + 1);
+    } catch (err) {
+      setTreeError((err as Error).message);
+    }
+  }
 
   // Compute real per-project inventory metrics from the backend (never invented)
   useEffect(() => {
@@ -242,6 +350,199 @@ export default function Properties({
                   ))}
                 </tbody>
               </table>
+            </div>
+          )}
+        </section>
+
+        <section className="ep-card ep-card-pad">
+          <div className="ep-card-head">
+            <h2>Sites, buildings & floors</h2>
+            {tree?.status && (
+              <span className="badge">{pretty(tree.status)}</span>
+            )}
+          </div>
+          {treeError && (
+            <p role="alert" className="text-sm text-red-700 mb-3">
+              {treeError}
+            </p>
+          )}
+          {treeMsg && (
+            <p role="status" className="text-sm text-emerald-700 mb-3">
+              {treeMsg}
+            </p>
+          )}
+          {tree && tree.sites.length > 0 ? (
+            <div className="flex flex-col gap-3 mb-4">
+              {tree.sites.map((site) => (
+                <div
+                  key={site.id}
+                  className="border border-stone-200 rounded-lg p-3 bg-stone-50/60"
+                >
+                  <div className="flex items-center justify-between gap-2">
+                    <strong className="text-sm text-stone-900">
+                      {site.name}
+                    </strong>
+                    {site.address && (
+                      <span className="text-xs text-stone-500">
+                        {site.address}
+                      </span>
+                    )}
+                  </div>
+                  {site.buildings.length > 0 ? (
+                    <div className="mt-2 flex flex-col gap-2 pl-3 border-l-2 border-stone-200">
+                      {site.buildings.map((bld) => (
+                        <div key={bld.id} className="text-sm">
+                          <span className="font-medium text-stone-800">
+                            {bld.name}
+                          </span>
+                          {bld.floors.length > 0 ? (
+                            <span className="text-xs text-stone-600 ml-2">
+                              Floors:{" "}
+                              {bld.floors.map((f) => f.label).join(", ")}
+                            </span>
+                          ) : (
+                            <span className="text-xs text-stone-400 ml-2">
+                              No floors yet
+                            </span>
+                          )}
+                        </div>
+                      ))}
+                    </div>
+                  ) : (
+                    <p className="text-xs text-stone-500 mt-1 mb-0">
+                      No buildings added to this site yet.
+                    </p>
+                  )}
+                </div>
+              ))}
+            </div>
+          ) : !treeError ? (
+            <p className="text-sm text-stone-500 mb-4">
+              No sites structured yet for this project.
+            </p>
+          ) : null}
+
+          {admin && (
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-3 pt-3 border-t border-stone-200/80">
+              <form
+                onSubmit={(e) => void addSite(e)}
+                className="flex flex-col gap-2"
+              >
+                <strong className="text-xs font-semibold text-stone-700">
+                  Add site
+                </strong>
+                <input
+                  type="text"
+                  placeholder="Site name"
+                  value={siteName}
+                  onChange={(e) => setSiteName(e.target.value)}
+                  required
+                />
+                <input
+                  type="text"
+                  placeholder="Address (optional)"
+                  value={siteAddress}
+                  onChange={(e) => setSiteAddress(e.target.value)}
+                />
+                <button type="submit" className="ep-btn-secondary">
+                  Add site
+                </button>
+              </form>
+
+              <form
+                onSubmit={(e) => void addBuilding(e)}
+                className="flex flex-col gap-2"
+              >
+                <strong className="text-xs font-semibold text-stone-700">
+                  Add building
+                </strong>
+                <select
+                  aria-label="Select site"
+                  value={buildingSiteId}
+                  onChange={(e) => setBuildingSiteId(e.target.value)}
+                  disabled={!tree || tree.sites.length === 0}
+                  required
+                >
+                  <option value="">Select site</option>
+                  {(tree?.sites ?? []).map((s) => (
+                    <option key={s.id} value={s.id}>
+                      {s.name}
+                    </option>
+                  ))}
+                </select>
+                <input
+                  type="text"
+                  placeholder="Building name (e.g. Tower A)"
+                  value={buildingName}
+                  onChange={(e) => setBuildingName(e.target.value)}
+                  disabled={!tree || tree.sites.length === 0}
+                  required
+                />
+                <button
+                  type="submit"
+                  className="ep-btn-secondary"
+                  disabled={!tree || tree.sites.length === 0}
+                >
+                  Add building
+                </button>
+              </form>
+
+              <form
+                onSubmit={(e) => void addFloor(e)}
+                className="flex flex-col gap-2"
+              >
+                <strong className="text-xs font-semibold text-stone-700">
+                  Add floor
+                </strong>
+                <select
+                  aria-label="Select building"
+                  value={floorBuildingId}
+                  onChange={(e) => setFloorBuildingId(e.target.value)}
+                  disabled={
+                    !tree ||
+                    tree.sites.flatMap((s) => s.buildings).length === 0
+                  }
+                  required
+                >
+                  <option value="">Select building</option>
+                  {(tree?.sites ?? []).flatMap((s) =>
+                    s.buildings.map((b) => (
+                      <option key={b.id} value={b.id}>
+                        {s.name} — {b.name}
+                      </option>
+                    )),
+                  )}
+                </select>
+                <div className="flex gap-2">
+                  <input
+                    type="number"
+                    className="w-20"
+                    placeholder="#"
+                    min={-5}
+                    max={200}
+                    value={floorNumber}
+                    onChange={(e) => setFloorNumber(e.target.value)}
+                    required
+                  />
+                  <input
+                    type="text"
+                    className="flex-1"
+                    placeholder="Label (optional)"
+                    value={floorLabel}
+                    onChange={(e) => setFloorLabel(e.target.value)}
+                  />
+                </div>
+                <button
+                  type="submit"
+                  className="ep-btn-secondary"
+                  disabled={
+                    !tree ||
+                    tree.sites.flatMap((s) => s.buildings).length === 0
+                  }
+                >
+                  Add floor
+                </button>
+              </form>
             </div>
           )}
         </section>

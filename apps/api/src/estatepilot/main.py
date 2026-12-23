@@ -16,12 +16,14 @@ from estatepilot import (
     automation,
     crm,
     duplicates,
+    hierarchy,
     inventory,
     knowledge,
     meta,
     notifications,
     privacy,
     qualification,
+    rbac,
     reports,
     sheets,
     workspace,
@@ -95,3 +97,5 @@ app.include_router(workspace.router)
 app.include_router(duplicates.router)
 app.include_router(notifications.router)
 app.include_router(privacy.router)
+app.include_router(rbac.router)
+app.include_router(hierarchy.router)

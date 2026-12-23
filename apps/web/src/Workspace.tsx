@@ -102,6 +102,12 @@ export default function Workspace({
   const [ownerFilter, setOwnerFilter] = useState("");
   const [index, setIndex] = useState(0);
   const [edit, setEdit] = useState<{ page: string; row: Row }>();
+  const [mustChangePw, setMustChangePw] = useState(false);
+  const [pwCurrent, setPwCurrent] = useState("");
+  const [pwNew, setPwNew] = useState("");
+  const [pwConfirm, setPwConfirm] = useState("");
+  const [pwError, setPwError] = useState("");
+  const [pwBusy, setPwBusy] = useState(false);
 
   const lastHash = useRef(hashFor(route));
   const invalidate = () => refresh((v) => v + 1);
@@ -144,7 +150,38 @@ export default function Workspace({
 
   useEffect(() => {
     void reload();
+    api<{ must_change_password?: boolean }>("rbac/me")
+      .then((me) => setMustChangePw(Boolean(me.must_change_password)))
+      .catch(() => {});
   }, []);
+
+  async function submitPasswordChange(e: React.FormEvent) {
+    e.preventDefault();
+    setPwError("");
+    if (pwNew.length < 14) {
+      setPwError("New password must be at least 14 characters.");
+      return;
+    }
+    if (pwNew !== pwConfirm) {
+      setPwError("New password and confirmation do not match.");
+      return;
+    }
+    setPwBusy(true);
+    try {
+      await api("rbac/change-password", {
+        current_password: pwCurrent,
+        new_password: pwNew,
+      });
+      setPwCurrent("");
+      setPwNew("");
+      setPwConfirm("");
+      setMustChangePw(false);
+    } catch (err) {
+      setPwError((err as Error).message);
+    } finally {
+      setPwBusy(false);
+    }
+  }
 
   const filters = {
     q,
@@ -647,6 +684,83 @@ export default function Workspace({
                 void reload();
               }}
             />
+          )}
+
+          {mustChangePw && (
+            <div
+              className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 p-4"
+              role="dialog"
+              aria-modal="true"
+              aria-labelledby="pw-change-title"
+            >
+              <form
+                onSubmit={(e) => void submitPasswordChange(e)}
+                className="ep-card ep-card-pad w-full max-w-md flex flex-col gap-3 shadow-lg"
+              >
+                <h2 id="pw-change-title" className="text-lg font-semibold m-0">
+                  Update your password
+                </h2>
+                <p className="text-sm text-stone-600 m-0">
+                  Your account requires a new password before continuing. Use at
+                  least 14 characters.
+                </p>
+                {pwError && (
+                  <p role="alert" className="text-sm text-red-700 m-0">
+                    {pwError}
+                  </p>
+                )}
+                <label className="flex flex-col gap-1 text-sm">
+                  Current password
+                  <input
+                    type="password"
+                    required
+                    value={pwCurrent}
+                    onChange={(e) => setPwCurrent(e.target.value)}
+                    autoComplete="current-password"
+                  />
+                </label>
+                <label className="flex flex-col gap-1 text-sm">
+                  New password
+                  <input
+                    type="password"
+                    required
+                    minLength={14}
+                    value={pwNew}
+                    onChange={(e) => setPwNew(e.target.value)}
+                    autoComplete="new-password"
+                  />
+                </label>
+                <label className="flex flex-col gap-1 text-sm">
+                  Confirm new password
+                  <input
+                    type="password"
+                    required
+                    minLength={14}
+                    value={pwConfirm}
+                    onChange={(e) => setPwConfirm(e.target.value)}
+                    autoComplete="new-password"
+                  />
+                </label>
+                <div className="flex items-center justify-end gap-2 pt-2">
+                  <button
+                    type="button"
+                    className="ep-btn-secondary"
+                    onClick={async () => {
+                      try {
+                        await api("logout", {});
+                      } finally {
+                        exit();
+                      }
+                    }}
+                  >
+                    Sign out
+                  </button>
+                  <button type="submit" disabled={pwBusy}>
+                    {pwBusy ? "Saving…" : "Update password"}
+                  </button>
+                </div>
+              </form>
+            </div>
           )}
         </main>
       </div>

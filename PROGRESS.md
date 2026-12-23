@@ -1,5 +1,13 @@
 # EstatePilot progress
 
+## Phase 25 — Multi-Role RBAC, Project Separation & Hierarchy
+
+- Added `user_roles`, `user_permissions`, `user_project_scopes`, `sites`, `buildings`, `floors`, `User.must_change_password`, `Project.status`, unit hierarchy/hold/price columns and expanded status constraint (`booking_pending_approval`, `blocked`), and `Audit.{before_data,after_data,reason}` in `apps/api/src/estatepilot/models.py` and `migrations/versions/f02500000001_rbac_hierarchy.py` (dev DB backed up to `pre_phase25_backup.dump`, migrated, `alembic check` clean).
+- Added `apps/api/src/estatepilot/rbac.py` (`/api/v1/rbac/me`, `/api/v1/rbac/change-password`, `GET/PUT /api/v1/rbac/users/{user_id}` with before/after audit) and `apps/api/src/estatepilot/hierarchy.py` (`/api/v1/hierarchy/projects/{project_id}`, `/sites`, `/buildings`, `/floors`, `PATCH /projects/{id}/status`, `POST /units/{id}/override-status`).
+- Added Sales/Admin/Accounts portal tabs on login (`main.tsx`), per-account **Roles & access** editor in `Settings.tsx`, forced password-change modal in `Workspace.tsx`, and **Sites, buildings & floors** hierarchy view + admin creation forms in `Properties.tsx`.
+- Added `apps/api/tests/test_phase25.py`.
+- Verified: `ruff check .` passed, Node tests 3/3 passed, `tsc --noEmit && vite build` passed (2.37s), `verify.py --backend --restore` passed (`135 passed, 1 skipped`, disposable restore verified at `f02500000001`), and isolated Playwright E2E passed (`5 passed` in 25.1s).
+
 ## Visual redesign reset (visually verified at 1920×1080 and 390×844)
 
 - Rebuilt design system tokens in `apps/web/src/redesign.css` with a warm-neutral canvas (`#f8f7f4`), white surfaces, hairline warm borders (`#e6e3dc`), charcoal ink, and restrained deep-emerald accent (`#0b6b58`).
