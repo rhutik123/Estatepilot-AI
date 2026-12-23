@@ -41,6 +41,7 @@ MASTER_SPEC.md sections 4 and 9 define the full scope. Checks below describe spe
 - [x] 22 Admin privacy/retention endpoints, archived-lead anonymization, composite scale indexes and 5k-lead synthetic benchmark.
 - [x] 23 Draft retention policy (`docs/RETENTION_POLICY.md`), real-brochure OCR evaluation (`experiments/PHASE23.md`), Devanagari ratio gate fix, and `qwen2.5:1.5b` enabled locally.
 - [x] 25 Multi-role RBAC, granular permissions, project scopes, forced password change, structured Project -> Site -> Building -> Floor hierarchy, and before/after audit trail.
+- [x] 26 Customers, time-bound flat holds with row-level locking, booking approval/rejection/cancellation workflow, and home-loan tracking.
 - [ ] Privacy, retention, backup and CI review in docs/LOCAL_READINESS.md. Production retention policy and sustained load tests remain open.
 - [x] Expand ML evaluation beyond the 12 synthetic held-out examples.
 

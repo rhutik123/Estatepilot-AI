@@ -366,3 +366,81 @@ class Notification(Record):
         Index("ix_notifications_user_read_created", "user_id", "read_at", "created_at"),
     )
 
+
+class Customer(Record):
+    """Confirmed or prospective buyer record linked optionally to a lead."""
+
+    __tablename__ = "customers"
+    lead_id: Mapped[UUID | None] = col(ForeignKey("leads.id"), index=True)
+    project_id: Mapped[UUID | None] = col(ForeignKey("projects.id"), index=True)
+    owner_id: Mapped[UUID] = col(ForeignKey("users.id"), index=True)
+    full_name: Mapped[str] = col(index=True)
+    phone: Mapped[str] = col(server_default="", index=True)
+    email: Mapped[str] = col(server_default="")
+    address: Mapped[str] = col(server_default="")
+    pan_last4: Mapped[str] = col(server_default="")
+    notes: Mapped[str] = col(server_default="")
+    archived: Mapped[bool] = col(server_default="false", index=True)
+
+
+class FlatHold(Record):
+    """Time-bound temporary reservation on a unit before formal booking."""
+
+    __tablename__ = "flat_holds"
+    unit_id: Mapped[UUID] = col(ForeignKey("units.id"), index=True)
+    customer_id: Mapped[UUID] = col(ForeignKey("customers.id"), index=True)
+    lead_id: Mapped[UUID | None] = col(ForeignKey("leads.id"), index=True)
+    requested_by_id: Mapped[UUID] = col(ForeignKey("users.id"), index=True)
+    released_by_id: Mapped[UUID | None] = col(ForeignKey("users.id"))
+    status: Mapped[str] = col(server_default="active", index=True)
+    expires_at: Mapped[datetime] = col(index=True)
+    notes: Mapped[str] = col(server_default="")
+    release_reason: Mapped[str] = col(server_default="")
+    released_at: Mapped[datetime | None]
+    __table_args__ = (
+        CheckConstraint("status in ('active','released','expired','converted')"),
+    )
+
+
+class Booking(Record):
+    """Formal unit booking with admin approval lifecycle."""
+
+    __tablename__ = "bookings"
+    unit_id: Mapped[UUID] = col(ForeignKey("units.id"), index=True)
+    customer_id: Mapped[UUID] = col(ForeignKey("customers.id"), index=True)
+    lead_id: Mapped[UUID | None] = col(ForeignKey("leads.id"), index=True)
+    project_id: Mapped[UUID] = col(ForeignKey("projects.id"), index=True)
+    requested_by_id: Mapped[UUID] = col(ForeignKey("users.id"), index=True)
+    approved_by_id: Mapped[UUID | None] = col(ForeignKey("users.id"))
+    status: Mapped[str] = col(server_default="pending_approval", index=True)
+    agreed_price_inr: Mapped[int]
+    token_amount_inr: Mapped[int] = col(server_default="0")
+    payment_mode: Mapped[str] = col(server_default="bank_transfer")
+    booking_date: Mapped[datetime] = col(server_default=func.now())
+    notes: Mapped[str] = col(server_default="")
+    decision_reason: Mapped[str] = col(server_default="")
+    decided_at: Mapped[datetime | None]
+    __table_args__ = (
+        CheckConstraint("agreed_price_inr > 0 and token_amount_inr >= 0"),
+        CheckConstraint("status in ('pending_approval','approved','rejected','cancelled')"),
+    )
+
+
+class LoanRecord(Record):
+    """Customer home-loan tracking linked to a booking."""
+
+    __tablename__ = "loan_records"
+    booking_id: Mapped[UUID] = col(ForeignKey("bookings.id"), index=True)
+    customer_id: Mapped[UUID] = col(ForeignKey("customers.id"), index=True)
+    bank_name: Mapped[str]
+    loan_amount_inr: Mapped[int]
+    status: Mapped[str] = col(server_default="applied", index=True)
+    application_ref: Mapped[str] = col(server_default="")
+    sanctioned_at: Mapped[datetime | None]
+    disbursed_at: Mapped[datetime | None]
+    notes: Mapped[str] = col(server_default="")
+    __table_args__ = (
+        CheckConstraint("loan_amount_inr > 0"),
+        CheckConstraint("status in ('applied','in_review','sanctioned','disbursed','rejected')"),
+    )
+

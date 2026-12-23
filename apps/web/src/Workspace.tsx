@@ -4,6 +4,7 @@ import {
   CalendarCheck,
   Columns3,
   Database,
+  FileCheck2,
   Home,
   List,
   LogOut,
@@ -19,6 +20,7 @@ import {
 } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { api, money, pretty, type Profile, type Row } from "./api";
+import Bookings from "./Bookings";
 import { Board, Pager, Select, Tasks, type Context } from "./Daily";
 import Dashboard from "./Dashboard";
 import Editor from "./Editor";
@@ -37,6 +39,7 @@ type Route =
   | "home"
   | "leads"
   | "properties"
+  | "bookings"
   | "followups"
   | "reports"
   | "settings";
@@ -45,6 +48,8 @@ function parseHash(): Route {
   const key = window.location.hash.replace(/^#\/?/, "").trim();
   if (key === "home" || key === "overview" || key === "dashboard") return "home";
   if (key === "tasks" || key === "followups") return "followups";
+  if (key === "bookings" || key === "holds" || key === "customers" || key === "loans")
+    return "bookings";
   if (key === "properties" || key === "projects" || key === "units")
     return "properties";
   if (key === "reports") return "reports";
@@ -61,6 +66,7 @@ const routeTitles: Record<Route, string> = {
   home: "Home",
   leads: "Leads",
   properties: "Properties",
+  bookings: "Bookings",
   followups: "Follow-ups",
   reports: "Reports",
   settings: "Settings",
@@ -203,6 +209,7 @@ export default function Workspace({
     { id: "home", label: "Home", icon: Home },
     { id: "leads", label: "Leads", icon: Users },
     { id: "properties", label: "Properties", icon: Building2 },
+    { id: "bookings", label: "Bookings", icon: FileCheck2 },
     { id: "followups", label: "Follow-ups", icon: CalendarCheck },
     { id: "reports", label: "Reports", icon: BarChart3 },
   ];
@@ -628,6 +635,14 @@ export default function Workspace({
               onEditProject={(row) => setEdit({ page: "projects", row })}
               onAddUnit={() => setEdit({ page: "units", row: {} })}
               onEditUnit={(row) => setEdit({ page: "units", row })}
+            />
+          )}
+
+          {data && route === "bookings" && (
+            <Bookings
+              projects={data.projects}
+              admin={admin}
+              revision={revision}
             />
           )}
 

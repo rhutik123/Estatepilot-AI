@@ -1,5 +1,13 @@
 # EstatePilot progress
 
+## Phase 26 — Customers, Flat Holds, Bookings & Loans
+
+- Added `customers`, `flat_holds`, `bookings`, and `loan_records` tables in `apps/api/src/estatepilot/models.py` and `migrations/versions/f02600000001_bookings_loans.py` (dev DB backed up to `pre_phase26_backup.dump`, migrated, `alembic check` clean).
+- Added `apps/api/src/estatepilot/bookings.py` under `/api/v1/bookings` covering customer CRUD (with idempotent lead conversion), flat holds with row-level locking (`with_for_update`), double-hold/booking conflict protection, release with reason, admin overdue expiry sweep, booking approval/rejection/cancellation workflow, home-loan status tracking, project scoping, and audit logging.
+- Added `apps/web/src/Bookings.tsx` (Bookings, Flat holds, Customers, Loans tabs) and wired **Bookings** into `Workspace.tsx` sidebar and hash routing (`#/bookings`).
+- Added `apps/api/tests/test_phase26.py` covering full hold-to-booking-to-loan lifecycle, admin-only approvals, cancellation recovery, hold release/expiry sweep, and project scope isolation.
+- Verified: `ruff check .` passed, Node tests 3/3 passed, `tsc --noEmit && vite build` passed (1.73s), `verify.py --backend --restore` passed (`137 passed, 1 skipped`, disposable restore verified at `f02600000001`), and isolated Playwright E2E passed (`5 passed` in 24.7s).
+
 ## Phase 25 — Multi-Role RBAC, Project Separation & Hierarchy
 
 - Added `user_roles`, `user_permissions`, `user_project_scopes`, `sites`, `buildings`, `floors`, `User.must_change_password`, `Project.status`, unit hierarchy/hold/price columns and expanded status constraint (`booking_pending_approval`, `blocked`), and `Audit.{before_data,after_data,reason}` in `apps/api/src/estatepilot/models.py` and `migrations/versions/f02500000001_rbac_hierarchy.py` (dev DB backed up to `pre_phase25_backup.dump`, migrated, `alembic check` clean).

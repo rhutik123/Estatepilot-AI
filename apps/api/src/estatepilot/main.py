@@ -14,6 +14,7 @@ from estatepilot import (
     analytics,
     auth,
     automation,
+    bookings,
     crm,
     duplicates,
     hierarchy,
@@ -99,3 +100,4 @@ app.include_router(notifications.router)
 app.include_router(privacy.router)
 app.include_router(rbac.router)
 app.include_router(hierarchy.router)
+app.include_router(bookings.router)
