@@ -517,3 +517,30 @@ class PayrollSlip(Record):
         CheckConstraint("present_days >= 0 and net_pay_inr >= 0"),
     )
 
+
+class BillDocument(Record):
+    """Vendor bill/invoice repository with non-blocking OCR (Admin/Accounts only)."""
+
+    __tablename__ = "bill_documents"
+    project_id: Mapped[UUID | None] = col(ForeignKey("projects.id"), index=True)
+    uploaded_by_id: Mapped[UUID] = col(ForeignKey("users.id"), index=True)
+    vendor_name: Mapped[str] = col(index=True)
+    category: Mapped[str] = col(server_default="other", index=True)
+    invoice_number: Mapped[str] = col(server_default="")
+    amount_inr: Mapped[int] = col(server_default="0")
+    bill_date: Mapped[datetime | None] = col(index=True)
+    filename: Mapped[str]
+    mime_type: Mapped[str]
+    checksum: Mapped[str] = col(unique=True)
+    content: Mapped[bytes]
+    ocr_status: Mapped[str] = col(server_default="pending")
+    ocr_text: Mapped[str] = col(server_default="")
+    notes: Mapped[str] = col(server_default="")
+    status: Mapped[str] = col(server_default="recorded", index=True)
+    __table_args__ = (
+        CheckConstraint("amount_inr >= 0"),
+        CheckConstraint("category in ('material','labour','utility','marketing','legal','other')"),
+        CheckConstraint("ocr_status in ('pending','completed','skipped','failed')"),
+        CheckConstraint("status in ('recorded','verified','archived')"),
+    )
+

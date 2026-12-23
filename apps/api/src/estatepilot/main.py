@@ -15,6 +15,7 @@ from estatepilot import (
     attendance,
     auth,
     automation,
+    bills,
     bookings,
     crm,
     duplicates,
@@ -105,3 +106,4 @@ app.include_router(hierarchy.router)
 app.include_router(bookings.router)
 app.include_router(attendance.router)
 app.include_router(payroll.router)
+app.include_router(bills.router)

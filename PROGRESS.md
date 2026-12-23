@@ -1,5 +1,13 @@
 # EstatePilot progress
 
+## Phase 29 — Bill Document Repository (Non-blocking OCR, Admin/Accounts-only)
+
+- Added `bill_documents` table in `apps/api/src/estatepilot/models.py` and `migrations/versions/f02900000001_bills.py` (dev DB backed up to `pre_phase29_backup.dump`, migrated, `alembic check` clean).
+- Added `apps/api/src/estatepilot/bills.py` under `/api/v1/bills` (Admin or `accounts` role only; validates PDF/JPEG/PNG/WebP magic bytes and 5 MB cap, SHA-256 duplicate rejection, non-blocking PDF text extraction, inline file serving, verify/archive workflow, and audit trail).
+- Added `apps/web/src/Bills.tsx` and mounted it as **Bills & invoices** inside `Settings.tsx`.
+- Added `apps/api/tests/test_phase29.py` covering plain salesperson `403`, invalid file `422`, upload + non-blocking OCR, duplicate checksum `409`, and `accounts`-role download + verify.
+- Verified: `ruff check .` passed, Node tests 3/3 passed, `tsc --noEmit && vite build` passed (1.73s), and `verify.py --backend --restore` passed (`140 passed, 1 skipped`, disposable restore verified at `f02900000001`).
+
 ## Phase 28 — Effective-dated Payroll (Admin-only)
 
 - Added `salary_structures`, `payroll_runs`, and `payroll_slips` tables in `apps/api/src/estatepilot/models.py` and `migrations/versions/f02800000001_payroll.py` (dev DB backed up to `pre_phase28_backup.dump`, migrated, `alembic check` clean).

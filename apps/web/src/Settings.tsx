@@ -2,6 +2,7 @@ import {
   BookOpen,
   Bot,
   MessageSquare,
+  Receipt,
   ShieldCheck,
   Users,
   Wallet,
@@ -9,12 +10,14 @@ import {
 } from "lucide-react";
 import { useEffect, useState } from "react";
 import { api, date, type Row } from "./api";
+import Bills from "./Bills";
 import Knowledge from "./Knowledge";
 import Payroll from "./Payroll";
 
 type Section =
   | "team"
   | "payroll"
+  | "bills"
   | "knowledge"
   | "automation"
   | "whatsapp"
@@ -89,6 +92,7 @@ export default function Settings({
   const items: { id: Section; label: string; icon: typeof Users }[] = [
     { id: "team", label: "Users & salespeople", icon: Users },
     { id: "payroll", label: "Payroll", icon: Wallet },
+    { id: "bills", label: "Bills & invoices", icon: Receipt },
     { id: "knowledge", label: "Knowledge base", icon: BookOpen },
     { id: "automation", label: "Follow-up automation", icon: Workflow },
     { id: "whatsapp", label: "WhatsApp settings", icon: MessageSquare },
@@ -132,6 +136,7 @@ export default function Settings({
 
         <div className="flex flex-col gap-4">
           {section === "payroll" && <Payroll accounts={accounts} />}
+          {section === "bills" && <Bills projects={projects} />}
           {section === "team" && (
             <>
               <section className="ep-card ep-card-pad">
